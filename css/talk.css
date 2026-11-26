@@ -1,0 +1,42 @@
+/*
+VOICE: a calm working draft of a keynote; few words per slide.
+IDEA: a storyboard you can click through, with marked holes where media goes.
+PICTURE: each media slot is a labelled frame, blue for visuals, peach for demos.
+COLOUR and TYPE: white ground, near-black ink, deep teal dividers; Inter Tight titles, Inter body.
+LAYOUT: one idea per slide, title upper left, media frame filling the rest.
+*/
+:root {
+  --ink: #16181d;
+  --muted: #5b616e;
+  --teal: #0f3b3a;
+  --visual: #e3eefb;
+  --visual-edge: #6f9bd1;
+  --demo: #fbe7dc;
+  --demo-edge: #d9825a;
+}
+
+.reveal-viewport { background: #fff; }
+.reveal { font-family: Inter, system-ui, sans-serif; font-size: 30px; color: var(--ink); }
+.reveal .slides { text-align: left; }
+.reveal .slides section { height: 100%; display: flex !important; flex-direction: column; justify-content: center; gap: 28px; padding: 0 40px; box-sizing: border-box; }
+.reveal .slides section.has-media { justify-content: flex-start; padding-top: 40px; }
+
+.reveal h1, .reveal h2 { font-family: "Inter Tight", Inter, sans-serif; font-weight: 700; color: var(--ink); margin: 0; line-height: 1.05; text-wrap: balance; letter-spacing: -0.01em; }
+.reveal h1 { font-size: 84px; max-width: 18ch; }
+.reveal h2 { font-size: 64px; max-width: 20ch; }
+.reveal section.has-media h2 { font-size: 48px; max-width: none; }
+.reveal .sub { font-size: 34px; color: var(--muted); margin: 0; max-width: 32ch; }
+
+.reveal .media { flex: 1; min-height: 0; border: 3px dashed var(--visual-edge); background: var(--visual); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; font-size: 30px; color: #1d3f66; padding: 24px; margin-bottom: 40px; }
+.reveal .media.demo { border-color: var(--demo-edge); background: var(--demo); color: #6b2f14; }
+.reveal .media .tag { font-size: 18px; font-weight: 500; opacity: 0.75; }
+
+.reveal section.divider h2 { color: #fff; font-size: 88px; }
+.reveal section.divider .num { color: #9fd3c7; font-family: "Inter Tight", sans-serif; font-size: 40px; font-weight: 600; margin: 0; }
+
+.reveal .slide-number { background: transparent; color: var(--muted); font-family: Inter, sans-serif; font-size: 14px; }
+.reveal .speaker-notes { font-family: Inter, sans-serif; }
+
+#notes-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 40; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #c8ccd4; background: #fff; color: var(--ink); font: 500 15px/1 Inter, sans-serif; cursor: pointer; }
+#notes-toggle:focus-visible { outline: 3px solid var(--visual-edge); outline-offset: 2px; }
+@media print { #notes-toggle { display: none; } }

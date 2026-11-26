@@ -1,0 +1,255 @@
+[
+  {
+    "section": "Read the signal",
+    "slides": [
+      {
+        "kind": "title",
+        "title": "Speculative Design in Unreasonable Times",
+        "sub": "Maggie Appleton · GitHub Next",
+        "notes": "Title slide. LGTM keynote, Seattle, 7 December."
+      },
+      {
+        "kind": "visual",
+        "title": "This talk is a speculative design exercise",
+        "media": "Diagram: read → think → bet → take away",
+        "notes": "Name the structure up front so they can watch the method work. The last step is what they take back to their teams."
+      },
+      {
+        "kind": "visual",
+        "title": "Unreasonable times",
+        "media": "Image: your 'this is fine' moment",
+        "notes": "Unprecedented in every domain; software and design feel it first. Keep the prepper aside light, or skip it."
+      },
+      {
+        "kind": "visual",
+        "title": "Agents finish longer and longer tasks",
+        "media": "Chart: METR time horizons",
+        "notes": "METR (TH1.1, Jan 2026): doubling about every 7 months since 2019, about 4 months since 2023, about 3 months since 2024. Latest measured: Claude Mythos Preview at roughly 17 hours (50%), with very wide error bars; METR says above 16 hours is unreliable and its page is no longer updated. Software tasks at 50% success, not 'intelligence'."
+      },
+      {
+        "kind": "visual",
+        "title": "The same capability gets far cheaper",
+        "media": "Chart: Epoch, Price of Progress",
+        "notes": "Epoch (Sept 2026): about 13× cheaper a year at fixed performance since 2023. Other estimates: 5–10× a year (Gundlach et al.) and 40× for GPT-4-level science questions (Epoch, 2025). Methods differ, so say so. Running frontier models is getting more expensive, not less."
+      },
+      {
+        "kind": "visual",
+        "title": "…and faster",
+        "media": "Chart: speed, source needed",
+        "notes": "Artificial Analysis has an 'output speed over time' chart on its trends page: screenshot it live. It now ranks speed by time per task. No solid long-run series found yet. Krouse and Dwarkesh: which pieces? Not found."
+      },
+      {
+        "kind": "visual",
+        "title": "Many futures",
+        "media": "Diagram: futures cone",
+        "notes": "Possible, plausible, probable, preferable. Acceleration is one plausible future, not a certain one."
+      },
+      {
+        "kind": "text",
+        "title": "What this changes",
+        "sub": "Longer tasks · cheap labour · fast generation · many agents each",
+        "notes": "Bridge to design. Four short lines, or four small icons."
+      },
+      {
+        "kind": "text",
+        "title": "Don't anchor on now",
+        "notes": "Model the future continuously. Admit this is hard and new. Leads into the toolkit."
+      }
+    ]
+  },
+  {
+    "section": "Think it through",
+    "slides": [
+      {
+        "kind": "visual",
+        "title": "Scout, not ostrich",
+        "media": "Illustration: head in the sand",
+        "notes": "Reality doesn't care about our preferences. An accurate read beats wishing a project stays relevant."
+      },
+      {
+        "kind": "visual",
+        "title": "Track weak signals",
+        "media": "Diagram: one signal chain",
+        "notes": "Small signs from prototypes, papers, hot takes and money. Reuse the Fortune-Telling chain."
+      },
+      {
+        "kind": "text",
+        "title": "Write your bets down",
+        "sub": "Concrete enough to be wrong.",
+        "notes": "Theories and themes, tracked over time. Public where you can."
+      },
+      {
+        "kind": "visual",
+        "title": "Follow the effects",
+        "media": "Diagram: always-on agents → CAPTCHAs → ads → machine-first web",
+        "notes": "Second- and third-order effects. Reuse the always-on agents example."
+      },
+      {
+        "kind": "visual",
+        "title": "Split it",
+        "media": "Diagram: sandbox · memory · permissions · initiative",
+        "notes": "Break a thing into parts and theorise about each alone."
+      },
+      {
+        "kind": "text",
+        "title": "Turn the dial",
+        "sub": "100,000 agents? Free agent labour?",
+        "notes": "Maximise and minimise. A quick one."
+      },
+      {
+        "kind": "visual",
+        "title": "Make it tangible",
+        "media": "Images: Soren Iverson pieces",
+        "notes": "Designers' superpower: making ideas visible. If this is true, what could I make that lets others feel it?"
+      },
+      {
+        "kind": "text",
+        "title": "Prototype a lot. Let go quickly.",
+        "notes": "How Next works day to day. Bridge: here's what happened when we ran this on our own field."
+      }
+    ]
+  },
+  {
+    "section": "Make a bet tangible",
+    "slides": [
+      {
+        "kind": "visual",
+        "title": "Plan me a trip to Tokyo",
+        "media": "Screenshots: toy agent demos",
+        "notes": "Real launch demos: Operator (Jan 2025) restocking groceries and booking a Rome tour; Mariner (Dec 2024) filling a Safeway cart; Comet (Jul 2025) buying a forgotten item. No literal Tokyo demo, so keep it as a joke or retitle."
+      },
+      {
+        "kind": "text",
+        "title": "Hard problems need different interfaces",
+        "notes": "Complex problems, lots of data. Software development is the perfect test case."
+      },
+      {
+        "kind": "visual",
+        "title": "Running the method",
+        "media": "Diagram: signal → 2nd order → 3rd order",
+        "notes": "Longer tasks → bottleneck is human understanding → reasoning interfaces matter most. Name the tools."
+      },
+      {
+        "kind": "text",
+        "title": "Bet 1: hard decisions need thicker interfaces",
+        "notes": "The worked example, in depth. Generative UI folds in here."
+      },
+      {
+        "kind": "visual",
+        "title": "Chat is the door, not the room",
+        "media": "Screenshot: GitHub Desktop",
+        "notes": "A flexible way in, and what the market wants today. Credit Desktop; don't critique it."
+      },
+      {
+        "kind": "visual",
+        "title": "We see agents through a keyhole",
+        "media": "Illustration: keyhole",
+        "notes": "And we show humans and agents the same artefacts. From Planning with Agents."
+      },
+      {
+        "kind": "text",
+        "title": "Decisions and reports, not chats",
+        "notes": "The core idea of bet 1. Agents should do the labour of building interfaces for human reasoning."
+      },
+      {
+        "kind": "demo",
+        "title": "Demo: thicker interfaces",
+        "media": "Clips: shadow tuner, state machine, retry report",
+        "notes": "Reuse from Planning with Agents. Pick two if time is tight."
+      },
+      {
+        "kind": "demo",
+        "title": "Demo: an agent builds a decision interface",
+        "media": "Notification batching",
+        "notes": "A simulated day of notifications, a batching-window slider, interruptions per person. Bespoke interface, not a chat reply."
+      },
+      {
+        "kind": "demo",
+        "title": "Demo: before and after",
+        "media": "Collapse 40 greys into 8 tokens",
+        "notes": "Chat reply, then the interface, then its primitives labelled. Invented product, not Primer. Tokens as primitives set up section 4."
+      },
+      {
+        "kind": "visual",
+        "title": "Agents can't draw yet",
+        "media": "Screenshot: a failed diagram",
+        "notes": "Visual reasoning is the blocker. Dated bet: fixed in one or two model generations. Benchmark results beat one screenshot."
+      },
+      {
+        "kind": "visual",
+        "title": "Bet 2: one chief of staff, many agents",
+        "media": "Screenshot: Desktop projects",
+        "notes": "Credit Desktop projects. Evidence: GitHub Agent HQ mission control (Oct 2025), Cursor 2.0 (Oct 2025), Antigravity's Manager view (Nov 2025), the Codex app as a 'command center for agents' (Feb 2026), Claude Code agent teams, Addy Osmani's 'conductor to orchestrator' (Mar 2026), and the Mayor in your Gas Town post."
+      },
+      {
+        "kind": "demo",
+        "title": "Demo: chief-of-staff interfaces",
+        "media": "Clip",
+        "notes": "One main agent, sub-agent progress, decision cards."
+      },
+      {
+        "kind": "demo",
+        "title": "Demo: Hive",
+        "sub": "No one control plane to rule them all",
+        "media": "Clip",
+        "notes": "A composable ecosystem: a control plane made almost entirely of plugins. Formerly AIDE."
+      },
+      {
+        "kind": "text",
+        "title": "Bet 3: collaboration first",
+        "sub": "GitHub is collaboration.",
+        "notes": "Assume multiplayer from the start, real-time and async. Signal: coordination debt, from Zero Alignment."
+      },
+      {
+        "kind": "demo",
+        "title": "Demo: deciding together in Chopin",
+        "media": "Clip",
+        "notes": "Several people, one decision. 'A very deep well of problems.' Reforge gets a mention at most."
+      }
+    ]
+  },
+  {
+    "section": "A practice and a problem",
+    "slides": [
+      {
+        "kind": "text",
+        "title": "The method pointed at a gap",
+        "notes": "Bridge: here's a practice, and here's a problem."
+      },
+      {
+        "kind": "text",
+        "title": "A practice",
+        "sub": "Signals log · a bet a quarter · an artefact a quarter",
+        "notes": "Alongside core work. Nobody needs to become a labs team; just keep your head up."
+      },
+      {
+        "kind": "text",
+        "title": "Will this matter in six months?",
+        "notes": "Honest questions about your own work. Say core github.com work matters in the same breath."
+      },
+      {
+        "kind": "text",
+        "title": "A problem worth working on",
+        "sub": "Hard decisions · lots of data · groups",
+        "notes": "Tools for thought: environments for harder thinking. Not enough people are working on this."
+      },
+      {
+        "kind": "text",
+        "title": "What primitives do we need?",
+        "notes": "For decision and reasoning interfaces. One line on the role shift: pieces, systems, rules, RL, skills."
+      },
+      {
+        "kind": "visual",
+        "title": "Where does a human see the agent's way of seeing?",
+        "media": "Keyhole, reprised",
+        "notes": "Close on translation layers. Calls back to the keyhole in bet 1."
+      },
+      {
+        "kind": "text",
+        "title": "Thank you",
+        "sub": "maggieappleton.com · githubnext.com",
+        "notes": "Q&A if there's time."
+      }
+    ]
+  }
+]
