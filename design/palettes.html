@@ -6,52 +6,109 @@
 <title>LGTM deck palette</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="./palette-shell/stepper.css?v=1126a">
-<link rel="stylesheet" href="./palette-shell/comments.css?v=1126a">
-<link rel="stylesheet" href="./palettes.css?v=1126a">
-<script src="./palette-shell/stepper.js?v=1126a" defer></script>
-<script src="./palette-shell/comment-markers.js?v=1126a" defer></script>
-<script src="./palette-shell/comments.js?v=1126a" defer></script>
-<script src="./palette-shell/lenses.js?v=1126a" defer></script>
-<script src="./palettes.js?v=1126a" defer></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./palette-shell/stepper.css?v=1126c">
+<link rel="stylesheet" href="./palette-shell/comments.css?v=1126c">
+<link rel="stylesheet" href="./palettes.css?v=1126c">
+<script src="./palette-shell/stepper.js?v=1126c" defer></script>
+<script src="./palette-shell/comment-markers.js?v=1126c" defer></script>
+<script src="./palette-shell/comments.js?v=1126c" defer></script>
+<script src="./palette-shell/lenses.js?v=1126c" defer></script>
+<script src="./palette-data.js?v=1126c" defer></script>
+<script src="./palette-shapes.js?v=1126c" defer></script>
+<script src="./palette-grain.js?v=1126c" defer></script>
+<script src="./palette-store.js?v=1126c" defer></script>
+<script src="./palette-render.js?v=1126c" defer></script>
+<script src="./palette-controls.js?v=1126c" defer></script>
+<script src="./palettes.js?v=1126c" defer></script>
 </head>
 <body data-jig="lgtm-palettes-v1">
 <main class="jig-stepper">
 
-  <section data-decision="palette" data-short-label="Palette" data-question="Which palette?" data-default="clay Clay and sage">
-    <div class="jig-stage pal-stage" data-pal-stage data-pal-swatches></div>
-    <div class="jig-options" role="radiogroup" aria-label="Palette">
-      <span data-option="clay Clay and sage">Clay and sage</span>
-      <span data-option="pine Pine and lichen">Pine and lichen</span>
-      <span data-option="aubergine Aubergine and ochre">Aubergine and ochre</span>
+  <section data-decision="palette" data-short-label="Palette" data-question="Which palette?" data-default="clay Clay">
+    <div class="jig-stage pal-stage" data-pal-stage></div>
+    <div class="jig-options pal-cards" role="radiogroup" aria-label="Palette">
+      <div data-option="clay Clay"><div class="jig-label">Clay</div><span class="pal-pic" data-pic="clay"></span></div>
+      <div data-option="pine Pine"><div class="jig-label">Pine</div><span class="pal-pic" data-pic="pine"></span></div>
+      <div data-option="aubergine Aubergine"><div class="jig-label">Aubergine</div><span class="pal-pic" data-pic="aubergine"></span></div>
+      <div data-option="stone Stone"><div class="jig-label">Stone</div><span class="pal-pic" data-pic="stone"></span></div>
+      <div data-option="oxblood Oxblood"><div class="jig-label">Oxblood</div><span class="pal-pic" data-pic="oxblood"></span></div>
+      <div data-option="slate Slate"><div class="jig-label">Slate</div><span class="pal-pic" data-pic="slate"></span></div>
+      <div data-option="olive Olive"><div class="jig-label">Olive</div><span class="pal-pic" data-pic="olive"></span></div>
+      <div data-option="walnut Walnut"><div class="jig-label">Walnut</div><span class="pal-pic" data-pic="walnut"></span></div>
+      <div data-option="desert Desert"><div class="jig-label">Desert</div><span class="pal-pic" data-pic="desert"></span></div>
     </div>
+    <div data-props data-pal-panel="palette"></div>
   </section>
 
-  <section data-decision="rhythm" data-short-label="Rhythm" data-depends-on="palette" data-question="Which grounds for intros and content?" data-default="dark Dark intros">
-    <div class="jig-stage pal-stage" data-pal-stage data-pal-swatches></div>
-    <div class="jig-options" role="radiogroup" aria-label="Rhythm">
+  <section data-decision="rhythm" data-short-label="Grounds" data-depends-on="palette" data-question="Which ground for each slide?" data-default="dark Dark intros">
+    <div class="jig-stage pal-stage" data-pal-stage></div>
+    <div class="jig-options" role="radiogroup" aria-label="Grounds">
       <span data-option="dark Dark intros">Dark intros</span>
       <span data-option="colour Colour intros">Colour intros</span>
       <span data-option="inverse Dark content">Dark content</span>
+      <span data-option="soft Accent 2 intros">Accent 2 intros</span>
+      <span data-option="light All light">All light</span>
     </div>
+    <div data-props data-pal-panel="rhythm"></div>
   </section>
 
-  <section data-decision="grain" data-short-label="Grain" data-depends-on="palette rhythm" data-question="How much grain?">
+  <section data-decision="grain" data-short-label="Grain" data-depends-on="palette rhythm" data-question="Which grain?" data-default="fibre Paper fibre">
     <div class="jig-stage pal-stage" data-pal-stage></div>
-    <input type="range" name="amount" data-label="Amount" data-unit="%" min="0" max="60" step="1" value="22">
-    <input type="range" name="size" data-label="Speck size" data-unit="px" min="1" max="4" step="0.5" value="2">
+    <div class="jig-options pal-cards" role="radiogroup" aria-label="Grain">
+      <div data-option="fibre Paper fibre"><div class="jig-label">Paper fibre</div><span class="pal-pic" data-pic="fibre"></span></div>
+      <div data-option="fleck Riso fleck"><div class="jig-label">Riso fleck</div><span class="pal-pic" data-pic="fleck"></span></div>
+      <div data-option="stipple Stipple"><div class="jig-label">Stipple</div><span class="pal-pic" data-pic="stipple"></span></div>
+      <div data-option="mottle Mottled"><div class="jig-label">Mottled</div><span class="pal-pic" data-pic="mottle"></span></div>
+      <div data-option="speckle Fine speckle"><div class="jig-label">Fine speckle</div><span class="pal-pic" data-pic="speckle"></span></div>
+      <div data-option="none None"><div class="jig-label">None</div><span class="pal-pic" data-pic="none"></span></div>
+    </div>
+    <div data-props data-pal-panel="grain"></div>
   </section>
 
-  <section data-decision="marks" data-short-label="Marks" data-depends-on="palette rhythm" data-question="Which accent marks?" data-default="stars Stars">
+  <section data-decision="marks" data-short-label="Shapes" data-depends-on="palette rhythm" data-question="Which shapes?" data-default="stars Stars">
     <div class="jig-stage pal-stage" data-pal-stage></div>
-    <div class="jig-options" role="radiogroup" aria-label="Marks">
-      <span data-option="stars Stars">Stars</span>
-      <span data-option="shapes Shapes">Shapes</span>
-      <span data-option="none None">None</span>
+    <div class="jig-options pal-cards" role="radiogroup" aria-label="Shape set">
+      <div data-option="stars Stars"><div class="jig-label">Stars</div><span class="pal-pic" data-pic="stars"></span></div>
+      <div data-option="shapes Shapes"><div class="jig-label">Shapes</div><span class="pal-pic" data-pic="shapes"></span></div>
+      <div data-option="mixed Mixed"><div class="jig-label">Mixed</div><span class="pal-pic" data-pic="mixed"></span></div>
+      <div data-option="none None"><div class="jig-label">None</div><span class="pal-pic" data-pic="none"></span></div>
     </div>
-    <input type="range" name="size" data-label="Mark size" data-unit="px" min="40" max="280" step="4" value="120">
-    <input type="range" name="count" data-label="Marks per intro" data-unit="" min="1" max="5" step="1" value="2">
+    <div data-props data-pal-panel="marks"></div>
+  </section>
+
+  <section data-decision="mark-look" data-short-label="Shape look" data-depends-on="marks" data-question="How is each shape drawn?" data-default="solid Solid">
+    <div class="jig-stage pal-stage" data-pal-stage></div>
+    <div class="jig-options pal-cards" role="radiogroup" aria-label="Shape look">
+      <div data-option="solid Solid"><div class="jig-label">Solid</div><span class="pal-pic" data-pic="solid"></span></div>
+      <div data-option="hollow Hollow"><div class="jig-label">Hollow</div><span class="pal-pic" data-pic="hollow"></span></div>
+      <div data-option="outline Outline"><div class="jig-label">Outline</div><span class="pal-pic" data-pic="outline"></span></div>
+    </div>
+    <div data-props data-pal-panel="mark-look"></div>
+  </section>
+
+  <section data-decision="placement" data-short-label="Placement" data-depends-on="marks mark-look" data-question="Where do the marks sit?" data-default="cluster Cluster">
+    <div class="jig-stage pal-stage" data-pal-stage></div>
+    <div class="jig-options pal-cards" role="radiogroup" aria-label="Placement">
+      <div data-option="margin Margin mark"><div class="jig-label">Margin mark</div><span class="pal-pic" data-pic="margin"></span></div>
+      <div data-option="corner Corner anchor"><div class="jig-label">Corner anchor</div><span class="pal-pic" data-pic="corner"></span></div>
+      <div data-option="cluster Cluster"><div class="jig-label">Cluster</div><span class="pal-pic" data-pic="cluster"></span></div>
+      <div data-option="border Edge repeat"><div class="jig-label">Edge repeat</div><span class="pal-pic" data-pic="border"></span></div>
+      <div data-option="grid Inset pattern"><div class="jig-label">Inset pattern</div><span class="pal-pic" data-pic="grid"></span></div>
+      <div data-option="strip Tiled strip"><div class="jig-label">Tiled strip</div><span class="pal-pic" data-pic="strip"></span></div>
+    </div>
+    <div data-props data-pal-panel="placement"></div>
+  </section>
+
+  <section data-decision="mark-roles" data-short-label="Mark use" data-depends-on="placement" data-question="Which slides get marks?" data-default="intros Intros, label marks">
+    <div class="jig-stage pal-stage" data-pal-stage></div>
+    <div class="jig-options" role="radiogroup" aria-label="Mark use">
+      <span data-option="intros Intros, label marks">Intros, label marks</span>
+      <span data-option="bare Intros only">Intros only</span>
+      <span data-option="title Title only">Title only</span>
+      <span data-option="all Every slide">Every slide</span>
+    </div>
+    <div data-props data-pal-panel="mark-roles"></div>
   </section>
 
 </main>

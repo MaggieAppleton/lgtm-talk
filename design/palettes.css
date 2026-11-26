@@ -1,6 +1,8 @@
-/* LGTM palette jig: neutral review chrome; palette colours appear only inside slides and swatches.
-   Slide sizes are authored at 1920 x 1080 and expressed in cqw (1cqw = 19.2px at full size). */
-:root { --jig-host-bg: #f5f5f4; --jig-font: Inter, ui-sans-serif, system-ui, sans-serif; }
+/* LGTM palette jig: neutral review chrome; palette colours appear only inside slides, samples and swatches.
+   Slides are authored at 1920 x 1080 and sized in cqw (1cqw = 19.2px at full size). */
+@font-face { font-family: "LGTM Newsreader"; src: url("../assets/fonts/newsreader/Newsreader-VF.ttf") format("truetype"); font-weight: 200 800; font-style: normal; font-display: swap; }
+@font-face { font-family: "LGTM Newsreader"; src: url("../assets/fonts/newsreader/Newsreader-Italic-VF.ttf") format("truetype"); font-weight: 200 800; font-style: italic; font-display: swap; }
+:root { --jig-host-bg: #f5f5f4; --jig-font: Inter, ui-sans-serif, system-ui, sans-serif; --pal-serif: "LGTM Newsreader", Newsreader, Georgia, serif; }
 body { margin: 0; background: var(--jig-surround); }
 
 .pal-stage { display: grid; gap: 12px; padding: 16px; }
@@ -11,6 +13,7 @@ body { margin: 0; background: var(--jig-surround); }
   container-type: inline-size;
   aspect-ratio: 16 / 9;
   overflow: hidden;
+  isolation: isolate;
   border-radius: 6px;
   background: var(--bg);
   color: var(--fg);
@@ -18,44 +21,36 @@ body { margin: 0; background: var(--jig-surround); }
 }
 .pal-marks, .pal-grain, .pal-copy { position: absolute; inset: 0; }
 .pal-marks { pointer-events: none; }
-.pal-mark { position: absolute; height: auto; overflow: visible; }
+.pal-mark, .pal-cell { position: absolute; height: auto; overflow: visible; }
+.pal-mark { transform-origin: 50% 50%; }
+.pal-cell { transform: translate(-50%, -50%); }
+.pal-marks .is-cleared { visibility: hidden; }
+
+/* Grain: two alpha-mask layers (dark and light flecks) over the marks and under the text. */
 .pal-grain {
   pointer-events: none;
-  background-image: var(--pal-grain);
-  background-size: calc(var(--grain-size, 2) * 13.333cqw);
-  image-rendering: pixelated;
-  opacity: calc(var(--grain-amount, 22) / 100);
+  -webkit-mask-repeat: repeat; mask-repeat: repeat;
+  -webkit-mask-size: calc(var(--gs, 2) * 13.3333cqw); mask-size: calc(var(--gs, 2) * 13.3333cqw);
+  image-rendering: var(--g-pixel, auto);
 }
-.pal-copy {
-  display: flex;
-  flex-direction: column;
-  padding: 6.25cqw;
-  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
-}
+.pal-grain.is-dark { background: var(--g-dark); -webkit-mask-image: var(--gt-dark); mask-image: var(--gt-dark); opacity: var(--ga-dark, 0); mix-blend-mode: var(--g-blend, normal); }
+.pal-grain.is-light { background: var(--g-light); -webkit-mask-image: var(--gt-light); mask-image: var(--gt-light); opacity: var(--ga-light, 0); }
 
+.pal-copy { display: flex; flex-direction: column; padding: 6.25cqw; font-family: Inter, ui-sans-serif, system-ui, sans-serif; }
 /* Four sizes: display 144, heading 112, body 48, label 30 (px at 1920). */
-.pal-display, .pal-heading {
-  margin: 0;
-  font-family: Newsreader, Georgia, serif;
-  font-weight: 400;
-  letter-spacing: -0.015em;
-  text-wrap: balance;
-}
-.pal-display { font-size: 7.5cqw; line-height: 1.02; max-width: 11.5em; font-variation-settings: "opsz" 72; }
-.pal-heading { font-size: 5.833cqw; line-height: 1.05; font-variation-settings: "opsz" 72; }
+.pal-display, .pal-heading { margin: 0; font-family: var(--pal-serif); font-weight: 400; letter-spacing: -0.015em; text-wrap: balance; font-variation-settings: "opsz" 72; }
+.pal-display { font-size: 7.5cqw; line-height: 1.02; max-width: 11.5em; }
+.pal-heading { font-size: 5.833cqw; line-height: 1.05; }
 .pal-body { margin: 0; font-size: 2.5cqw; line-height: 1.3; }
 .pal-label { margin: 0; font-size: 1.5625cqw; line-height: 1.3; font-weight: 500; letter-spacing: 0.02em; color: var(--acc); }
-.pal-num { margin: 0; font-family: Newsreader, Georgia, serif; font-style: italic; font-size: 2.5cqw; line-height: 1; color: var(--acc); }
-
+.pal-num { margin: 0; font-family: var(--pal-serif); font-style: italic; font-size: 2.5cqw; line-height: 1; color: var(--acc); }
 .pal-title .pal-copy { justify-content: space-between; }
 .pal-title .pal-label span { display: block; }
 .pal-title .pal-label span + span { color: var(--fg); font-weight: 400; }
 .pal-section .pal-copy, .pal-transition .pal-copy { justify-content: flex-end; gap: 2.083cqw; }
-
 .pal-content .pal-copy, .pal-diagram .pal-copy { justify-content: center; gap: 1.667cqw; }
 .pal-content .pal-label, .pal-diagram .pal-label { position: absolute; top: 6.25cqw; left: 6.25cqw; display: flex; align-items: center; gap: 0.8cqw; }
 .pal-label .pal-inline-mark { width: 1.6cqw; height: 1.6cqw; overflow: visible; }
-
 .pal-flow { display: flex; align-items: center; gap: 1.6cqw; margin-top: 2.5cqw; font-size: 2.5cqw; font-weight: 500; }
 .pal-node { padding: 1cqw 2.2cqw; border-radius: 999px; line-height: 1.2; }
 .pal-node.is-1 { background: var(--n1-bg); color: var(--n1-fg); }
@@ -63,41 +58,109 @@ body { margin: 0; background: var(--jig-surround); }
 .pal-node.is-3 { box-shadow: inset 0 0 0 0.16cqw var(--fg); }
 .pal-arrow { width: 4.5cqw; height: 2cqw; overflow: visible; }
 
-/* ---- Role strip: the rhythm at a glance, and which slide the main stage shows ---- */
-.pal-strip { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
-.pal-thumb {
-  display: grid;
-  gap: 4px;
-  padding: 4px;
-  border-radius: 8px;
-  cursor: pointer;
-  font: 500 12px/16px var(--jig-font);
-  color: var(--jig-ink-2);
-}
-.pal-thumb:hover { background: rgb(0 0 0 / 0.04); }
-.pal-thumb:focus-visible { outline: 2px solid var(--jig-focus); outline-offset: 1px; }
-.pal-thumb[aria-pressed="true"] { color: var(--jig-ink); }
-.pal-thumb[aria-pressed="true"] .pal-slide { box-shadow: 0 0 0 2px var(--jig-ink); }
-.pal-thumb-label { display: flex; justify-content: space-between; gap: 4px; padding: 0 2px; }
-.pal-thumb-ground { font-weight: 400; color: var(--jig-ink-2); }
+.pal-main.is-draggable .pal-slide { cursor: crosshair; touch-action: none; }
 
-/* ---- Swatches and computed contrast ---- */
-.pal-facts { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; font: 400 13px/18px var(--jig-font); color: var(--jig-ink); }
-.pal-swatches, .pal-pairs { display: grid; gap: 6px; align-content: start; }
-.pal-sw, .pal-pair { display: grid; align-items: center; gap: 8px; }
-.pal-sw { grid-template-columns: 28px minmax(0, 1fr) auto; }
-.pal-pair { grid-template-columns: 36px minmax(0, 1fr) auto auto; }
-.pal-chip { width: 28px; height: 20px; border-radius: 4px; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.15); }
-.pal-aa { display: grid; place-items: center; width: 36px; height: 20px; border-radius: 4px; font: 400 13px/1 Newsreader, Georgia, serif; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.15); }
+/* ---- Role strip: the rhythm at a glance, and which slide the main stage shows ---- */
+.pal-strip, .pal-gcards { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; }
+.pal-gcards { grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.pal-thumb, .pal-gcard {
+  display: grid; gap: 4px; padding: 4px; border: 0; border-radius: 8px; background: none; text-align: left;
+  cursor: pointer; font: 500 12px/16px var(--jig-font); color: var(--jig-ink-2);
+}
+.pal-thumb:hover, .pal-gcard:hover { background: rgb(0 0 0 / 0.04); }
+.pal-thumb:focus-visible, .pal-gcard:focus-visible { outline: 2px solid var(--jig-focus); outline-offset: 1px; }
+.pal-thumb[aria-pressed="true"], .pal-gcard[aria-pressed="true"] { color: var(--jig-ink); }
+.pal-thumb[aria-pressed="true"] .pal-slide, .pal-gcard[aria-pressed="true"] .pal-slide { box-shadow: 0 0 0 2px var(--jig-ink); }
+.pal-thumb-label { display: flex; justify-content: space-between; gap: 4px; padding: 0 2px; min-width: 0; }
+.pal-thumb-label > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pal-thumb-ground { font-weight: 400; color: var(--jig-ink-2); font-variant-numeric: tabular-nums; }
+
+/* ---- Contrast: every colour on every ground, and the pairs the slides use ---- */
+.pal-matrix { display: grid; grid-template-columns: auto repeat(var(--n), minmax(0, 1fr)); gap: 4px; align-items: center; font: 500 12px/16px var(--jig-font); color: var(--jig-ink-2); }
+.pal-mx-head { white-space: nowrap; padding-right: 4px; }
+.pal-aa { display: flex; align-items: baseline; justify-content: center; gap: 6px; height: 32px; padding: 0 6px; border-radius: 4px; align-items: center; font: 500 12px/16px var(--jig-font); font-variant-numeric: tabular-nums; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.15); }
+.pal-aa b { font: 400 16px/1 var(--pal-serif); }
+.pal-aa i { font: 400 16px/1 var(--pal-serif); font-style: normal; }
+.pal-aa.is-low { opacity: 0.55; }
+.pal-aa.is-self { opacity: 0.3; }
+.pal-pairs { display: grid; gap: 4px; font: 400 13px/18px var(--jig-font); color: var(--jig-ink); }
+.pal-pair { display: grid; grid-template-columns: 64px minmax(0, 1fr) 48px 48px minmax(0, 120px); align-items: center; gap: 8px; }
+.pal-pair.is-head { order: -1; color: var(--jig-ink-2); font-size: 12px; }
+.pal-pair .pal-aa { justify-content: space-evenly; }
 .pal-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pal-name em { font-style: normal; color: var(--jig-ink-2); }
-.pal-hex, .pal-ratio { font-variant-numeric: tabular-nums; color: var(--jig-ink-2); }
-.pal-ratio { color: var(--jig-ink); font-weight: 500; }
-.pal-grade { min-width: 56px; text-align: right; color: var(--jig-ink-2); }
+.pal-ratio { text-align: right; font-variant-numeric: tabular-nums; color: var(--jig-ink); font-weight: 500; }
+.pal-ratio.is-2, .pal-grade { color: var(--jig-ink-2); font-weight: 400; }
+.pal-warn { font-weight: 600; color: var(--jig-ink); }
+
+/* ---- Real-size crops (grain samples and the projected 1:1 view) ---- */
+.pal-crop { position: relative; display: block; height: 64px; overflow: hidden; border-radius: 6px; box-shadow: 0 0 0 0.5px rgb(0 0 0 / 0.12); --cw: var(--main-w, 800px); }
+.pal-crop > .pal-slide { position: absolute; width: var(--cw); left: calc(var(--cw) * var(--fx) * -1); top: calc(var(--cw) * 0.5625 * var(--fy) * -1); border-radius: 0; box-shadow: none; }
+.pal-crop.is-true { height: 200px; --cw: 1920px; }
+.pal-true { display: grid; gap: 6px; }
+.pal-caption { margin: 0; font: 500 12px/16px var(--jig-font); color: var(--jig-ink-2); }
+
+/* ---- Option cards: the radio plus the real effect of that starting point ---- */
+.pal-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.jig-work > .jig-controls > .jig-options.pal-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pal-cards .jig-card { gap: 6px; padding: 6px; border-radius: 8px; background: var(--jig-control); box-shadow: var(--jig-shadow-control); cursor: pointer; }
+.pal-cards .jig-card.is-chosen { box-shadow: 0 0 0 1.5px var(--jig-accent); }
+.pal-cards .jig-card:has(input:focus-visible) { outline: 2px solid var(--jig-focus); outline-offset: 2px; }
+.pal-cards .jig-pick { height: 24px; padding: 0 4px; background: none; box-shadow: none; white-space: normal; }
+.pal-cards .jig-pick:has(input:checked) { box-shadow: none; }
+.pal-cards .jig-pick:has(input:focus-visible) { outline: none; }
+.pal-pic { display: block; min-width: 0; }
+.pal-bars { display: flex; height: 24px; overflow: hidden; border-radius: 4px; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.12); }
+.pal-bars i { flex: 1; }
+.pal-bars i:first-child, .pal-bars i:nth-child(2) { flex: 1.6; }
+.pal-sil { display: flex; align-items: center; justify-content: center; gap: 8px; height: 48px; border-radius: 4px; font: 500 12px/16px var(--jig-font); }
+.pal-sil em { font-style: normal; color: currentColor; opacity: 0.6; }
+.pal-sil .pal-shape-icon { width: 28px; height: 28px; }
+.pal-mini { display: block; }
+.pal-mini .pal-slide { border-radius: 4px; }
+.pal-cards .pal-crop { height: 48px; }
+
+/* ---- Panels (custom variables, built with the shell's row classes) ---- */
+.pal-panel, [data-pal-panel] { display: grid; gap: 16px; }
+[data-pal-panel]:empty { display: none; }
+.pal-range { flex: none; }
+.pal-action { justify-self: start; }
+.pal-action:disabled { opacity: 0.45; cursor: default; }
+.jig-prop-ghost.pal-action:disabled:hover { background: transparent; color: var(--jig-ink-2); }
+.pal-note { margin: 0; padding: 0 12px; font: 400 13px/20px var(--jig-font); color: var(--jig-ink-2); }
+.pal-note:empty { display: none; }
+.pal-chip.is-auto { box-shadow: inset 0 0 0 1px var(--jig-ink); }
+
+.pal-colour-row { flex-wrap: nowrap; gap: 8px; padding-left: 6px; }
+.pal-colour-input { flex: none; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
+.pal-colour-input::-webkit-color-swatch-wrapper { padding: 0; }
+.pal-colour-input::-webkit-color-swatch { border: 0; border-radius: 6px; box-shadow: inset 0 0 0 0.5px rgb(0 0 0 / 0.2); }
+.pal-colour-input::-moz-color-swatch { border: 0; border-radius: 6px; }
+.pal-colour-input:focus-visible, .pal-hex-input:focus-visible { outline: 2px solid var(--jig-focus); outline-offset: 2px; }
+.pal-colour-name { color: var(--jig-ink-2); font-weight: 400; }
+.pal-hex-input { flex: none; width: 10ch; height: 32px; padding: 0 6px; border: 0; border-radius: 6px; background: var(--jig-control); box-shadow: var(--jig-shadow-control); font: 500 13px/20px ui-monospace, monospace; color: var(--jig-ink); text-transform: uppercase; }
+.pal-hex-input[aria-invalid] { box-shadow: 0 0 0 1.5px var(--jig-ink); }
+.pal-remove { height: 32px; }
+
+.pal-library { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; }
+.pal-shape-btn {
+  display: flex; align-items: center; gap: 8px; min-width: 0; height: 40px; padding: 0 8px; border: 0; border-radius: 8px;
+  background: var(--jig-line); color: var(--jig-ink); font: 500 13px/20px var(--jig-font); text-align: left; cursor: pointer;
+}
+.pal-shape-btn span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pal-shape-btn[aria-pressed="true"] { background: var(--jig-control); box-shadow: 0 0 0 1.5px var(--jig-accent); }
+.pal-shape-btn:disabled { opacity: 0.4; cursor: default; }
+.pal-shape-btn:focus-visible { outline: 2px solid var(--jig-focus); outline-offset: 2px; }
+@media (hover: hover) { .pal-shape-btn:not(:disabled):not([aria-pressed="true"]):hover { background: color-mix(in srgb, var(--jig-ink) 14%, transparent); } }
+.pal-shape-icon { flex: none; width: 24px; height: 24px; overflow: visible; }
+.pal-order-row { flex-wrap: nowrap; gap: 8px; padding-left: 8px; }
 
 @media (max-width: 640px) {
-  .pal-facts { grid-template-columns: minmax(0, 1fr); }
   .pal-strip { gap: 4px; }
   .pal-thumb { padding: 2px; font-size: 11px; }
   .pal-thumb-ground { display: none; }
+  .pal-pair { grid-template-columns: 56px minmax(0, 1fr) 40px 40px; }
+  .pal-pair > :last-child { grid-column: 2 / -1; }
+  .pal-pair.is-head > :last-child { display: none; }
+  .pal-matrix { font-size: 11px; }
+  .pal-aa { flex-direction: column; gap: 0; height: 40px; padding: 2px; }
 }
