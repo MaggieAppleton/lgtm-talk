@@ -1,0 +1,184 @@
+{
+  "schemaVersion": 1,
+  "researchedAt": "2026-11-26",
+  "brief": "Modern sculptural/flared serif-sans boundary; avoid old-school book serif or calligraphic/swooshy styling. Canela and Family are taste references only.",
+  "recommendedComparison": [
+    "coconat-demi",
+    "melodrama",
+    "bricolage",
+    "fraunces-restrained"
+  ],
+  "supportingSans": "Keep Allo constant during the first heading comparison.",
+  "fonts": {
+    "coconat-demi": {
+      "family": "Coconat Demi",
+      "publisher": "Collletttivo",
+      "designer": "Sara Lavazza",
+      "direction": "flared hybrid",
+      "priority": 1,
+      "specimenUrl": "https://www.collletttivo.it/typefaces/coconat",
+      "repository": "https://github.com/collletttivo/coconat",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/collletttivo/coconat/main/LICENSE.txt",
+      "styles": [
+        {
+          "label": "Regular",
+          "fileUrl": "https://raw.githubusercontent.com/collletttivo/coconat/main/fonts/Coconat-Regular.woff2",
+          "format": "woff2",
+          "originalWeightClass": 400,
+          "cssFamilySuggestion": "Coconat Regular",
+          "cssWeight": 400
+        },
+        {
+          "label": "Demi",
+          "fileUrl": "https://raw.githubusercontent.com/collletttivo/coconat/main/fonts/Coconat-Demi.woff2",
+          "format": "woff2",
+          "originalWeightClass": 400,
+          "cssFamilySuggestion": "Coconat Demi",
+          "cssWeight": 400
+        },
+        {
+          "label": "Bold (extended)",
+          "fileUrl": "https://raw.githubusercontent.com/collletttivo/coconat/main/fonts/Coconat-Bold.woff2",
+          "format": "woff2",
+          "originalWeightClass": 900,
+          "cssFamilySuggestion": "Coconat Bold",
+          "cssWeight": 900
+        }
+      ],
+      "implementationNote": "Separate CSS families: Regular and Demi are both internally400. Real Bold is very extended, not equivalent to a normal-width700. No fake bold.",
+      "comparisonNote": "Demi first, Regular secondary, extended Bold as a deliberately different display treatment."
+    },
+    "melodrama": {
+      "family": "Melodrama",
+      "publisher": "Indian Type Foundry / Fontshare",
+      "designer": "Shaily Patel",
+      "direction": "high-contrast geometric sans",
+      "priority": 2,
+      "specimenUrl": "https://www.fontshare.com/fonts/melodrama",
+      "metadataUrl": "https://api.fontshare.com/v2/fonts?limit=100&offset=0",
+      "license": "ITF Free Font License2.0 (17Aug2026), proprietary free",
+      "licenseSource": "Melodrama_Complete/License/FFL.txt inside official download",
+      "downloadUrl": "https://api.fontshare.com/v2/fonts/download/melodrama",
+      "cssUrl": "https://api.fontshare.com/v2/css?f[]=melodrama@300,400,500,600,700&display=swap",
+      "weights": [
+        300,
+        400,
+        500,
+        600,
+        700
+      ],
+      "variableRange": [
+        300,
+        700
+      ],
+      "styles": [
+        {
+          "label": "Semibold",
+          "weight": 600,
+          "pathInDownload": "Melodrama_Complete/Fonts/WEB/fonts/Melodrama-Semibold.woff2",
+          "fileUrl": "https://cdn.fontshare.com/wf/RGK7K2PP2EWABN5ERL63PXQAGP7NCSUY/ZH4IXREE3YFPELFWVIUAZCBEHFSFDVYI/XC5RR3MD6B42AUH542IHY2IQVYBKHWES.woff2"
+        },
+        {
+          "label": "Bold",
+          "weight": 700,
+          "pathInDownload": "Melodrama_Complete/Fonts/WEB/fonts/Melodrama-Bold.woff2",
+          "fileUrl": "https://cdn.fontshare.com/wf/FMIFUSZQKVN6G2NCRCXK5TPTKXYXKKL4/O66D3TBMFNXSQZEQQPR3PJJVE3NRVCMA/DNLDXNUKJAOEZM6YJM654QGAZ3EXZIXD.woff2"
+        },
+        {
+          "label": "Variable",
+          "weightRange": [
+            300,
+            700
+          ],
+          "pathInDownload": "Melodrama_Complete/Fonts/WEB/fonts/Melodrama-Variable.woff2"
+        }
+      ],
+      "usage": "Free commercial, self-hosted CSS and own apps permitted. Original supplied files only; no subsetting/conversion/modification. No public/shared repository redistribution or third-party selectable-font editor service. Keep font binaries local for own-use specimen or use official API.",
+      "comparisonNote": "Try600 and700 upright with discretionary ligatures off. Thins remain thin when weight rises; not a low-contrast face."
+    },
+    "bricolage": {
+      "family": "Bricolage Grotesque",
+      "publisher": "Atelier Triay",
+      "designer": "Mathieu Triay",
+      "direction": "sculptural expressive sans counterpoint",
+      "priority": 3,
+      "specimenUrl": "https://ateliertriay.github.io/bricolage/",
+      "repository": "https://github.com/ateliertriay/bricolage",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/ateliertriay/bricolage/main/OFL.txt",
+      "fileUrl": "https://raw.githubusercontent.com/ateliertriay/bricolage/main/fonts/webfonts/BricolageGrotesque%5Bopsz%2Cwdth%2Cwght%5D.woff2",
+      "format": "woff2",
+      "axes": {
+        "wght": [
+          200,
+          800
+        ],
+        "wdth": [
+          75,
+          100
+        ],
+        "opsz": [
+          12,
+          96
+        ]
+      },
+      "comparisonNote": "Compare genuine600/700/800 at full width first. A modern sans direction, not a claim of Canela likeness."
+    },
+    "fraunces-restrained": {
+      "family": "Fraunces",
+      "publisher": "Undercase Type",
+      "direction": "retained serif control",
+      "priority": 4,
+      "specimenUrl": "https://fraunces.undercase.xyz/",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/OFL.txt",
+      "fileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf",
+      "format": "truetype",
+      "axes": {
+        "wght": [
+          100,
+          900
+        ],
+        "opsz": [
+          9,
+          144
+        ],
+        "SOFT": [
+          0,
+          100
+        ],
+        "WONK": [
+          0,
+          1
+        ]
+      },
+      "comparisonNote": "Keep upright,WONK0,low SOFT; compare real weights600–750. Old-style roots remain; not a hybrid replacement."
+    },
+    "instrument-serif": {
+      "family": "Instrument Serif",
+      "publisher": "Instrument",
+      "designer": "Rodrigo Fuenzalida with Instrument direction",
+      "direction": "optional light contemporary display serif control",
+      "priority": 5,
+      "optional": true,
+      "repository": "https://github.com/Instrument/instrument-serif",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/Instrument/instrument-serif/main/OFL.txt",
+      "weights": [
+        400
+      ],
+      "fileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/InstrumentSerif-Regular.ttf",
+      "italicFileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentserif/InstrumentSerif-Italic.ttf",
+      "format": "truetype",
+      "comparisonNote": "Only genuine400. Upright initial test; do not synthesize bold or pretend it satisfies a bold-heading requirement."
+    }
+  },
+  "excluded": {
+    "boska": "Publisher explicitly describes a Didone with calligraphic flourish.",
+    "bespoke-serif": "Publisher explicitly describes a text/reading serif; unsuitable direction after feedback.",
+    "gambarino": "Fine-serif Garalde,teardrop terminals,single400; not a strong structural match.",
+    "paid-font-files": "Canela unavailable locally; trial Family files excluded."
+  },
+  "verification": "Official metadata, licences and kit paths read26Nov2026; Coconat weightclasses inspected from original OTF headers in memory. No font binaries saved. Live specimens and projection review remain pending."
+}

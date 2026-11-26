@@ -4,68 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>LGTM typography</title>
-<link rel="stylesheet" href="./type-shell/stepper.css?v=1126b">
-<link rel="stylesheet" href="./type-shell/comments.css?v=1126b">
-<link rel="stylesheet" href="./typography.css?v=1126b">
-<script src="./type-shell/stepper.js?v=1126b" defer></script>
-<script src="./type-shell/props.js?v=1126b" defer></script>
-<script src="./type-shell/comment-markers.js?v=1126b" defer></script>
-<script src="./type-shell/comments.js?v=1126b" defer></script>
-<script src="./type-shell/lenses.js?v=1126b" defer></script>
-<script src="./typography.js?v=1126b" defer></script>
+<link rel="stylesheet" href="./type-shell/stepper.css?v=1126f">
+<link rel="stylesheet" href="./type-shell/comments.css?v=1126f">
+<link rel="stylesheet" href="./typography.css?v=1126f">
+<script src="./type-migrate.js?v=1126f" defer></script>
+<script src="./type-shell/stepper.js?v=1126f" defer></script>
+<script src="./type-shell/props.js?v=1126f" defer></script>
+<script src="./type-shell/comment-markers.js?v=1126f" defer></script>
+<script src="./type-shell/comments.js?v=1126f" defer></script>
+<script src="./type-shell/lenses.js?v=1126f" defer></script>
+<script src="./typography.js?v=1126f" defer></script>
 </head>
 <body data-jig="lgtm-typography-v1" data-jig-review-url="http://127.0.0.1:8766/design/typography.html">
 <main class="jig-stepper">
 
-  <section data-decision="pair" data-short-label="Starting pair" data-question="Which pairing should the deck start from?" data-default="newsreader Newsreader + Allo">
+  <section data-decision="pair" data-short-label="Heading face" data-question="Which face sets the headings?" data-default="allo Allo">
     <div class="jig-stage ts-stage" data-role="claim"></div>
-    <div class="jig-options" role="radiogroup" aria-label="Starting pair">
-      <span data-option="newsreader Newsreader + Allo">Newsreader + Allo</span>
-      <span data-option="fraunces Fraunces + Manrope">Fraunces + Manrope</span>
-      <span data-option="source Source Serif 4 + Source Sans 3">Source Serif 4 + Source Sans 3</span>
-      <span data-option="literata Literata + Instrument Sans">Literata + Instrument Sans</span>
-    </div>
-  </section>
-
-  <section data-decision="sans" data-depends-on="pair" data-short-label="Supporting sans" data-question="Which sans supports the serif?">
-    <div class="jig-stage ts-stage" data-role="diagram"></div>
-    <div class="jig-options" role="radiogroup" aria-label="Supporting sans">
+    <div class="jig-options" role="radiogroup" aria-label="Heading face">
       <span data-option="allo Allo">Allo</span>
       <span data-option="manrope Manrope">Manrope</span>
-      <span data-option="sourcesans Source Sans 3">Source Sans 3</span>
       <span data-option="instrument Instrument Sans">Instrument Sans</span>
+      <span data-option="lora Lora">Lora</span>
+      <span data-option="fraunces Fraunces">Fraunces</span>
     </div>
   </section>
 
-  <section data-decision="bodyface" data-depends-on="pair sans" data-short-label="Body face" data-question="Is body text set in the sans or the serif?" data-default="sans Sans body">
-    <div class="jig-stage ts-stage" data-role="body"></div>
-    <div class="jig-options" role="radiogroup" aria-label="Body face">
-      <span data-option="sans Sans body">Sans body</span>
-      <span data-option="serif Serif body">Serif body</span>
-    </div>
-  </section>
-
-  <section data-decision="heading" data-depends-on="pair" data-short-label="Heading setting" data-question="How are the serif headings set?">
+  <section data-decision="heading" data-depends-on="pair" data-short-label="Heading setting" data-question="How are the headings set?">
     <div class="jig-stage ts-stage" data-role="long"></div>
     <div data-props>
       <div data-presets data-label="Start from">
-        <button type="button" data-ts-preset="research" data-preset="head-size 88">Research</button>
-        <button type="button" data-ts-preset="bolder" data-preset="head-size 88">Bolder</button>
-        <button type="button" data-ts-preset="lighter" data-preset="head-size 88">Lighter</button>
+        <button type="button" data-ts-preset="0" data-preset="head-size 88">A</button>
+        <button type="button" data-ts-preset="1" data-preset="head-size 88">B</button>
+        <button type="button" data-ts-preset="2" data-preset="head-size 88">C</button>
+      </div>
+      <div data-group="Allo">
+        <input type="range" name="allo-weight" data-label="Weight" data-unit="" min="100" max="900" step="10" value="650">
+        <input type="range" name="allo-opsz" data-label="Optical size" data-unit="" min="9" max="32" step="1" value="32">
+        <input type="range" name="allo-rond" data-label="Roundness" data-unit="" min="0" max="100" step="1" value="30">
+      </div>
+      <div data-group="Manrope">
+        <input type="range" name="manrope-weight" data-label="Weight" data-unit="" min="200" max="800" step="10" value="600">
+      </div>
+      <div data-group="Instrument Sans">
+        <input type="range" name="inst-weight" data-label="Weight" data-unit="" min="400" max="700" step="10" value="600">
+        <input type="range" name="inst-wdth" data-label="Width" data-unit="" min="75" max="100" step="1" value="100">
+      </div>
+      <div data-group="Lora">
+        <input type="range" name="lora-weight" data-label="Weight" data-unit="" min="400" max="700" step="10" value="600">
+      </div>
+      <div data-group="Fraunces">
+        <input type="range" name="head-weight" data-label="Weight" data-unit="" min="100" max="900" step="10" value="650">
+        <input type="range" name="head-opsz" data-label="Optical size" data-unit="" min="9" max="144" step="1" value="72">
+        <input type="range" name="head-soft" data-label="Softness" data-unit="" min="0" max="100" step="1" value="0">
+        <input type="range" name="head-wonk" data-label="Wonk" min="0" max="1" step="1" value="0" data-choices="Off|On">
       </div>
       <div data-group="Heading">
-        <input type="range" name="head-size" data-label="Size" data-unit="px" min="64" max="112" step="1" value="88">
-        <input type="range" name="head-weight" data-label="Weight" data-unit="" min="100" max="900" step="10" value="650">
+        <input type="range" name="head-size" data-label="Size" data-unit="px" min="56" max="112" step="1" value="88">
         <input type="range" name="head-leading" data-label="Line height" data-unit="" min="0.9" max="1.2" step="0.01" value="1.04">
-        <input type="range" name="head-tracking" data-label="Tracking" data-unit="%" min="-5" max="2" step="0.1" value="-2.5">
-        <input type="range" name="head-opsz" data-label="Optical size" data-unit="" min="6" max="144" step="1" value="60">
+        <input type="range" name="head-tracking" data-label="Tracking" data-unit="%" min="-5" max="2" step="0.1" value="-2">
       </div>
       <div data-group="Title and section">
-        <input type="range" name="title-size" data-label="Size" data-unit="px" min="88" max="140" step="1" value="112">
-      </div>
-      <div data-group="Fraunces axes">
-        <input type="range" name="head-soft" data-label="Softness" data-unit="" min="0" max="100" step="1" value="30">
-        <input type="range" name="head-wonk" data-label="Wonk" min="0" max="1" step="1" value="0" data-choices="Off|On">
+        <input type="range" name="title-size" data-label="Size" data-unit="px" min="72" max="140" step="1" value="112">
       </div>
     </div>
   </section>
@@ -88,6 +87,24 @@
       <span data-option="natural Natural wrap">Natural wrap</span>
     </div>
     <input type="range" name="measure" data-label="Measure" data-unit="px" min="640" max="1088" step="8" value="1088">
+  </section>
+
+  <section data-decision="sans" data-depends-on="pair" data-short-label="Supporting sans" data-question="Which sans supports the headings?" data-default="allo Allo">
+    <div class="jig-stage ts-stage" data-role="diagram"></div>
+    <div class="jig-options" role="radiogroup" aria-label="Supporting sans">
+      <span data-option="allo Allo">Allo</span>
+      <span data-option="manrope Manrope">Manrope</span>
+      <span data-option="sourcesans Source Sans 3">Source Sans 3</span>
+      <span data-option="instrument Instrument Sans">Instrument Sans</span>
+    </div>
+  </section>
+
+  <section data-decision="bodyface" data-depends-on="pair sans" data-short-label="Body face" data-question="Is body text in the sans or the heading face?" data-default="sans Sans body">
+    <div class="jig-stage ts-stage" data-role="body"></div>
+    <div class="jig-options" role="radiogroup" aria-label="Body face">
+      <span data-option="sans Sans body">Sans body</span>
+      <span data-option="serif Heading face body">Heading face body</span>
+    </div>
   </section>
 
   <section data-decision="body" data-depends-on="sans bodyface" data-short-label="Body and labels" data-question="How are body text and labels set?">

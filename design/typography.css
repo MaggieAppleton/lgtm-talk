@@ -1,4 +1,4 @@
-/* LGTM typography jig. Neutral, monochrome chrome around one real 1280 × 720 slide. Shell: type-shell/stepper.css. */
+/* LGTM typography jig. Neutral, monochrome chrome around real 1280 × 720 slides. Shell: type-shell/stepper.css. */
 :root {
   --jig-surround: #efefed;
   --jig-accent: #1c1c1b;
@@ -15,25 +15,32 @@
 }
 html, body { margin: 0; background: var(--jig-surround); }
 
+@media (max-width: 899px) {
+  .jig-outline { padding-top: 48px; }
+}
+
 /* Preview bar above the stage; on wide screens the controls column spans bar, stage and Compare. */
 .ts-viewbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
 .ts-seg { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 8px; background: var(--jig-line); }
 .ts-seg .jig-prop-seg { height: 28px; padding: 0 10px; }
-.ts-fit { margin-left: auto; font: 500 13px/20px var(--jig-font); font-variant-numeric: tabular-nums; color: var(--jig-ink-2); }
-.ts-fit.is-over { color: var(--ts-warn); }
+/* Status: heading fit, which faces actually loaded, and any setting the face cannot do. */
+.ts-status { display: flex; flex-wrap: wrap; gap: 0 12px; margin-left: auto; min-width: 0; font: 500 13px/20px var(--jig-font); font-variant-numeric: tabular-nums; color: var(--jig-ink-2); }
+.ts-status > :empty { display: none; }
+.ts-fit.is-over, .ts-loaded.is-error, .ts-warn { color: var(--ts-warn); }
 @media (min-width: 1200px) {
   .jig-work > .ts-viewbar { grid-row: 1; }
   .jig-work > .jig-stage { grid-row: 2; }
   .jig-work > .jig-controls { grid-row: 1 / span 3; }
 }
 
-/* Current setting, under each step's controls. */
-.ts-spec { display: grid; gap: 8px; margin-top: 8px; padding: 12px; border-radius: 8px; background: var(--jig-line); font: 400 13px/20px var(--jig-font); color: var(--jig-ink-2); }
-.ts-spec p { margin: 0; }
-.ts-spec dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; font-variant-numeric: tabular-nums; }
+/* Current setting for the step, under its controls. Grey = preview default; ink = chosen. */
+.ts-spec { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 8px 0 0; padding: 12px; border-radius: 8px; background: var(--jig-line); font: 400 13px/20px var(--jig-font); font-variant-numeric: tabular-nums; color: var(--jig-ink-2); }
 .ts-spec dt { font-weight: 500; }
 .ts-spec dd { margin: 0; overflow-wrap: anywhere; }
 .ts-spec dd.is-chosen { color: var(--jig-ink); }
+
+/* Options a face cannot do stay visible but disabled. */
+.jig-pick.is-off { opacity: 0.45; cursor: not-allowed; }
 
 /* Font failures are explicit and actionable. */
 .ts-alert { display: grid; gap: 4px; justify-items: start; margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--ts-warn) 12%, var(--jig-panel)); font: 400 13px/20px var(--jig-font); color: var(--jig-ink); }
@@ -45,6 +52,16 @@ html, body { margin: 0; background: var(--jig-surround); }
 .ts-stage { aspect-ratio: 16 / 9; }
 .ts-stage-note { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; font: 500 13px/20px var(--jig-font); text-align: center; color: var(--jig-ink-2); background: var(--jig-stage); }
 .ts-stage-note.is-error { color: var(--ts-warn); }
+
+/* All five faces: same words and settings, one small slide each. Two columns, one when the stage is narrow. */
+.ts-stage.is-grid { aspect-ratio: auto; overflow: visible; border-radius: 0; background: none; box-shadow: none; container-type: inline-size; }
+.ts-quad { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 12px; }
+@container (max-width: 560px) { .ts-quad { grid-template-columns: minmax(0, 1fr); } }
+.ts-cell { display: grid; gap: 6px; min-width: 0; margin: 0; }
+.ts-cell-box { position: relative; aspect-ratio: 16 / 9; overflow: clip; border-radius: 8px; background: var(--jig-stage); box-shadow: var(--jig-shadow-stage); }
+.ts-cell-cap { font: 500 13px/20px var(--jig-font); font-variant-numeric: tabular-nums; color: var(--jig-ink-2); }
+.ts-cell-cap.is-current { color: var(--jig-ink); }
+.ts-cell-cap.is-over { color: var(--ts-warn); }
 
 .ts-slide {
   --ts-bg: #fff;
@@ -71,10 +88,11 @@ html, body { margin: 0; background: var(--jig-surround); }
 .ts-slide.is-dark { --ts-bg: #121212; --ts-ink: #f3f3f1; --ts-ink-2: #a9a9a5; }
 .ts-slide * { margin: 0; font-synthesis: none; }
 
-/* Serif headings: every value comes from the controls. */
+/* Headings in the chosen face: every value comes from the controls. Roman unless a real italic is chosen. */
 .ts-title, .ts-head {
   max-width: var(--ts-measure);
-  font-family: var(--ts-serif);
+  font-family: var(--ts-head-font);
+  font-variant-ligatures: common-ligatures no-discretionary-ligatures;
   font-style: normal;
   font-weight: var(--ts-head-weight);
   line-height: var(--ts-head-leading);
@@ -99,7 +117,7 @@ html, body { margin: 0; background: var(--jig-surround); }
 .ts-meta { display: flex; justify-content: space-between; gap: 32px; color: var(--ts-ink-2); }
 .ts-byline { margin-top: 40px; }
 
-/* Body text: sans or serif, per the body face choice. */
+/* Body text: the sans or the heading face, per the body face choice. */
 .ts-body {
   display: grid;
   gap: 0.6em;
@@ -135,3 +153,4 @@ html, body { margin: 0; background: var(--jig-surround); }
 
 /* Compare cards (props.js). */
 .ts-card { display: grid; gap: 6px; color: #141414; font-synthesis: none; overflow-wrap: anywhere; }
+.ts-card.is-missing { font: 500 13px/20px var(--jig-font); color: var(--ts-warn); }

@@ -1,0 +1,79 @@
+{
+  "schemaVersion": 1,
+  "researchedAt": "2026-11-26",
+  "headlineBaseline": "Allo",
+  "existingSansComparisons": [
+    "Manrope",
+    "Instrument Sans"
+  ],
+  "intent": "Familiar rounded classic-modern forms, normal/wider proportions, moderate contrast, easy reading. No tall/condensed or decorative display replacements.",
+  "recommendation": "Five-face comparison: Allo headline baseline, Manrope, Instrument Sans, Lora upright, restrained Fraunces. Exclude DM Serif Display.",
+  "fonts": [
+    {
+      "id": "lora",
+      "family": "Lora",
+      "designer": "Cyreal",
+      "role": "only newly acquired serif comparison",
+      "priority": 1,
+      "recommendedForSpecimen": true,
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/OFL.txt",
+      "metadataUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/METADATA.pb",
+      "descriptionUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/DESCRIPTION.en_us.html",
+      "repository": "https://github.com/cyrealtype/Lora-Cyrillic",
+      "axes": {
+        "wght": [
+          400,
+          700
+        ]
+      },
+      "styles": [
+        {
+          "style": "normal",
+          "weightRange": [
+            400,
+            700
+          ],
+          "fileName": "Lora[wght].ttf",
+          "fileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora%5Bwght%5D.ttf",
+          "format": "truetype"
+        },
+        {
+          "style": "italic",
+          "weightRange": [
+            400,
+            700
+          ],
+          "fileName": "Lora-Italic[wght].ttf",
+          "fileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora-Italic%5Bwght%5D.ttf",
+          "format": "truetype"
+        }
+      ],
+      "genuineBold": true,
+      "suggestedComparisonWeights": [
+        600,
+        700
+      ],
+      "initialStyle": "normal",
+      "fit": "Contemporary text serif with moderate contrast; a calmer comparison than the prior display hybrids.",
+      "caveat": "Calligraphic roots remain. Reject if upright still feels too literary; no need to force a serif choice. No opsz or wdth axis."
+    }
+  ],
+  "licensing": "Both permit commercial use and web embedding under OFL1.1. Retain original copyright/licence files when bundling.",
+  "verification": "Read official Google Fonts descriptions, metadata and original OFL files. No font binaries downloaded or UI changes made.",
+  "headlineComparison": [
+    "Allo",
+    "Manrope",
+    "Instrument Sans",
+    "Lora",
+    "Fraunces (restrained)"
+  ],
+  "excluded": {
+    "dm-serif-display": {
+      "reason": "High contrast and delicate details conflict with this round’s moderate-contrast/readability goal. Genuine400 upright and italic only, no bold or variable axes.",
+      "descriptionUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/DESCRIPTION.en_us.html",
+      "metadataUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/METADATA.pb",
+      "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/dmserifdisplay/OFL.txt"
+    }
+  }
+}

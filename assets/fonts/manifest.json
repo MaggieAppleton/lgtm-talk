@@ -318,6 +318,42 @@
         ]
       },
       "axesNote": "Axes from the official README (woff2 not parsed locally)."
+    },
+    {
+      "path": "assets/fonts/lora/Lora-VF.ttf",
+      "family": "Lora",
+      "style": "normal",
+      "bytes": 212196,
+      "sha256": "822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora%5Bwght%5D.ttf",
+      "sourceRepo": "google/fonts",
+      "sourceCommitAtDownload": "6ebe737e44fd64ee736bbc6feed6136a6dbfd222",
+      "upstream": "https://github.com/cyrealtype/Lora-Cyrillic",
+      "axes": {
+        "wght": [
+          400.0,
+          700.0
+        ]
+      },
+      "axesNote": "Axes read from the file fvar table. No opsz or wdth axis."
+    },
+    {
+      "path": "assets/fonts/lora/Lora-Italic-VF.ttf",
+      "family": "Lora",
+      "style": "italic",
+      "bytes": 221232,
+      "sha256": "22d8d8854b53807aa664ca34f2031a9ed57a1d0dea296b8b96cdd3aad937a2b3",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/Lora-Italic%5Bwght%5D.ttf",
+      "sourceRepo": "google/fonts",
+      "sourceCommitAtDownload": "6ebe737e44fd64ee736bbc6feed6136a6dbfd222",
+      "upstream": "https://github.com/cyrealtype/Lora-Cyrillic",
+      "axes": {
+        "wght": [
+          400.0,
+          700.0
+        ]
+      },
+      "axesNote": "Axes read from the file fvar table. No opsz or wdth axis."
     }
   ],
   "licenses": [
@@ -365,6 +401,11 @@
       "path": "assets/fonts/source-serif-4/OFL.txt",
       "sha256": "5f94c3fd3a23131a417ab5a0c8452de57e70c3cfb9f604d88241f7065ebf9fd9",
       "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourceserif4/OFL.txt"
+    },
+    {
+      "path": "assets/fonts/lora/OFL.txt",
+      "sha256": "1d9a970809ac804b582a6ce7f0ebc4e7fefcbfd7ff6299cad35ee656a21be716",
+      "source": "https://raw.githubusercontent.com/google/fonts/main/ofl/lora/OFL.txt"
     }
   ]
 }
