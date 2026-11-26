@@ -5,17 +5,10 @@
     {
       "kind": "title",
       "title": "Speculative Design in Unreasonable Times",
-      "sub": "Maggie Appleton · GitHub Next",
+      "sub": "Maggie Appleton GitHub Next",
       "notes": "Title slide. LGTM keynote, Seattle, 7 December.",
-      "id": "slide-1-1"
-    },
-    {
-      "id": "section-1",
-      "kind": "divider",
-      "title": "Read the signal",
-      "sub": "1",
-      "notes": "Section 1.",
-      "background": "#0f3b3a"
+      "id": "slide-1-1",
+      "background": "#ffffff"
     },
     {
       "kind": "visual",
