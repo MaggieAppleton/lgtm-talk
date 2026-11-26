@@ -1,9 +1,9 @@
 /*
 Shared slide additions on top of talk.css, used by the editor canvas and the
-presentation: body text, real image/video media, custom HTML/SVG, and text
-colour that follows the slide background.
+presentation: body text, real image/video media, custom HTML/SVG, and the
+theme layers (role colours, ground, marks and grain; values in css/theme.css).
 */
-.reveal .body { font-size: var(--body-size); font-weight: var(--body-weight); line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes); color: var(--ink); max-width: 40ch; display: flex; flex-direction: column; gap: 16px; }
+.reveal .body { font-size: var(--body-size); font-weight: var(--body-weight); line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes); color: var(--slide-fg, var(--ink)); max-width: 40ch; display: flex; flex-direction: column; gap: 16px; }
 .reveal .body p { margin: 0; }
 .reveal .body ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
 
@@ -18,10 +18,19 @@ colour that follows the slide background.
 .reveal .custom-html > iframe { width: 100%; height: 100%; border: 0; background: transparent; }
 .card .custom-html > iframe { pointer-events: none; }
 
-/* Text follows the background, whichever kind of slide it is. */
-.reveal section.on-dark h1,
-.reveal section.on-dark h2,
-.reveal section.on-dark .body { color: #fff; }
-.reveal section.on-dark .sub { color: #b9d9d2; }
-.reveal section.divider.on-light h2 { color: var(--ink); }
-.reveal section.divider.on-light .num { color: var(--teal); }
+/* Theme. Each section carries role-* (default colours) and, for a custom ground, inline colours from
+   js/theme-runtime.js. Text is paper or ink by contrast; subtitles and section numbers take the label colour. */
+.reveal section.theme h1,
+.reveal section.theme h2,
+.reveal section.theme .body { color: var(--slide-fg); }
+.reveal section.theme .sub,
+.reveal section.theme .num { color: var(--slide-label); }
+
+/* Ground, marks, then grain, all under the slide's text, media and frames (z-index -1 in an isolated section).
+   The ground is painted here too so the grain's soft-light blend has something to blend with. */
+.reveal .slides section.theme { isolation: isolate; }
+.reveal .theme-decor { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--slide-bg); }
+.reveal .theme-marks, .reveal .theme-grain { position: absolute; inset: 0; pointer-events: none; }
+.reveal .theme-mark { position: absolute; height: auto; overflow: visible; color: var(--slide-mark); transform-origin: 50% 50%; }
+.reveal .theme-marks .is-cleared { visibility: hidden; }
+.reveal .theme-grain { -webkit-mask-repeat: repeat; mask-repeat: repeat; }

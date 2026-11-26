@@ -3,6 +3,7 @@
 // world space; the camera scales the whole world.
 
 import { renderSection, renderHeading, dividerNumbers, backgroundOf, SLIDE_W as W, SLIDE_H as H } from './slides.js';
+import { settleMarks } from './theme.js';
 
 const GAP_X = 160;
 const GAP_Y = 260; // room for the label above each slide
@@ -143,6 +144,7 @@ export class Canvas extends EventTarget {
     card.surface.replaceChildren(reveal);
     card.surface.style.background = backgroundOf(slide);
     card.section = section;
+    settleMarks(section);
 
     const num = document.createElement('span');
     num.className = 'card-num';

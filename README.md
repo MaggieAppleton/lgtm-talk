@@ -19,7 +19,7 @@ Double-click a slide to edit it up close; Escape returns to the canvas. Drag sli
 - [Typography jig](http://127.0.0.1:8766/design/typography.html): free font pairs, sizes, weights, spacing and treatments.
 - [Palette jig](http://127.0.0.1:8766/design/palettes.html): earthy palettes, background rhythm, grain and accent marks.
 
-Choices persist in the browser and can be copied from each jig's summary. These explorations do not apply changes to the deck. Element comments use the existing Agentation service on port 4747. Research is in `research/typography.md`; the reusable skill is in `skills/slide-typography/`.
+Choices persist in the browser and can be copied from each jig's summary. The jigs themselves do not change the deck; the chosen type and palette are applied separately (`docs/typography.md`, `docs/palette.md`). Element comments use the existing Agentation service on port 4747. Research is in `research/typography.md`; the reusable skill is in `skills/slide-typography/`.
 
 `present.html` is the live presentation. `index.html` is the generated presentation and can be opened separately with its `vendor`, `css` and `assets` folders. Reveal.js 5.2.1 is vendored in `vendor/reveal`. Press arrow keys to advance and `S` for the Reveal speaker view. The presentation's notes control shows notes in the current window.
 
@@ -30,6 +30,7 @@ Choices persist in the browser and can be copied from each jig's summary. These 
 - `assets/`: uploaded images and videos. Maximum upload: 250 MB. MOV playback depends on the browser and codec; MP4 or WebM is more portable.
 - `build.py`: generates the standalone presentation. Run `python3 build.py` after editing JSON directly.
 - `css/talk.css`: the original presentation styles.
+- `theme/spec.json`: the approved palette, roles, grain and marks. Run `node theme/build.mjs` after editing it; it regenerates `js/theme-data.js`, `css/theme.css` and `assets/theme/`. See `docs/palette.md`.
 
 Custom HTML and SVG visuals render inside sandboxed frames; scripts do not execute. Images and videos can use uploaded assets or HTTP(S) URLs. Remote assets still need a network connection.
 
@@ -37,6 +38,7 @@ Custom HTML and SVG visuals render inside sandboxed frames; scripts do not execu
 
 ```sh
 python3 -m unittest discover -s tests -v
+node --test tests/*.test.mjs
 ```
 
-Tests cover migration, validation, save conflicts and rollback, generated presentation order, asset uploads, and local HTTP endpoints. HTTP tests open temporary loopback ports.
+Tests cover migration, validation, save conflicts and rollback, generated presentation order, asset uploads, local HTTP endpoints, and theme roles and backgrounds (including JS/Python parity). HTTP tests open temporary loopback ports.

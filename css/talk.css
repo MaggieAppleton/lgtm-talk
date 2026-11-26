@@ -11,18 +11,15 @@
 /*
 VOICE: a calm working draft of a keynote; few words per slide.
 IDEA: a storyboard you can click through, with marked holes where media goes.
-PICTURE: each media slot is a labelled frame, blue for visuals, peach for demos.
-COLOUR and TYPE: white ground, near-black ink, deep teal dividers; Allo throughout the slides (docs/typography.md).
+PICTURE: each media slot is a labelled frame, sage for visuals, ochre for demos.
+COLOUR and TYPE: walnut palette by slide role, with fine grain and one mark (docs/palette.md, css/theme.css);
+Allo throughout the slides (docs/typography.md).
 LAYOUT: one idea per slide, title upper left, media frame filling the rest.
 */
 :root {
-  --ink: #16181d;
-  --muted: #5b616e;
-  --teal: #0f3b3a;
-  --visual: #e3eefb;
-  --visual-edge: #6f9bd1;
-  --demo: #fbe7dc;
-  --demo-edge: #d9825a;
+  /* Palette tokens (--theme-*) and placeholder colours (--visual*, --demo*) are generated in css/theme.css. */
+  --ink: var(--theme-ink);
+  --muted: color-mix(in srgb, var(--theme-ink) 60%, var(--theme-paper));
 
   /* Type metrics, in unscaled 1280x720 slide coordinates. See docs/typography.md. */
   --font-slide: "Allo", system-ui, sans-serif;
@@ -45,7 +42,7 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
   --label-axes: "ROND" 20;       /* optical size left to font-optical-sizing: auto */
 }
 
-.reveal-viewport { background: #fff; }
+.reveal-viewport { background: var(--theme-paper); }
 .reveal { font-family: var(--font-slide); color: var(--ink); }
 /* Slide type only; reveal chrome (slide number, notes, controls) keeps its own styles below. */
 .reveal .slides {
@@ -69,13 +66,13 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
 
 .reveal .sub { font-size: var(--body-size); line-height: var(--body-leading); color: var(--muted); margin: 0; max-width: 32ch; }
 
-.reveal .media { flex: 1; min-height: 0; border: 3px dashed var(--visual-edge); background: var(--visual); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: #1d3f66; padding: 24px; margin-bottom: 40px; }
+.reveal .media { flex: 1; min-height: 0; border: 3px dashed var(--visual-edge); background: var(--visual); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: var(--theme-ink); padding: 24px; margin-bottom: 40px; }
 .reveal .media, .reveal .media .tag { font-size: var(--label-size); font-weight: var(--label-weight); font-optical-sizing: auto; font-variation-settings: var(--label-axes); }
-.reveal .media.demo { border-color: var(--demo-edge); background: var(--demo); color: #6b2f14; }
-.reveal .media .tag { opacity: 0.75; }
+.reveal .media.demo { border-color: var(--demo-edge); background: var(--demo); }
+/* Faded text only, so a label mark beside the tag (css/theme.css) keeps full strength. */
+.reveal .media .tag { color: color-mix(in srgb, currentColor 75%, transparent); }
 
-.reveal section.divider h2 { color: #fff; }
-.reveal section.divider .num { color: #9fd3c7; font-size: var(--body-size); font-weight: var(--body-weight); line-height: var(--body-leading); margin: 0; }
+.reveal section.divider .num { font-size: var(--body-size); font-weight: var(--body-weight); line-height: var(--body-leading); margin: 0; }
 
 .reveal .slide-number { background: transparent; color: var(--muted); font-family: Inter, sans-serif; font-size: 14px; }
 .reveal .speaker-notes { font-family: Inter, sans-serif; }

@@ -130,16 +130,20 @@ class DeckTests(unittest.TestCase):
         slide.pop("sub")
         slide.update(background="#ffffff", body="Not displayed", media="Not displayed")
         markup = slide_markup(slide, 3)
-        self.assertIn('class="k-divider divider"', markup)
+        # The old white default is a legacy value: the divider takes the section role's ground.
+        self.assertIn('class="k-divider divider theme role-section mark-margin on-dark"', markup)
         self.assertIn('<p class="num">3</p>', markup)
-        self.assertIn('data-background-color="#ffffff"', markup)
+        self.assertIn('data-background-color="#673C34"', markup)
         self.assertNotIn('has-media', markup)
         self.assertNotIn('Not displayed', markup)
         page = render(self.deck)
         self.assertIn('href="css/slides.css"', page)
+        self.assertIn('href="css/theme.css"', page)
         self.assertIn('fonts.googleapis.com/css2?family=Inter+Tight', page)
-        self.assertIn("section.classList.add(dark?'on-dark':'on-light')", page)
-        self.assertIn("0.2126*r+0.7152*g+0.0722*b<0.32", page)
+        self.assertIn('<script src="js/theme-data.js"></script>\n<script src="js/theme-runtime.js"></script>', page)
+        self.assertIn("DeckThemeRuntime.applyCustom(section)", page)
+        self.assertIn("DeckThemeRuntime.clearMarks(s)", page)
+        self.assertNotIn("#0f3b3a", page.lower())
 
     def test_public_paths_block_traversal_hidden_and_external_symlinks(self):
         with tempfile.TemporaryDirectory() as directory:

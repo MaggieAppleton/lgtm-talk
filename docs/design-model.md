@@ -80,14 +80,14 @@ Keyboard: arrows select (left/right move between slides up close); ⌥+arrows mo
 
 ## 5. Surface
 
-Primary action: **Present** (teal, the deck's own colour), top right.
+Primary action: **Present** (teal), top right. Slide colours follow the palette roles in `docs/palette.md`; editor chrome keeps its own.
 
 Encoding map:
 
 | Variable | Meaning |
 |---|---|
 | Blue accent | selection, keyboard focus, drop target |
-| Teal | the deck (dividers) and the one primary action |
+| Teal | the one primary action |
 | Dashed frame (inside slides) | placeholder, not yet made |
 | Shadow | above the plane; bigger = lifted |
 | Red text | not saved / conflict |

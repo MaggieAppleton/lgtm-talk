@@ -3,14 +3,17 @@
 
 import { KINDS, KIND_LABELS, mediaTypeOf } from './slides.js';
 import { icon } from './icons.js';
+import { THEME, THEME_ROLES, THEME_ROLE_LABELS, defaultRole, isLegacyBackground } from './theme.js';
 
+// Default follows the theme role. The old white and teal values still stored on some slides also read as Default.
+const P = THEME.palette;
 const SWATCHES = [
   { value: '', label: 'Default' },
-  { value: '#ffffff', label: 'White' },
-  { value: '#f6f3ee', label: 'Paper' },
-  { value: '#e3eefb', label: 'Pale blue' },
-  { value: '#0f3b3a', label: 'Teal' },
-  { value: '#16181d', label: 'Ink' },
+  { value: P.paper.toLowerCase(), label: 'Paper' },
+  { value: P.ink.toLowerCase(), label: 'Ink' },
+  { value: P.a1.toLowerCase(), label: 'Accent 1' },
+  { value: P.a2.toLowerCase(), label: 'Accent 2' },
+  { value: P.a3.toLowerCase(), label: 'Accent 3' },
 ];
 
 const MEDIA_TYPES = /\.(png|jpe?g|gif|webp|svg|mp4|webm|mov|m4v)(\?|#|$)/i;
@@ -151,7 +154,14 @@ export class Inspector {
       })),
       this.bgCustom = h('input', { type: 'color', class: 'swatch custom', 'aria-label': 'Custom background', 'data-tip': 'Custom' }));
     this.bgCustom.addEventListener('input', () => this.set('background', this.bgCustom.value));
-    const bg = h('section', { class: 'insp-section' }, h('div', { class: 'field' }, h('span', { class: 'label' }, 'Background'), this.bgGroup));
+    // Theme role: Auto follows the layout; a fixed role (e.g. Transition) picks its ground, text and marks.
+    this.roleSelect = h('select', { id: 'f-themeRole' },
+      h('option', { value: '' }, 'Auto'),
+      THEME_ROLES.map((r) => h('option', { value: r }, THEME_ROLE_LABELS[r])));
+    this.roleSelect.addEventListener('change', () => this.set('themeRole', this.roleSelect.value, { coalesce: false }));
+    const bg = h('section', { class: 'insp-section' },
+      h('div', { class: 'field' }, h('label', { for: 'f-themeRole' }, 'Theme role'), this.roleSelect),
+      h('div', { class: 'field' }, h('span', { class: 'label' }, 'Background'), this.bgGroup));
 
     const notes = h('section', { class: 'insp-section notes-section' },
       this.textField('notes', 'Speaker notes', { multiline: true, rows: 5 }));
@@ -282,8 +292,12 @@ export class Inspector {
       else this.preview.replaceChildren(h('div', { class: 'media-drop' }, icon('image'), h('span', {}, 'Drop an image or video here')));
     }
 
-    // Background
-    const bg = (s.background || '').toLowerCase();
+    // Theme role and background
+    const role = THEME_ROLES.includes(s.themeRole) ? s.themeRole : '';
+    if (this.roleSelect.value !== role) this.roleSelect.value = role;
+    this.roleSelect.options[0].textContent = `Auto (${THEME_ROLE_LABELS[defaultRole(s)]})`;
+    const raw = (s.background || '').trim().toLowerCase();
+    const bg = isLegacyBackground(raw) ? '' : raw;
     let matched = false;
     for (const b of this.bgGroup.querySelectorAll('[data-value]')) {
       const on = b.dataset.value === bg;

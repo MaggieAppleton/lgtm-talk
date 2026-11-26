@@ -173,7 +173,7 @@ button { cursor: pointer; }
 
 /* The rendered slide inside each card, sized exactly like Reveal's. */
 .card .reveal, .card .slides { position: absolute; inset: 0; }
-.card .slides section { width: 1280px; height: 720px; pointer-events: none; }
+.card .slides section { position: relative; width: 1280px; height: 720px; pointer-events: none; }
 .card .slides section video, .card .slides section img { pointer-events: none; }
 .card.focused .slides section { pointer-events: auto; }
 
@@ -303,7 +303,7 @@ button { cursor: pointer; }
 .field { display: flex; flex-direction: column; gap: 6px; }
 .field > label, .field > .label { color: var(--muted); font-weight: 500; }
 
-.field input[type="text"], .field textarea {
+.field input[type="text"], .field textarea, .field select {
   width: 100%; padding: 6px 8px;
   border: 1px solid var(--line-strong); border-radius: 7px; background: #fff;
   line-height: 1.45; resize: none; field-sizing: content;

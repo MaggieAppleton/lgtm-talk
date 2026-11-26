@@ -8,8 +8,10 @@ import tempfile
 import threading
 from urllib.parse import urlsplit
 
+from theme import ROLES as THEME_ROLES
+
 KINDS = {"title", "divider", "text", "visual", "demo"}
-TEXT_FIELDS = {"title", "sub", "body", "notes", "media", "mediaSrc", "mediaType", "background", "html"}
+TEXT_FIELDS = {"title", "sub", "body", "notes", "media", "mediaSrc", "mediaType", "background", "html", "themeRole"}
 
 
 def migrate(data):
@@ -62,6 +64,8 @@ def validate(deck):
         for field in TEXT_FIELDS & slide.keys():
             if not isinstance(slide[field], str) or len(slide[field]) > 1_000_000:
                 raise ValueError(f"{label} {field} must be text under 1 MB.")
+        if "themeRole" in slide and slide["themeRole"] not in THEME_ROLES:
+            raise ValueError(f"{label} theme role must be one of {', '.join(THEME_ROLES)}, or absent for Auto.")
         if slide.get("mediaType") and slide["mediaType"] not in {"image", "video"}:
             raise ValueError(f"{label} media type must be image or video.")
         source = slide.get("mediaSrc", "")

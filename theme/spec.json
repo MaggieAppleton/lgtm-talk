@@ -1,0 +1,28 @@
+{
+  "$comment": "Approved deck palette (palette jig lgtm-palettes-v1, 26 Nov 2026). Jig units are px at 1920x1080; theme/build.mjs converts to 1280x720 (x 2/3). Percentages are unchanged. See docs/palette.md.",
+  "source": { "palette": "walnut (edited)", "rhythm": "custom grounds", "grain": "speckle", "marks": "custom set", "markLook": "hollow (centre holes off)", "placement": "margin", "markRoles": "intros" },
+  "jigWidth": 1920,
+  "deckWidth": 1280,
+  "palette": { "paper": "#EFEAE1", "ink": "#2B201A", "a1": "#673C34", "a2": "#ABD3CB", "a3": "#E0A85A" },
+  "roles": {
+    "title": { "ground": "ink", "text": "paper", "label": "a2" },
+    "section": { "ground": "a1", "text": "paper", "label": "a2" },
+    "content": { "ground": "paper", "text": "ink", "label": "a1" },
+    "diagram": { "ground": "paper", "text": "ink", "label": "a1" },
+    "transition": { "ground": "a2", "text": "ink", "label": "a1" }
+  },
+  "grain": { "type": "speckle", "seed": 42, "tile": 256, "amount": 30, "light": 36, "tint": "a1", "lightTint": "paper", "blend": "soft-light", "lightBlend": "normal", "scale": 1 },
+  "shapes": {
+    "set": ["sawtooth", "asterisk", "print"],
+    "look": {
+      "sawtooth": { "style": "fill", "hole": false, "colour": "auto", "scale": 99, "rot": 0, "wobble": 6 },
+      "asterisk": { "style": "fill", "hole": false, "colour": "auto", "scale": 150, "rot": 49, "wobble": 60 },
+      "print": { "style": "fill", "hole": false, "colour": "auto", "scale": 145, "rot": 0, "wobble": 50 }
+    }
+  },
+  "placement": { "layout": "margin", "x": 92, "y": 13, "size": 112, "rot": 0, "count": 1, "gap": 168, "opacity": 100, "keepClearOfText": true, "clearPad": 16 },
+  "label": { "size": 30.72, "gap": 15.36, "inset": 120 },
+  "uses": { "title": "layout", "section": "layout", "content": "label", "diagram": "label", "transition": "layout" },
+  "legacyBackgrounds": ["#ffffff", "#fff", "white", "#0f3b3a"],
+  "placeholders": { "visual": { "accent": "a2", "tint": 45, "edge": 35 }, "demo": { "accent": "a3", "tint": 35, "edge": 30 } }
+}

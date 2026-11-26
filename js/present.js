@@ -2,6 +2,7 @@
 // renderer, and hand the sections to Reveal. S opens the speaker view.
 
 import { renderSection, dividerNumbers } from './slides.js';
+import { settleMarks } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -35,6 +36,7 @@ async function start() {
     plugins: [RevealNotes],
   });
   await reveal.initialize();
+  for (const section of holder.children) settleMarks(section);
 
   // Open on the slide chosen in the editor, unless the URL already says where we are.
   const wanted = params.get('slide');

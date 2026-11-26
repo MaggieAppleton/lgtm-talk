@@ -1,12 +1,13 @@
 // Shared slide renderer. The canvas, the focused editing view and the Reveal
 // presentation all build their <section> from renderSection(), so every
-// preview matches what the audience sees.
+// preview matches what the audience sees. Theme roles, grounds, grain and marks come from js/theme.js.
+
+import { themeOf, decorMarkup, runtime, THEME } from './theme.js';
 
 export const KINDS = ['title', 'divider', 'text', 'visual', 'demo'];
 export const KIND_LABELS = { title: 'Title', divider: 'Divider', text: 'Text', visual: 'Visual', demo: 'Demo' };
 export const SLIDE_W = 1280;
 export const SLIDE_H = 720;
-const DIVIDER_BG = '#0f3b3a';
 
 // Headings stay plain text in the deck. Only matched single asterisks mark
 // lighter emphasis; HTML is always inserted as text, never interpreted.
@@ -46,37 +47,18 @@ export function hasMedia(slide) {
 
 // --- colour -----------------------------------------------------------------
 
-let probe;
-function rgbOf(color) {
-  if (!color) return null;
-  probe ||= document.createElement('canvas').getContext('2d');
-  probe.fillStyle = '#010203';
-  probe.fillStyle = color;
-  const v = probe.fillStyle;
-  if (v === '#010203' && color.trim().toLowerCase() !== '#010203') return null;
-  if (v.startsWith('#')) return [1, 3, 5].map((i) => parseInt(v.slice(i, i + 2), 16));
-  const m = v.match(/[\d.]+/g);
-  return m ? m.slice(0, 3).map(Number) : null;
-}
-
 export function isValidColor(color) {
   return Boolean(color) && typeof CSS !== 'undefined' && CSS.supports('color', color);
 }
 
+// The slide's own colour when it has a usable custom one; otherwise its theme role's ground. The old white and
+// teal defaults count as no custom colour.
 export function backgroundOf(slide) {
-  if (isValidColor(slide.background)) return slide.background;
-  return slide.kind === 'divider' ? DIVIDER_BG : '#ffffff';
+  const theme = themeOf(slide, KINDS.includes(slide.kind) ? slide.kind : 'text');
+  return theme.custom && isValidColor(theme.background) ? theme.background : THEME.roles[theme.role].bg;
 }
 
-export function isDark(color) {
-  const rgb = rgbOf(color);
-  if (!rgb) return false;
-  const [r, g, b] = rgb.map((c) => {
-    c /= 255;
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b < 0.32;
-}
+export const isDark = (color) => runtime.isDark(color);
 
 // Custom HTML renders in a sandboxed iframe; it cannot script or restyle the editor.
 
@@ -118,16 +100,21 @@ function renderBody(text) {
 export function renderSection(slide, ctx = { mode: 'canvas' }) {
   const kind = KINDS.includes(slide.kind) ? slide.kind : 'text';
   const s = document.createElement('section');
-  const bg = backgroundOf(slide);
-  const dark = isDark(bg);
+  const theme = themeOf(slide, kind);
   const media = kind !== 'divider' && hasMedia(slide);
   s.className = [
     `k-${kind}`,
     kind === 'divider' && 'divider',
     media && 'has-media',
-    dark ? 'on-dark' : 'on-light',
+    ...theme.classes,
   ].filter(Boolean).join(' ');
   s.dataset.slideId = slide.id;
+  s.dataset.themeRole = theme.role;
+  s.dataset.backgroundColor = theme.background;
+  if (theme.custom) s.style.setProperty('--slide-bg', theme.background);
+  // Same trusted, generated markup as build.py: background, marks and grain, under the text.
+  s.insertAdjacentHTML('afterbegin', decorMarkup(theme));
+  runtime.applyCustom(s);
 
   const el = (tag, cls, field, text) => {
     const n = document.createElement(tag);
@@ -205,7 +192,6 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   }
 
   if (ctx.mode === 'present') {
-    s.dataset.backgroundColor = bg;
     const notes = document.createElement('aside');
     notes.className = 'notes';
     notes.textContent = slide.notes || '';

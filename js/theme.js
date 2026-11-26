@@ -1,0 +1,58 @@
+// Slide theme roles for the editor and presenter. theme.py mirrors themeOf() and decorMarkup() for build.py;
+// tests/test_theme.py checks that both give the same classes, grounds and decoration markup.
+// Data is generated (js/theme-data.js); colours for custom grounds come from js/theme-runtime.js.
+import './theme-data.js';
+import './theme-runtime.js';
+
+export const THEME = globalThis.DECK_THEME;
+export const runtime = globalThis.DeckThemeRuntime;
+export const THEME_ROLES = THEME.roleOrder;
+export const THEME_ROLE_LABELS = { title: 'Title', section: 'Section', content: 'Content', diagram: 'Diagram', transition: 'Transition' };
+
+// The old defaults (white, deep teal) were stored on some slides; they now mean "use the role's ground".
+export function isLegacyBackground(value) {
+  return THEME.legacyBackgrounds.includes(String(value || '').trim().toLowerCase());
+}
+
+export function defaultRole(slide, kind = slide.kind) {
+  if (kind === 'title') return 'title';
+  if (kind === 'divider') return 'section';
+  if (kind === 'visual' || kind === 'demo' || slide.html) return 'diagram';
+  return 'content';
+}
+
+export function roleOf(slide, kind = slide.kind) {
+  return THEME_ROLES.includes(slide.themeRole) ? slide.themeRole : defaultRole(slide, kind);
+}
+
+// Where the slide's mark goes: the margin layout (intro roles), or a label mark beside the subtitle, beside the
+// placeholder tag, or on its own at the label position.
+function markSpot(slide, kind, role) {
+  if (THEME.roles[role].use === 'layout') return 'margin';
+  if (slide.sub && kind !== 'divider') return 'sub';
+  if (kind !== 'divider' && !slide.html && !slide.mediaSrc && slide.media) return 'tag';
+  return 'free';
+}
+
+// Pure: no DOM. `background` is the slide's own colour when it has a custom one, otherwise the role's ground.
+// A custom colour that isn't valid CSS is fixed up at render time by runtime.applyCustom().
+export function themeOf(slide, kind = slide.kind) {
+  const role = roleOf(slide, kind);
+  const raw = typeof slide.background === 'string' ? slide.background.trim() : '';
+  const custom = Boolean(raw) && !isLegacyBackground(raw);
+  const r = THEME.roles[role];
+  const spot = markSpot(slide, kind, role);
+  const classes = ['theme', `role-${role}`, `mark-${spot}`, custom ? 'custom-bg' : r.dark ? 'on-dark' : 'on-light'];
+  return { role, custom, background: custom ? raw : r.bg, spot, classes };
+}
+
+export function decorMarkup(theme) {
+  const mark = theme.spot === 'margin' ? THEME.decor.margin : theme.spot === 'free' ? THEME.decor.label : '';
+  return `<div class="theme-decor" aria-hidden="true"><div class="theme-marks">${mark}</div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>`;
+}
+
+// Hide marks that touch text, now and again once web fonts have loaded. The section must be in the document.
+export function settleMarks(section) {
+  runtime.clearMarks(section);
+  document.fonts?.ready.then(() => { if (section.isConnected) runtime.clearMarks(section); });
+}

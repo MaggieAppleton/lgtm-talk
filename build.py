@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from deck import migrate, validate
+from theme import decor_markup, theme_of
 
 ROOT = Path(__file__).resolve().parent
 e = html.escape
@@ -38,7 +39,8 @@ def body_markup(text):
 
 def slide_markup(slide, number=None):
     kind = slide["kind"]
-    parts = []
+    theme = theme_of(slide)
+    parts = [decor_markup(theme)]
     if kind == "divider":
         parts.append(f'<p class="num">{e(slide.get("sub") or str(number or ""))}</p>')
     tag = "h1" if kind == "title" else "h2"
@@ -65,11 +67,18 @@ def slide_markup(slide, number=None):
         media_class = "demo" if kind == "demo" else "visual"
         parts.append(f'<div class="media {media_class}"><span class="tag">{label}</span><span data-field="media">{e(slide["media"])}</span></div>')
     parts.append(f'<aside class="notes">{e(slide["notes"])}</aside>')
-    classes = f"k-{kind}" + (" divider" if kind == "divider" else "")
+    classes = [f"k-{kind}"] + (["divider"] if kind == "divider" else [])
     if kind != "divider" and (slide.get("media") or slide.get("mediaSrc") or slide.get("html")):
-        classes += " has-media"
-    background = slide.get("background") or ("#0f3b3a" if kind == "divider" else "#ffffff")
-    return f'<section class="{classes}" data-slide-id="{e(slide["id"])}" data-background-color="{e(background)}">' + "\n".join(parts) + "</section>"
+        classes.append("has-media")
+    classes += theme["classes"]
+    # Same attributes and decoration markup as renderSection() in js/slides.js; a custom ground's colours are
+    # filled in by js/theme-runtime.js when the page loads.
+    # Only hex can be emitted directly into CSS. Other CSS colour syntaxes are
+    # validated and applied by the shared browser runtime, never interpolated.
+    inline_colour = theme["custom"] and re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})", theme["background"])
+    style = f' style="--slide-bg: {theme["background"]};"' if inline_colour else ""
+    return (f'<section class="{" ".join(classes)}" data-slide-id="{e(slide["id"])}" data-theme-role="{theme["role"]}"'
+            f' data-background-color="{e(theme["background"])}"{style}>' + "\n".join(parts) + "</section>")
 
 
 def render(source):
@@ -93,6 +102,7 @@ def render(source):
 <link rel="stylesheet" href="vendor/reveal/reveal.css">
 <link rel="stylesheet" href="css/talk.css">
 <link rel="stylesheet" href="css/slides.css">
+<link rel="stylesheet" href="css/theme.css">
 <style>
 .reveal .notes{{white-space:pre-wrap;}}
 </style>
@@ -102,22 +112,19 @@ def render(source):
 <button id="notes-toggle" type="button" aria-pressed="false">Show notes</button>
 <script src="vendor/reveal/reveal.js"></script>
 <script src="vendor/reveal/plugin/notes/notes.js"></script>
+<script src="js/theme-data.js"></script>
+<script src="js/theme-runtime.js"></script>
 <script>
-// Use the same browser colour parsing and luminance threshold as js/slides.js.
-const probe=document.createElement('canvas').getContext('2d');
-for(const section of document.querySelectorAll('.slides > section')){{
-  let bg=section.dataset.backgroundColor;
-  if(!CSS.supports('color',bg)) bg=section.classList.contains('divider')?'#0f3b3a':'#ffffff';
-  section.dataset.backgroundColor=bg;
-  probe.fillStyle=bg;
-  const parsed=probe.fillStyle;
-  const rgb=parsed.startsWith('#')?[1,3,5].map(i=>parseInt(parsed.slice(i,i+2),16)):(parsed.match(/[\\d.]+/g)||[]).slice(0,3).map(Number);
-  const [r,g,b]=rgb.map(c=>{{c/=255;return c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4;}});
-  const dark=0.2126*r+0.7152*g+0.0722*b<0.32;
-  section.classList.add(dark?'on-dark':'on-light');
-}}
+// Custom grounds get their text, label and mark colours from the same runtime as the editor.
+const sections=[...document.querySelectorAll('.slides > section')];
+for(const section of sections) DeckThemeRuntime.applyCustom(section);
 const deck = new Reveal({{hash:true,slideNumber:'c/t',width:1280,height:720,margin:0.06,transition:'fade',transitionSpeed:'fast',plugins:[RevealNotes]}});
-deck.initialize();
+deck.initialize().then(()=>{{
+  // Keep marks clear of text, as in the editor; again once fonts have loaded.
+  const clear=()=>sections.forEach(s=>DeckThemeRuntime.clearMarks(s));
+  clear();
+  document.fonts&&document.fonts.ready.then(clear);
+}});
 const btn=document.getElementById('notes-toggle');
 btn.addEventListener('click',()=>{{const on=!deck.getConfig().showNotes;deck.configure({{showNotes:on}});deck.layout();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Hide notes':'Show notes';}});
 </script>

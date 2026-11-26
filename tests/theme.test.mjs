@@ -1,0 +1,64 @@
+// Theme runtime: the jig's contrast algorithm and custom grounds. Run: node --test tests/*.test.mjs
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { THEME, runtime, themeOf, isLegacyBackground } from '../js/theme.js';
+
+const P = THEME.palette;
+
+test('role grounds give the approved text and label colours', () => {
+  for (const [role, choice] of Object.entries(THEME.spec.roles)) {
+    const c = runtime.colours(P[choice.ground]);
+    assert.equal(c.fg, P[choice.text], role);
+    assert.equal(c.label, P[choice.label], role);
+    assert.equal(c.mark, THEME.roles[role].mark, role);
+  }
+});
+
+test('a custom ground gets colours by contrast, skipping an accent equal to it', () => {
+  assert.deepEqual(runtime.colours('#f6f3ee'), { ...runtime.colours('#F6F3EE') });
+  const onA2 = runtime.colours(P.a2.toLowerCase());
+  assert.ok(!onA2.marks.includes(P.a2));
+  assert.equal(onA2.fg, P.ink);
+  assert.equal(runtime.colours('#000').fg, P.paper);
+  assert.equal(runtime.colours('nonsense'), null);
+});
+
+test('legacy white and teal are defaults, other colours are custom', () => {
+  for (const v of ['#ffffff', ' #FFF ', 'White', '#0F3B3A']) assert.ok(isLegacyBackground(v), v);
+  for (const v of ['#f6f3ee', '#16181d', '#e3eefb', '']) assert.ok(!isLegacyBackground(v), v);
+  assert.equal(themeOf({ kind: 'divider', background: '#0f3b3a' }).background, THEME.roles.section.bg);
+});
+
+// A stand-in section: enough of classList, dataset and style for applyCustom().
+const section = (classes, bg, role) => {
+  const props = new Map();
+  return {
+    classList: Object.assign(new Set(classes), {
+      contains(c) { return this.has(c); },
+      remove(...c) { c.forEach((x) => this.delete(x)); },
+      add(...c) { c.forEach((x) => Set.prototype.add.call(this, x)); },
+    }),
+    dataset: { backgroundColor: bg, themeRole: role },
+    style: { setProperty: (k, v) => props.set(k, v), removeProperty: (k) => props.delete(k) },
+    props,
+  };
+};
+
+test('applyCustom colours a valid custom ground and falls back to the role for an invalid one', () => {
+  const ok = section(['theme', 'role-title', 'custom-bg'], '#f6f3ee', 'title');
+  runtime.applyCustom(ok);
+  assert.ok(ok.classList.has('custom-bg') && ok.classList.has('on-light'));
+  assert.equal(ok.props.get('--slide-fg'), P.ink);
+  assert.equal(ok.props.get('--slide-label'), P.a1);
+
+  const bad = section(['theme', 'role-title', 'custom-bg'], 'nope', 'title');
+  bad.props.set('--slide-bg', 'nope');
+  runtime.applyCustom(bad);
+  assert.ok(!bad.classList.has('custom-bg') && bad.classList.has('on-dark'));
+  assert.equal(bad.dataset.backgroundColor, THEME.roles.title.bg);
+  assert.equal(bad.props.size, 0);
+
+  const plain = section(['theme', 'role-content', 'on-light'], THEME.roles.content.bg, 'content');
+  runtime.applyCustom(plain);
+  assert.deepEqual([...plain.classList], ['theme', 'role-content', 'on-light']);
+});
