@@ -1,0 +1,411 @@
+// Editor shell: wires the store, canvas and inspector together and owns the
+// top bar, save status, keyboard shortcuts, toasts, recovery and presenting.
+
+import { Store, newId, readRecovery, clearRecovery, exportJSON, uploadAsset } from './store.js';
+import { Canvas } from './canvas.js';
+import { Inspector } from './inspector.js';
+import { icon } from './icons.js';
+
+const $ = (id) => document.getElementById(id);
+const app = $('app');
+const isTyping = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+const UPLOAD_TYPES = /\.(png|jpe?g|gif|webp|svg|mp4|webm|mov)$/i;
+const prefs = {
+  get(k, d) { try { return JSON.parse(localStorage.getItem(`lgtm-editor:${k}`)) ?? d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(`lgtm-editor:${k}`, JSON.stringify(v)); } catch { /* ignore */ } },
+};
+
+const store = new Store();
+const announce = (msg) => { $('announce').textContent = ''; requestAnimationFrame(() => { $('announce').textContent = msg; }); };
+const canvas = new Canvas({ viewport: $('viewport'), store, announce });
+const inspector = new Inspector({
+  root: $('inspector'), store,
+  onUpload: (id, file) => uploadInto(id, file),
+  onDuplicate: (id) => duplicate(id),
+  onDelete: (id) => remove(id),
+});
+
+// --- chrome -------------------------------------------------------------------------
+
+$('undo').append(icon('undo'));
+$('redo').append(icon('redo'));
+$('add').append(icon('plus'), 'New slide');
+$('present').append(icon('play'), 'Present');
+$('zoom-out').append(icon('minus'));
+$('zoom-in').append(icon('plus'));
+$('cols-icon').append(icon('grid'));
+if (!isMac) {
+  for (const el of document.querySelectorAll('[data-tip]')) el.dataset.tip = el.dataset.tip.replace(/⇧⌘/g, 'Ctrl+Shift+').replace(/⌘/g, 'Ctrl+');
+}
+
+$('undo').onclick = () => store.undo();
+$('redo').onclick = () => store.redo();
+$('add').onclick = () => addSlide();
+$('present').onclick = () => present();
+$('zoom-in').onclick = () => canvas.zoomBy(1.25);
+$('zoom-out').onclick = () => canvas.zoomBy(0.8);
+$('zoom-level').onclick = () => canvas.fit();
+$('cols').value = String(prefs.get('cols', 8));
+canvas.cols = Number($('cols').value);
+$('cols').onchange = () => {
+  canvas.setCols(Number($('cols').value));
+  prefs.set('cols', canvas.cols);
+};
+
+canvas.addEventListener('camera', () => {
+  $('zoom-level').textContent = `${Math.round(canvas.cam.z * 100)}%`;
+});
+canvas.addEventListener('select', (e) => {
+  inspector.show(e.detail.id);
+  history.replaceState(null, '', e.detail.id ? `#slide=${encodeURIComponent(e.detail.id)}` : location.pathname);
+});
+canvas.addEventListener('focus', (e) => app.classList.toggle('is-focus', Boolean(e.detail.id)));
+canvas.addEventListener('file', (e) => uploadInto(e.detail.id, e.detail.file));
+
+store.addEventListener('change', (e) => {
+  const d = e.detail;
+  canvas.render({ skipId: d.source === 'inline' ? d.ids?.[0] : null });
+  syncChrome();
+});
+store.addEventListener('replace', () => {
+  canvas.render();
+  inspector.show(canvas.selectedId);
+  syncChrome();
+});
+store.addEventListener('status', renderStatus);
+
+function syncChrome() {
+  $('undo').disabled = !store.canUndo;
+  $('redo').disabled = !store.canRedo;
+  $('deck-name').textContent = store.deck?.title || 'Untitled deck';
+  document.title = `${store.deck?.title || 'Slides'} — Editor`;
+}
+
+// --- save status ---------------------------------------------------------------------
+
+function renderStatus() {
+  const el = $('save-status');
+  const s = store.status;
+  el.dataset.state = s;
+  const btn = (label, fn) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'link-btn';
+    b.textContent = label;
+    b.onclick = fn;
+    return b;
+  };
+  const text = { saved: 'Saved', pending: 'Edited', saving: 'Saving…', error: 'Not saved', conflict: 'Changed on disk' }[s];
+  const label = document.createElement('span');
+  label.textContent = text;
+  if (s === 'error') {
+    label.title = store.error?.message || '';
+    el.replaceChildren(label, btn('Retry', () => store.retry()), btn('Export', () => exportJSON(store.deck)));
+  } else if (s === 'conflict') {
+    label.title = 'slides.json changed since this editor loaded it.';
+    el.replaceChildren(label,
+      btn('Keep mine', () => store.overwrite()),
+      btn('Load disk version', reloadFromDisk),
+      btn('Export', () => exportJSON(store.deck)));
+  } else {
+    el.replaceChildren(label);
+  }
+}
+
+async function reloadFromDisk() {
+  if (!confirm('Load the version on disk and discard your unsaved edits here? Use Export first to keep a copy.')) return;
+  try {
+    await store.load();
+    clearRecovery();
+    toast('Loaded the version on disk');
+  } catch (err) {
+    toast(`Couldn’t load: ${err.message}`);
+  }
+}
+
+// --- slide actions -------------------------------------------------------------------
+
+function addSlide() {
+  const at = canvas.selectedId ? store.indexOf(canvas.selectedId) + 1 : store.slides.length;
+  const id = newId(store.slides);
+  store.change((d) => { d.slides.splice(at, 0, { id, kind: 'text', title: '', notes: '' }); }, { detail: { ids: [id] } });
+  canvas.select(id);
+  canvas.focus(id);
+  requestAnimationFrame(() => canvas.cards.get(id)?.surface.querySelector('[data-field="title"]')?.focus({ preventScroll: true }));
+  announce(`New slide at position ${at + 1}`);
+}
+
+function duplicate(id = canvas.selectedId) {
+  if (!id) return;
+  const at = store.indexOf(id);
+  const copy = { ...structuredClone(store.slides[at]), id: newId(store.slides) };
+  store.change((d) => { d.slides.splice(at + 1, 0, copy); }, { detail: { ids: [copy.id] } });
+  canvas.select(copy.id, { reveal: true });
+  announce(`Duplicated to position ${at + 2}`);
+}
+
+function remove(id = canvas.selectedId) {
+  if (!id || store.slides.length <= 1) return;
+  const at = store.indexOf(id);
+  const title = store.slides[at].title || 'Untitled';
+  const deleted = structuredClone(store.slides[at]);
+  const wasFocused = canvas.focusedId === id;
+  store.change((d) => { d.slides.splice(at, 1); }, { detail: { ids: [id] } });
+  const next = store.slides[Math.min(at, store.slides.length - 1)];
+  if (wasFocused) canvas.focus(next.id);
+  else canvas.select(next.id);
+  toast(`Deleted “${truncate(title, 40)}”`, { action: 'Undo', run: () => {
+    if (!store.find(id)) store.change((d) => d.slides.splice(Math.min(at, d.slides.length), 0, deleted));
+    canvas.select(id, { reveal: true });
+  } });
+}
+
+const truncate = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
+
+async function uploadInto(id, file) {
+  if (!file) return;
+  if (!UPLOAD_TYPES.test(file.name) && !/^(image|video)\//.test(file.type)) {
+    toast('Use a PNG, JPG, GIF, WebP or SVG image, or an MP4, WebM or MOV video.');
+    return;
+  }
+  const card = canvas.cards.get(id);
+  card?.el.classList.add('uploading');
+  if (inspector.id === id) inspector.setUploadState(`Uploading ${file.name}…`);
+  try {
+    const url = await uploadAsset(file);
+    const type = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name) ? 'video' : 'image';
+    store.change((d) => {
+      const s = d.slides.find((x) => x.id === id);
+      if (s) { s.mediaSrc = url; s.mediaType = type; }
+    }, { detail: { ids: [id] } });
+    if (inspector.id === id) inspector.setUploadState('');
+  } catch (err) {
+    const msg = `Couldn’t upload ${file.name}: ${err.message}`;
+    if (inspector.id === id) inspector.setUploadState(msg);
+    else toast(msg);
+  } finally {
+    card?.el.classList.remove('uploading');
+  }
+}
+
+// --- presenting ----------------------------------------------------------------------
+
+async function present() {
+  // Commit URL fields that save on change before taking the saved snapshot.
+  if (isTyping(document.activeElement)) document.activeElement.blur();
+  const id = canvas.selectedId || store.slides[0]?.id;
+  const url = `present.html${id ? `?slide=${encodeURIComponent(id)}` : ''}`;
+  // Open synchronously so the browser treats it as a user action, then point it
+  // at the deck once every pending edit is on disk.
+  const win = window.open('', 'lgtm-present');
+  try {
+    if (win) win.document.title = 'Saving…';
+  } catch { /* cross-origin: an earlier presentation is still open */ }
+  try {
+    await store.flush();
+  } catch (err) {
+    win?.close();
+    toast(`Not presenting: the latest edits aren’t saved (${err.message}).`, { action: 'Retry', run: present });
+    return;
+  }
+  if (win) {
+    win.location.href = new URL(url, location.href).href;
+    win.focus();
+  }
+  else location.href = url;
+}
+
+// --- toast ---------------------------------------------------------------------------
+
+let toastTimer;
+function toast(message, { action, run } = {}) {
+  const el = $('toast');
+  const text = document.createElement('span');
+  text.textContent = message;
+  el.replaceChildren(text);
+  if (action) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'link-btn';
+    b.textContent = action;
+    b.onclick = () => { hideToast(); run(); };
+    el.append(b);
+  }
+  el.classList.add('visible');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, action ? 6000 : 4000);
+}
+function hideToast() { $('toast').classList.remove('visible'); }
+
+// --- keyboard --------------------------------------------------------------------------
+
+addEventListener('keydown', (e) => {
+  if (e.defaultPrevented) return;
+  const mod = isMac ? e.metaKey : e.ctrlKey;
+  const typing = isTyping(e.target);
+  const k = e.key;
+
+  if (mod && k.toLowerCase() === 's') { e.preventDefault(); store.save(); return; }
+  if (mod && (k === '=' || k === '+')) { e.preventDefault(); canvas.zoomBy(1.25); return; }
+  if (mod && k === '-') { e.preventDefault(); canvas.zoomBy(0.8); return; }
+  if (mod && k === '0') { e.preventDefault(); const r = $('viewport').getBoundingClientRect(); canvas.zoomAt(1 / canvas.cam.z, r.left + r.width / 2, r.top + r.height / 2, true); return; }
+  if (mod && k === 'Enter') { e.preventDefault(); present(); return; }
+  if (typing) {
+    if (k === 'Escape' && e.target.closest('.inspector')) { e.target.blur(); $('viewport').focus({ preventScroll: true }); }
+    return;
+  }
+  if (!store.deck) return;
+
+  if (mod && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? store.redo() : store.undo(); return; }
+  if (mod && k.toLowerCase() === 'y') { e.preventDefault(); store.redo(); return; }
+  if (mod && k.toLowerCase() === 'd') { e.preventDefault(); duplicate(); return; }
+  if (mod || e.ctrlKey) return;
+  if (e.target.closest('button, a, [role="radio"]')) return;
+
+  const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+  if (arrows[k]) {
+    e.preventDefault();
+    const [dx, dy] = arrows[k];
+    if (e.altKey && canvas.selectedId) {
+      const i = store.indexOf(canvas.selectedId);
+      if (canvas.moveSlide(canvas.selectedId, i + dx + dy * canvas.cols)) {
+        if (canvas.focusedId) canvas.fitCard(canvas.focusedId);
+        else canvas.reveal(canvas.selectedId);
+      }
+    } else if (canvas.focusedId && dy) {
+      return; // up/down have no meaning up close
+    } else {
+      canvas.moveSelection(dx, dy);
+    }
+    return;
+  }
+
+  switch (k) {
+    case 'Enter':
+      if (!canvas.selectedId) break;
+      e.preventDefault();
+      if (canvas.focusedId) canvas.cards.get(canvas.focusedId)?.surface.querySelector('[contenteditable]')?.focus();
+      else canvas.focus(canvas.selectedId);
+      break;
+    case 'Escape':
+      if (canvas.focusedId) canvas.unfocus();
+      else canvas.select(null);
+      break;
+    case 'Backspace':
+    case 'Delete':
+      e.preventDefault();
+      remove();
+      break;
+    case 'n': case 'N': e.preventDefault(); addSlide(); break;
+    case 'p': case 'P': e.preventDefault(); present(); break;
+    case '!': canvas.fit(); break; // Shift+1
+    case '@': canvas.zoomToSelection(); break; // Shift+2
+    case '=': case '+': canvas.zoomBy(1.25); break;
+    case '-': case '_': canvas.zoomBy(0.8); break;
+    case 'Home': if (store.slides[0]) canvas.select(store.slides[0].id, { reveal: true }); break;
+    case 'End': if (store.slides.length) canvas.select(store.slides.at(-1).id, { reveal: true }); break;
+    default:
+      if (e.code === 'Digit1' && e.shiftKey) canvas.fit();
+      if (e.code === 'Digit2' && e.shiftKey) canvas.zoomToSelection();
+  }
+});
+
+// Paste an image straight onto the selected slide.
+addEventListener('paste', (e) => {
+  if (isTyping(e.target) || !canvas.selectedId) return;
+  const file = [...(e.clipboardData?.files || [])][0];
+  if (file) { e.preventDefault(); uploadInto(canvas.selectedId, file); }
+});
+
+// Pinch and Ctrl+wheel outside the canvas shouldn't zoom the whole page.
+addEventListener('wheel', (e) => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+
+// Don't let a stray file drop navigate away from the editor.
+addEventListener('dragover', (e) => e.preventDefault());
+addEventListener('drop', (e) => e.preventDefault());
+
+addEventListener('beforeunload', (e) => {
+  if (store.deck && (store.dirty || store.inFlight)) {
+    store.save();
+    e.preventDefault();
+  }
+});
+
+// --- boot -------------------------------------------------------------------------------
+
+async function boot() {
+  app.dataset.state = 'loading';
+  $('load-state').hidden = true;
+  try {
+    await store.load();
+  } catch (err) {
+    showLoadError(err);
+    return;
+  }
+  app.dataset.state = 'ready';
+  canvas.fit(false);
+  const wanted = decodeURIComponent((location.hash.match(/slide=([^&]+)/) || [])[1] || '');
+  if (wanted && store.find(wanted)) {
+    canvas.select(wanted);
+    requestAnimationFrame(() => canvas.reveal(wanted));
+  } else {
+    inspector.show(null);
+  }
+  offerRecovery();
+  $('viewport').focus({ preventScroll: true });
+}
+
+function showLoadError(err) {
+  app.dataset.state = 'error';
+  const panel = $('load-state');
+  const fileUrl = location.protocol === 'file:';
+  const rec = readRecovery();
+  const h = (tag, text, cls) => { const n = document.createElement(tag); n.textContent = text; if (cls) n.className = cls; return n; };
+  const retry = h('button', 'Try again', 'btn primary');
+  retry.type = 'button';
+  retry.onclick = boot;
+  const actions = h('div', '', 'load-actions');
+  actions.append(retry);
+  if (rec?.deck) {
+    const exp = h('button', 'Export unsaved copy', 'btn');
+    exp.type = 'button';
+    exp.onclick = () => exportJSON(rec.deck, 'slides-recovered.json');
+    actions.append(exp);
+  }
+  panel.replaceChildren(
+    h('h1', 'Couldn’t load the deck'),
+    h('p', fileUrl
+      ? 'This page was opened as a file. Start the deck server from the project folder with python3 server.py, then open the editor address it prints.'
+      : `${err.message} Check that the deck server is still running (python3 server.py in the project folder), then try again.`),
+    rec?.deck ? h('p', `Edits from ${new Date(rec.at).toLocaleString()} are kept in this browser and can be exported.`, 'muted') : '',
+    actions,
+  );
+  panel.hidden = false;
+}
+
+function offerRecovery() {
+  const rec = readRecovery();
+  if (!rec?.deck?.slides) return;
+  if (JSON.stringify(rec.deck) === JSON.stringify(store.deck)) { clearRecovery(rec); return; }
+  const banner = $('banner');
+  const text = document.createElement('span');
+  const when = new Date(rec.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  text.textContent = rec.revision === store.revision
+    ? `Unsaved edits from ${when} were found in this browser.`
+    : `Unsaved edits from ${when} were found, but the deck on disk has changed since.`;
+  const mk = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.onclick = fn; return b; };
+  banner.replaceChildren(text,
+    mk('Restore', 'btn primary', () => { store.restoreRecovery(rec); hide(); toast('Restored unsaved edits', { action: 'Undo', run: () => store.undo() }); }),
+    mk('Export', 'btn', () => exportJSON(rec.deck, 'slides-recovered.json')),
+    mk('Discard', 'btn quiet', () => { clearRecovery(rec); hide(); }));
+  banner.hidden = false;
+  requestAnimationFrame(() => banner.classList.add('visible'));
+  function hide() {
+    banner.classList.remove('visible');
+    setTimeout(() => { banner.hidden = true; }, 250);
+  }
+}
+
+renderStatus();
+boot();

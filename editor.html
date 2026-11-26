@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Slide Editor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/talk.css">
+<link rel="stylesheet" href="css/slides.css">
+<link rel="stylesheet" href="css/editor.css">
+</head>
+<body>
+  <div class="app" id="app" data-state="loading">
+    <header class="bar">
+      <div class="bar-start">
+        <span class="deck-name" id="deck-name">Slides</span>
+        <span class="save-status" id="save-status" role="status" aria-live="polite"></span>
+      </div>
+      <div class="bar-end">
+        <button type="button" class="icon-btn" id="undo" aria-label="Undo" data-tip="Undo  ⌘Z" disabled></button>
+        <button type="button" class="icon-btn" id="redo" aria-label="Redo" data-tip="Redo  ⇧⌘Z" disabled></button>
+        <button type="button" class="btn" id="add" data-tip="New slide after selection  N"></button>
+        <button type="button" class="btn primary" id="present" data-tip="Present from selection  P"></button>
+      </div>
+    </header>
+
+    <main class="stage" id="stage">
+      <div class="viewport" id="viewport" tabindex="0" role="listbox" aria-label="Slides in order" aria-describedby="canvas-help"></div>
+      <p class="sr-only" id="canvas-help">Arrow keys choose a slide. Option with arrow keys moves it. Enter opens it up close; Escape steps back.</p>
+
+      <div class="zoom-cluster" id="zoom-cluster">
+        <button type="button" class="icon-btn" id="zoom-out" aria-label="Zoom out" data-tip="Zoom out  −"></button>
+        <button type="button" class="zoom-level" id="zoom-level" aria-label="Zoom to fit" data-tip="Fit all slides  ⇧1">100%</button>
+        <button type="button" class="icon-btn" id="zoom-in" aria-label="Zoom in" data-tip="Zoom in  +"></button>
+        <label class="cols" data-tip="Slides per row">
+          <span class="sr-only">Slides per row</span>
+          <span id="cols-icon"></span>
+          <select id="cols">
+            <option value="8">8</option><option value="7">7</option><option value="6">6</option>
+            <option value="5">5</option><option value="4">4</option><option value="3">3</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="banner" id="banner" role="status" hidden></div>
+      <div class="load-state" id="load-state" hidden></div>
+    </main>
+
+    <aside class="inspector" id="inspector" aria-label="Selected slide"></aside>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <div class="sr-only" id="announce" aria-live="polite"></div>
+  </div>
+  <script type="module" src="js/editor.js"></script>
+</body>
+</html>

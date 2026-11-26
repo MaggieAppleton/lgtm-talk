@@ -9,240 +9,157 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="vendor/reveal/reveal.css">
 <link rel="stylesheet" href="css/talk.css">
+<link rel="stylesheet" href="css/slides.css">
+<style>
+.reveal .notes{white-space:pre-wrap;}
+</style>
 </head>
 <body>
-  <div class="reveal">
-    <div class="slides">
-      <section class="k-title">
-        <h1>Speculative Design in Unreasonable Times</h1>
-        <p class="sub">Maggie Appleton · GitHub Next</p>
-        <aside class="notes">Title slide. LGTM keynote, Seattle, 7 December.</aside>
-      </section>
-      <section class="divider" data-background-color="#0f3b3a">
-        <p class="num">1</p>
-        <h2>Read the signal</h2>
-        <aside class="notes">Section 1.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>This talk is a speculative design exercise</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Diagram: read → think → bet → take away</span></div>
-        <aside class="notes">Name the structure up front so they can watch the method work. The last step is what they take back to their teams.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Unreasonable times</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Image: your &#x27;this is fine&#x27; moment</span></div>
-        <aside class="notes">Unprecedented in every domain; software and design feel it first. Keep the prepper aside light, or skip it.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Agents finish longer and longer tasks</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Chart: METR time horizons</span></div>
-        <aside class="notes">METR (TH1.1, Jan 2026): doubling about every 7 months since 2019, about 4 months since 2023, about 3 months since 2024. Latest measured: Claude Mythos Preview at roughly 17 hours (50%), with very wide error bars; METR says above 16 hours is unreliable and its page is no longer updated. Software tasks at 50% success, not &#x27;intelligence&#x27;.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>The same capability gets far cheaper</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Chart: Epoch, Price of Progress</span></div>
-        <aside class="notes">Epoch (Sept 2026): about 13× cheaper a year at fixed performance since 2023. Other estimates: 5–10× a year (Gundlach et al.) and 40× for GPT-4-level science questions (Epoch, 2025). Methods differ, so say so. Running frontier models is getting more expensive, not less.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>…and faster</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Chart: speed, source needed</span></div>
-        <aside class="notes">Artificial Analysis has an &#x27;output speed over time&#x27; chart on its trends page: screenshot it live. It now ranks speed by time per task. No solid long-run series found yet. Krouse and Dwarkesh: which pieces? Not found.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Many futures</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Diagram: futures cone</span></div>
-        <aside class="notes">Possible, plausible, probable, preferable. Acceleration is one plausible future, not a certain one.</aside>
-      </section>
-      <section class="k-text">
-        <h2>What this changes</h2>
-        <p class="sub">Longer tasks · cheap labour · fast generation · many agents each</p>
-        <aside class="notes">Bridge to design. Four short lines, or four small icons.</aside>
-      </section>
-      <section class="k-text">
-        <h2>Don&#x27;t anchor on now</h2>
-        <aside class="notes">Model the future continuously. Admit this is hard and new. Leads into the toolkit.</aside>
-      </section>
-      <section class="divider" data-background-color="#0f3b3a">
-        <p class="num">2</p>
-        <h2>Think it through</h2>
-        <aside class="notes">Section 2.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Scout, not ostrich</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Illustration: head in the sand</span></div>
-        <aside class="notes">Reality doesn&#x27;t care about our preferences. An accurate read beats wishing a project stays relevant.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Track weak signals</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Diagram: one signal chain</span></div>
-        <aside class="notes">Small signs from prototypes, papers, hot takes and money. Reuse the Fortune-Telling chain.</aside>
-      </section>
-      <section class="k-text">
-        <h2>Write your bets down</h2>
-        <p class="sub">Concrete enough to be wrong.</p>
-        <aside class="notes">Theories and themes, tracked over time. Public where you can.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Follow the effects</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Diagram: always-on agents → CAPTCHAs → ads → machine-first web</span></div>
-        <aside class="notes">Second- and third-order effects. Reuse the always-on agents example.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Split it</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Diagram: sandbox · memory · permissions · initiative</span></div>
-        <aside class="notes">Break a thing into parts and theorise about each alone.</aside>
-      </section>
-      <section class="k-text">
-        <h2>Turn the dial</h2>
-        <p class="sub">100,000 agents? Free agent labour?</p>
-        <aside class="notes">Maximise and minimise. A quick one.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Make it tangible</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Images: Soren Iverson pieces</span></div>
-        <aside class="notes">Designers&#x27; superpower: making ideas visible. If this is true, what could I make that lets others feel it?</aside>
-      </section>
-      <section class="k-text">
-        <h2>Prototype a lot. Let go quickly.</h2>
-        <aside class="notes">How Next works day to day. Bridge: here&#x27;s what happened when we ran this on our own field.</aside>
-      </section>
-      <section class="divider" data-background-color="#0f3b3a">
-        <p class="num">3</p>
-        <h2>Make a bet tangible</h2>
-        <aside class="notes">Section 3.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Plan me a trip to Tokyo</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Screenshots: toy agent demos</span></div>
-        <aside class="notes">Real launch demos: Operator (Jan 2025) restocking groceries and booking a Rome tour; Mariner (Dec 2024) filling a Safeway cart; Comet (Jul 2025) buying a forgotten item. No literal Tokyo demo, so keep it as a joke or retitle.</aside>
-      </section>
-      <section class="k-text">
-        <h2>Hard problems need different interfaces</h2>
-        <aside class="notes">Complex problems, lots of data. Software development is the perfect test case.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Running the method</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Diagram: signal → 2nd order → 3rd order</span></div>
-        <aside class="notes">Longer tasks → bottleneck is human understanding → reasoning interfaces matter most. Name the tools.</aside>
-      </section>
-      <section class="k-text">
-        <h2>Bet 1: hard decisions need thicker interfaces</h2>
-        <aside class="notes">The worked example, in depth. Generative UI folds in here.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Chat is the door, not the room</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Screenshot: GitHub Desktop</span></div>
-        <aside class="notes">A flexible way in, and what the market wants today. Credit Desktop; don&#x27;t critique it.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>We see agents through a keyhole</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Illustration: keyhole</span></div>
-        <aside class="notes">And we show humans and agents the same artefacts. From Planning with Agents.</aside>
-      </section>
-      <section class="k-text">
-        <h2>Decisions and reports, not chats</h2>
-        <aside class="notes">The core idea of bet 1. Agents should do the labour of building interfaces for human reasoning.</aside>
-      </section>
-      <section class="k-demo has-media">
-        <h2>Demo: thicker interfaces</h2>
-        <div class="media demo"><span class="tag">Demo video</span><span>Clips: shadow tuner, state machine, retry report</span></div>
-        <aside class="notes">Reuse from Planning with Agents. Pick two if time is tight.</aside>
-      </section>
-      <section class="k-demo has-media">
-        <h2>Demo: an agent builds a decision interface</h2>
-        <div class="media demo"><span class="tag">Demo video</span><span>Notification batching</span></div>
-        <aside class="notes">A simulated day of notifications, a batching-window slider, interruptions per person. Bespoke interface, not a chat reply.</aside>
-      </section>
-      <section class="k-demo has-media">
-        <h2>Demo: before and after</h2>
-        <div class="media demo"><span class="tag">Demo video</span><span>Collapse 40 greys into 8 tokens</span></div>
-        <aside class="notes">Chat reply, then the interface, then its primitives labelled. Invented product, not Primer. Tokens as primitives set up section 4.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Agents can&#x27;t draw yet</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Screenshot: a failed diagram</span></div>
-        <aside class="notes">Visual reasoning is the blocker. Dated bet: fixed in one or two model generations. Benchmark results beat one screenshot.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Bet 2: one chief of staff, many agents</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Screenshot: Desktop projects</span></div>
-        <aside class="notes">Credit Desktop projects. Evidence: GitHub Agent HQ mission control (Oct 2025), Cursor 2.0 (Oct 2025), Antigravity&#x27;s Manager view (Nov 2025), the Codex app as a &#x27;command center for agents&#x27; (Feb 2026), Claude Code agent teams, Addy Osmani&#x27;s &#x27;conductor to orchestrator&#x27; (Mar 2026), and the Mayor in your Gas Town post.</aside>
-      </section>
-      <section class="k-demo has-media">
-        <h2>Demo: chief-of-staff interfaces</h2>
-        <div class="media demo"><span class="tag">Demo video</span><span>Clip</span></div>
-        <aside class="notes">One main agent, sub-agent progress, decision cards.</aside>
-      </section>
-      <section class="k-demo has-media">
-        <h2>Demo: Hive</h2>
-        <p class="sub">No one control plane to rule them all</p>
-        <div class="media demo"><span class="tag">Demo video</span><span>Clip</span></div>
-        <aside class="notes">A composable ecosystem: a control plane made almost entirely of plugins. Formerly AIDE.</aside>
-      </section>
-      <section class="k-text">
-        <h2>Bet 3: collaboration first</h2>
-        <p class="sub">GitHub is collaboration.</p>
-        <aside class="notes">Assume multiplayer from the start, real-time and async. Signal: coordination debt, from Zero Alignment.</aside>
-      </section>
-      <section class="k-demo has-media">
-        <h2>Demo: deciding together in Chopin</h2>
-        <div class="media demo"><span class="tag">Demo video</span><span>Clip</span></div>
-        <aside class="notes">Several people, one decision. &#x27;A very deep well of problems.&#x27; Reforge gets a mention at most.</aside>
-      </section>
-      <section class="divider" data-background-color="#0f3b3a">
-        <p class="num">4</p>
-        <h2>A practice and a problem</h2>
-        <aside class="notes">Section 4.</aside>
-      </section>
-      <section class="k-text">
-        <h2>The method pointed at a gap</h2>
-        <aside class="notes">Bridge: here&#x27;s a practice, and here&#x27;s a problem.</aside>
-      </section>
-      <section class="k-text">
-        <h2>A practice</h2>
-        <p class="sub">Signals log · a bet a quarter · an artefact a quarter</p>
-        <aside class="notes">Alongside core work. Nobody needs to become a labs team; just keep your head up.</aside>
-      </section>
-      <section class="k-text">
-        <h2>Will this matter in six months?</h2>
-        <aside class="notes">Honest questions about your own work. Say core github.com work matters in the same breath.</aside>
-      </section>
-      <section class="k-text">
-        <h2>A problem worth working on</h2>
-        <p class="sub">Hard decisions · lots of data · groups</p>
-        <aside class="notes">Tools for thought: environments for harder thinking. Not enough people are working on this.</aside>
-      </section>
-      <section class="k-text">
-        <h2>What primitives do we need?</h2>
-        <aside class="notes">For decision and reasoning interfaces. One line on the role shift: pieces, systems, rules, RL, skills.</aside>
-      </section>
-      <section class="k-visual has-media">
-        <h2>Where does a human see the agent&#x27;s way of seeing?</h2>
-        <div class="media visual"><span class="tag">Visual</span><span>Keyhole, reprised</span></div>
-        <aside class="notes">Close on translation layers. Calls back to the keyhole in bet 1.</aside>
-      </section>
-      <section class="k-text">
-        <h2>Thank you</h2>
-        <p class="sub">maggieappleton.com · githubnext.com</p>
-        <aside class="notes">Q&amp;A if there&#x27;s time.</aside>
-      </section>
-    </div>
-  </div>
-  <button id="notes-toggle" type="button" aria-pressed="false">Show notes</button>
-  <script src="vendor/reveal/reveal.js"></script>
-  <script src="vendor/reveal/plugin/notes/notes.js"></script>
-  <script>
-  {
-    const deck = new Reveal({ hash: true, slideNumber: 'c/t', width: 1280, height: 720, margin: 0.06, transition: 'fade', transitionSpeed: 'fast', plugins: [RevealNotes] });
-    deck.initialize();
-    const btn = document.getElementById('notes-toggle');
-    btn.addEventListener('click', () => {
-      const on = !deck.getConfig().showNotes;
-      deck.configure({ showNotes: on }); setTimeout(() => deck.layout(), 50);
-      btn.setAttribute('aria-pressed', String(on));
-      btn.textContent = on ? 'Hide notes' : 'Show notes';
-    });
-  }
-  </script>
-</body>
-</html>
+<div class="reveal"><div class="slides"><section class="k-title" data-slide-id="slide-1-1" data-background-color="#ffffff"><h1>Speculative Design in Unreasonable Times</h1>
+<p class="sub">Maggie Appleton · GitHub Next</p>
+<aside class="notes">Title slide. LGTM keynote, Seattle, 7 December.</aside></section>
+<section class="k-divider divider" data-slide-id="section-1" data-background-color="#0f3b3a"><p class="num">1</p>
+<h2>Read the signal</h2>
+<aside class="notes">Section 1.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-1-2" data-background-color="#ffffff"><h2>This talk is a speculative design exercise</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Diagram: read → think → bet → take away</span></div>
+<aside class="notes">Name the structure up front so they can watch the method work. The last step is what they take back to their teams.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-1-3" data-background-color="#ffffff"><h2>Unreasonable times</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Image: your &#x27;this is fine&#x27; moment</span></div>
+<aside class="notes">Unprecedented in every domain; software and design feel it first. Keep the prepper aside light, or skip it.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-1-4" data-background-color="#ffffff"><h2>Agents finish longer and longer tasks</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Chart: METR time horizons</span></div>
+<aside class="notes">METR (TH1.1, Jan 2026): doubling about every 7 months since 2019, about 4 months since 2023, about 3 months since 2024. Latest measured: Claude Mythos Preview at roughly 17 hours (50%), with very wide error bars; METR says above 16 hours is unreliable and its page is no longer updated. Software tasks at 50% success, not &#x27;intelligence&#x27;.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-1-5" data-background-color="#ffffff"><h2>The same capability gets far cheaper</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Chart: Epoch, Price of Progress</span></div>
+<aside class="notes">Epoch (Sept 2026): about 13× cheaper a year at fixed performance since 2023. Other estimates: 5–10× a year (Gundlach et al.) and 40× for GPT-4-level science questions (Epoch, 2025). Methods differ, so say so. Running frontier models is getting more expensive, not less.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-1-6" data-background-color="#ffffff"><h2>…and faster</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Chart: speed, source needed</span></div>
+<aside class="notes">Artificial Analysis has an &#x27;output speed over time&#x27; chart on its trends page: screenshot it live. It now ranks speed by time per task. No solid long-run series found yet. Krouse and Dwarkesh: which pieces? Not found.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-1-7" data-background-color="#ffffff"><h2>Many futures</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Diagram: futures cone</span></div>
+<aside class="notes">Possible, plausible, probable, preferable. Acceleration is one plausible future, not a certain one.</aside></section>
+<section class="k-text" data-slide-id="slide-1-8" data-background-color="#ffffff"><h2>What this changes</h2>
+<p class="sub">Longer tasks · cheap labour · fast generation · many agents each</p>
+<aside class="notes">Bridge to design. Four short lines, or four small icons.</aside></section>
+<section class="k-text" data-slide-id="slide-1-9" data-background-color="#ffffff"><h2>Don&#x27;t anchor on now</h2>
+<aside class="notes">Model the future continuously. Admit this is hard and new. Leads into the toolkit.</aside></section>
+<section class="k-divider divider" data-slide-id="section-2" data-background-color="#0f3b3a"><p class="num">2</p>
+<h2>Think it through</h2>
+<aside class="notes">Section 2.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-2-1" data-background-color="#ffffff"><h2>Scout, not ostrich</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Illustration: head in the sand</span></div>
+<aside class="notes">Reality doesn&#x27;t care about our preferences. An accurate read beats wishing a project stays relevant.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-2-2" data-background-color="#ffffff"><h2>Track weak signals</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Diagram: one signal chain</span></div>
+<aside class="notes">Small signs from prototypes, papers, hot takes and money. Reuse the Fortune-Telling chain.</aside></section>
+<section class="k-text" data-slide-id="slide-2-3" data-background-color="#ffffff"><h2>Write your bets down</h2>
+<p class="sub">Concrete enough to be wrong.</p>
+<aside class="notes">Theories and themes, tracked over time. Public where you can.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-2-4" data-background-color="#ffffff"><h2>Follow the effects</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Diagram: always-on agents → CAPTCHAs → ads → machine-first web</span></div>
+<aside class="notes">Second- and third-order effects. Reuse the always-on agents example.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-2-5" data-background-color="#ffffff"><h2>Split it</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Diagram: sandbox · memory · permissions · initiative</span></div>
+<aside class="notes">Break a thing into parts and theorise about each alone.</aside></section>
+<section class="k-text" data-slide-id="slide-2-6" data-background-color="#ffffff"><h2>Turn the dial</h2>
+<p class="sub">100,000 agents? Free agent labour?</p>
+<aside class="notes">Maximise and minimise. A quick one.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-2-7" data-background-color="#ffffff"><h2>Make it tangible</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Images: Soren Iverson pieces</span></div>
+<aside class="notes">Designers&#x27; superpower: making ideas visible. If this is true, what could I make that lets others feel it?</aside></section>
+<section class="k-text" data-slide-id="slide-2-8" data-background-color="#ffffff"><h2>Prototype a lot. Let go quickly.</h2>
+<aside class="notes">How Next works day to day. Bridge: here&#x27;s what happened when we ran this on our own field.</aside></section>
+<section class="k-divider divider" data-slide-id="section-3" data-background-color="#0f3b3a"><p class="num">3</p>
+<h2>Make a bet tangible</h2>
+<aside class="notes">Section 3.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-3-1" data-background-color="#ffffff"><h2>Plan me a trip to Tokyo</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Screenshots: toy agent demos</span></div>
+<aside class="notes">Real launch demos: Operator (Jan 2025) restocking groceries and booking a Rome tour; Mariner (Dec 2024) filling a Safeway cart; Comet (Jul 2025) buying a forgotten item. No literal Tokyo demo, so keep it as a joke or retitle.</aside></section>
+<section class="k-text" data-slide-id="slide-3-2" data-background-color="#ffffff"><h2>Hard problems need different interfaces</h2>
+<aside class="notes">Complex problems, lots of data. Software development is the perfect test case.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-3-3" data-background-color="#ffffff"><h2>Running the method</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Diagram: signal → 2nd order → 3rd order</span></div>
+<aside class="notes">Longer tasks → bottleneck is human understanding → reasoning interfaces matter most. Name the tools.</aside></section>
+<section class="k-text" data-slide-id="slide-3-4" data-background-color="#ffffff"><h2>Bet 1: hard decisions need thicker interfaces</h2>
+<aside class="notes">The worked example, in depth. Generative UI folds in here.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-3-5" data-background-color="#ffffff"><h2>Chat is the door, not the room</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Screenshot: GitHub Desktop</span></div>
+<aside class="notes">A flexible way in, and what the market wants today. Credit Desktop; don&#x27;t critique it.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-3-6" data-background-color="#ffffff"><h2>We see agents through a keyhole</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Illustration: keyhole</span></div>
+<aside class="notes">And we show humans and agents the same artefacts. From Planning with Agents.</aside></section>
+<section class="k-text" data-slide-id="slide-3-7" data-background-color="#ffffff"><h2>Decisions and reports, not chats</h2>
+<aside class="notes">The core idea of bet 1. Agents should do the labour of building interfaces for human reasoning.</aside></section>
+<section class="k-demo has-media" data-slide-id="slide-3-8" data-background-color="#ffffff"><h2>Demo: thicker interfaces</h2>
+<div class="media demo"><span class="tag">Demo video</span><span data-field="media">Clips: shadow tuner, state machine, retry report</span></div>
+<aside class="notes">Reuse from Planning with Agents. Pick two if time is tight.</aside></section>
+<section class="k-demo has-media" data-slide-id="slide-3-9" data-background-color="#ffffff"><h2>Demo: an agent builds a decision interface</h2>
+<div class="media demo"><span class="tag">Demo video</span><span data-field="media">Notification batching</span></div>
+<aside class="notes">A simulated day of notifications, a batching-window slider, interruptions per person. Bespoke interface, not a chat reply.</aside></section>
+<section class="k-demo has-media" data-slide-id="slide-3-10" data-background-color="#ffffff"><h2>Demo: before and after</h2>
+<div class="media demo"><span class="tag">Demo video</span><span data-field="media">Collapse 40 greys into 8 tokens</span></div>
+<aside class="notes">Chat reply, then the interface, then its primitives labelled. Invented product, not Primer. Tokens as primitives set up section 4.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-3-11" data-background-color="#ffffff"><h2>Agents can&#x27;t draw yet</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Screenshot: a failed diagram</span></div>
+<aside class="notes">Visual reasoning is the blocker. Dated bet: fixed in one or two model generations. Benchmark results beat one screenshot.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-3-12" data-background-color="#ffffff"><h2>Bet 2: one chief of staff, many agents</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Screenshot: Desktop projects</span></div>
+<aside class="notes">Credit Desktop projects. Evidence: GitHub Agent HQ mission control (Oct 2025), Cursor 2.0 (Oct 2025), Antigravity&#x27;s Manager view (Nov 2025), the Codex app as a &#x27;command center for agents&#x27; (Feb 2026), Claude Code agent teams, Addy Osmani&#x27;s &#x27;conductor to orchestrator&#x27; (Mar 2026), and the Mayor in your Gas Town post.</aside></section>
+<section class="k-demo has-media" data-slide-id="slide-3-13" data-background-color="#ffffff"><h2>Demo: chief-of-staff interfaces</h2>
+<div class="media demo"><span class="tag">Demo video</span><span data-field="media">Clip</span></div>
+<aside class="notes">One main agent, sub-agent progress, decision cards.</aside></section>
+<section class="k-demo has-media" data-slide-id="slide-3-14" data-background-color="#ffffff"><h2>Demo: Hive</h2>
+<p class="sub">No one control plane to rule them all</p>
+<div class="media demo"><span class="tag">Demo video</span><span data-field="media">Clip</span></div>
+<aside class="notes">A composable ecosystem: a control plane made almost entirely of plugins. Formerly AIDE.</aside></section>
+<section class="k-text" data-slide-id="slide-3-15" data-background-color="#ffffff"><h2>Bet 3: collaboration first</h2>
+<p class="sub">GitHub is collaboration.</p>
+<aside class="notes">Assume multiplayer from the start, real-time and async. Signal: coordination debt, from Zero Alignment.</aside></section>
+<section class="k-demo has-media" data-slide-id="slide-3-16" data-background-color="#ffffff"><h2>Demo: deciding together in Chopin</h2>
+<div class="media demo"><span class="tag">Demo video</span><span data-field="media">Clip</span></div>
+<aside class="notes">Several people, one decision. &#x27;A very deep well of problems.&#x27; Reforge gets a mention at most.</aside></section>
+<section class="k-divider divider" data-slide-id="section-4" data-background-color="#0f3b3a"><p class="num">4</p>
+<h2>A practice and a problem</h2>
+<aside class="notes">Section 4.</aside></section>
+<section class="k-text" data-slide-id="slide-4-1" data-background-color="#ffffff"><h2>The method pointed at a gap</h2>
+<aside class="notes">Bridge: here&#x27;s a practice, and here&#x27;s a problem.</aside></section>
+<section class="k-text" data-slide-id="slide-4-2" data-background-color="#ffffff"><h2>A practice</h2>
+<p class="sub">Signals log · a bet a quarter · an artefact a quarter</p>
+<aside class="notes">Alongside core work. Nobody needs to become a labs team; just keep your head up.</aside></section>
+<section class="k-text" data-slide-id="slide-4-3" data-background-color="#ffffff"><h2>Will this matter in six months?</h2>
+<aside class="notes">Honest questions about your own work. Say core github.com work matters in the same breath.</aside></section>
+<section class="k-text" data-slide-id="slide-4-4" data-background-color="#ffffff"><h2>A problem worth working on</h2>
+<p class="sub">Hard decisions · lots of data · groups</p>
+<aside class="notes">Tools for thought: environments for harder thinking. Not enough people are working on this.</aside></section>
+<section class="k-text" data-slide-id="slide-4-5" data-background-color="#ffffff"><h2>What primitives do we need?</h2>
+<aside class="notes">For decision and reasoning interfaces. One line on the role shift: pieces, systems, rules, RL, skills.</aside></section>
+<section class="k-visual has-media" data-slide-id="slide-4-6" data-background-color="#ffffff"><h2>Where does a human see the agent&#x27;s way of seeing?</h2>
+<div class="media visual"><span class="tag">Visual</span><span data-field="media">Keyhole, reprised</span></div>
+<aside class="notes">Close on translation layers. Calls back to the keyhole in bet 1.</aside></section>
+<section class="k-text" data-slide-id="slide-4-7" data-background-color="#ffffff"><h2>Thank you</h2>
+<p class="sub">maggieappleton.com · githubnext.com</p>
+<aside class="notes">Q&amp;A if there&#x27;s time.</aside></section></div></div>
+<button id="notes-toggle" type="button" aria-pressed="false">Show notes</button>
+<script src="vendor/reveal/reveal.js"></script>
+<script src="vendor/reveal/plugin/notes/notes.js"></script>
+<script>
+// Use the same browser colour parsing and luminance threshold as js/slides.js.
+const probe=document.createElement('canvas').getContext('2d');
+for(const section of document.querySelectorAll('.slides > section')){
+  let bg=section.dataset.backgroundColor;
+  if(!CSS.supports('color',bg)) bg=section.classList.contains('divider')?'#0f3b3a':'#ffffff';
+  section.dataset.backgroundColor=bg;
+  probe.fillStyle=bg;
+  const parsed=probe.fillStyle;
+  const rgb=parsed.startsWith('#')?[1,3,5].map(i=>parseInt(parsed.slice(i,i+2),16)):(parsed.match(/[\d.]+/g)||[]).slice(0,3).map(Number);
+  const [r,g,b]=rgb.map(c=>{c/=255;return c<=0.03928?c/12.92:((c+0.055)/1.055)**2.4;});
+  const dark=0.2126*r+0.7152*g+0.0722*b<0.32;
+  section.classList.add(dark?'on-dark':'on-light');
+}
+const deck = new Reveal({hash:true,slideNumber:'c/t',width:1280,height:720,margin:0.06,transition:'fade',transitionSpeed:'fast',plugins:[RevealNotes]});
+deck.initialize();
+const btn=document.getElementById('notes-toggle');
+btn.addEventListener('click',()=>{const on=!deck.getConfig().showNotes;deck.configure({showNotes:on});deck.layout();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Hide notes':'Show notes';});
+</script>
+</body></html>

@@ -1,8 +1,42 @@
 # Speculative Design in Unreasonable Times
 
-LGTM keynote, Seattle, 7 December 2026. reveal.js 5.2.1, vendored in `vendor/reveal`.
+LGTM keynote, Seattle, 7 December 2026. A 30-minute talk; Q&A is separate.
 
-- Edit slide text and speaker notes in `slides.json`, then run `python3 build.py` to regenerate `index.html`.
-- Styles live in `css/talk.css`.
-- Dashed boxes are media placeholders: blue for images, charts and diagrams; peach for demo videos. Replace them with `<img>` or `<video>` as assets arrive.
-- Open `index.html` in a browser. Press `S` for the speaker view (works locally), or use the Show notes button.
+## Run the editor
+
+```sh
+python3 server.py --port 8766
+```
+
+Open [the slide canvas](http://127.0.0.1:8766/) in your browser. The local server uses Python's standard library; no package install is needed. Keep it running while editing. Stop it with Ctrl+C.
+
+The canvas, focused editor and presentation use the same deck. Edits save to `slides.json`; each successful save also rebuilds `index.html`. The server refuses to overwrite a newer revision from another tab or an external edit. If a save fails, keep the editor open, export your edits, and resolve the error before reloading.
+
+Double-click a slide to edit it up close; Escape returns to the canvas. Drag slides to reorder, or use Option/Alt with arrow keys. The inspector edits text, visuals and speaker notes. New slide, duplicate, delete and undo are available from the controls and keyboard.
+
+## Design explorations
+
+- [Typography jig](http://127.0.0.1:8766/design/typography.html): free font pairs, sizes, weights, spacing and treatments.
+- [Palette jig](http://127.0.0.1:8766/design/palettes.html): earthy palettes, background rhythm, grain and accent marks.
+
+Choices persist in the browser and can be copied from each jig's summary. These explorations do not apply changes to the deck. Element comments use the existing Agentation service on port 4747. Research is in `research/typography.md`; the reusable skill is in `skills/slide-typography/`.
+
+`present.html` is the live presentation. `index.html` is the generated presentation and can be opened separately with its `vendor`, `css` and `assets` folders. Reveal.js 5.2.1 is vendored in `vendor/reveal`. Press arrow keys to advance and `S` for the Reveal speaker view. The presentation's notes control shows notes in the current window.
+
+## Files
+
+- `slides.json`: ordered slide source, including section dividers. Each slide has a stable id; array order is presentation order. Text, notes, body, media paths, background and optional HTML belong to the slide.
+- `editor.html`, `css/editor.css`, `js/`: the authoring interface.
+- `assets/`: uploaded images and videos. Maximum upload: 250 MB. MOV playback depends on the browser and codec; MP4 or WebM is more portable.
+- `build.py`: generates the standalone presentation. Run `python3 build.py` after editing JSON directly.
+- `css/talk.css`: the original presentation styles.
+
+Custom HTML and SVG visuals render inside sandboxed frames; scripts do not execute. Images and videos can use uploaded assets or HTTP(S) URLs. Remote assets still need a network connection.
+
+## Checks
+
+```sh
+python3 -m unittest discover -s tests -v
+```
+
+Tests cover migration, validation, save conflicts and rollback, generated presentation order, asset uploads, and local HTTP endpoints. HTTP tests open temporary loopback ports.
