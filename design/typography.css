@@ -1,0 +1,137 @@
+/* LGTM typography jig. Neutral, monochrome chrome around one real 1280 × 720 slide. Shell: type-shell/stepper.css. */
+:root {
+  --jig-surround: #efefed;
+  --jig-accent: #1c1c1b;
+  --jig-accent-ink: #fff;
+  --ts-warn: #9a4a1c;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --jig-surround: #191918;
+    --jig-accent: #ededeb;
+    --jig-accent-ink: #151514;
+    --ts-warn: #f0a774;
+  }
+}
+html, body { margin: 0; background: var(--jig-surround); }
+
+/* Preview bar above the stage; on wide screens the controls column spans bar, stage and Compare. */
+.ts-viewbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; min-width: 0; }
+.ts-seg { display: flex; flex-wrap: wrap; gap: 2px; padding: 2px; border-radius: 8px; background: var(--jig-line); }
+.ts-seg .jig-prop-seg { height: 28px; padding: 0 10px; }
+.ts-fit { margin-left: auto; font: 500 13px/20px var(--jig-font); font-variant-numeric: tabular-nums; color: var(--jig-ink-2); }
+.ts-fit.is-over { color: var(--ts-warn); }
+@media (min-width: 1200px) {
+  .jig-work > .ts-viewbar { grid-row: 1; }
+  .jig-work > .jig-stage { grid-row: 2; }
+  .jig-work > .jig-controls { grid-row: 1 / span 3; }
+}
+
+/* Current setting, under each step's controls. */
+.ts-spec { display: grid; gap: 8px; margin-top: 8px; padding: 12px; border-radius: 8px; background: var(--jig-line); font: 400 13px/20px var(--jig-font); color: var(--jig-ink-2); }
+.ts-spec p { margin: 0; }
+.ts-spec dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 12px; margin: 0; font-variant-numeric: tabular-nums; }
+.ts-spec dt { font-weight: 500; }
+.ts-spec dd { margin: 0; overflow-wrap: anywhere; }
+.ts-spec dd.is-chosen { color: var(--jig-ink); }
+
+/* Font failures are explicit and actionable. */
+.ts-alert { display: grid; gap: 4px; justify-items: start; margin-bottom: 16px; padding: 12px 16px; border-radius: 12px; background: color-mix(in srgb, var(--ts-warn) 12%, var(--jig-panel)); font: 400 13px/20px var(--jig-font); color: var(--jig-ink); }
+.ts-alert p { margin: 0; overflow-wrap: anywhere; }
+.ts-alert-title { font-weight: 600; }
+.ts-alert .jig-btn { margin-top: 8px; }
+
+/* Stage: a real slide in unscaled px, scaled to the stage width by typography.js. */
+.ts-stage { aspect-ratio: 16 / 9; }
+.ts-stage-note { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; font: 500 13px/20px var(--jig-font); text-align: center; color: var(--jig-ink-2); background: var(--jig-stage); }
+.ts-stage-note.is-error { color: var(--ts-warn); }
+
+.ts-slide {
+  --ts-bg: #fff;
+  --ts-ink: #141414;
+  --ts-ink-2: #5e5e5b;
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 1280px;
+  height: 720px;
+  padding: 72px 96px;
+  overflow: hidden;
+  transform-origin: 0 0;
+  background: var(--ts-bg);
+  color: var(--ts-ink);
+  font-synthesis: none;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+.ts-slide.is-dark { --ts-bg: #121212; --ts-ink: #f3f3f1; --ts-ink-2: #a9a9a5; }
+.ts-slide * { margin: 0; font-synthesis: none; }
+
+/* Serif headings: every value comes from the controls. */
+.ts-title, .ts-head {
+  max-width: var(--ts-measure);
+  font-family: var(--ts-serif);
+  font-style: normal;
+  font-weight: var(--ts-head-weight);
+  line-height: var(--ts-head-leading);
+  letter-spacing: var(--ts-head-tracking);
+  font-variation-settings: var(--ts-head-axes);
+  text-wrap: var(--ts-wrap);
+}
+.ts-title { font-size: var(--ts-title-size); }
+.ts-head { font-size: var(--ts-head-size); }
+.ts-em { font-style: italic; }
+.ts-em.is-weight { font-style: normal; font-weight: var(--ts-phrase-weight); }
+
+/* Supporting sans: slide furniture and diagram labels. */
+.ts-meta, .ts-byline, .ts-diagram {
+  font-family: var(--ts-sans);
+  font-size: var(--ts-label-size);
+  font-weight: var(--ts-label-weight);
+  font-variation-settings: var(--ts-label-axes);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.ts-meta { display: flex; justify-content: space-between; gap: 32px; color: var(--ts-ink-2); }
+.ts-byline { margin-top: 40px; }
+
+/* Body text: sans or serif, per the body face choice. */
+.ts-body {
+  display: grid;
+  gap: 0.6em;
+  max-width: 920px;
+  margin-top: 48px;
+  font-family: var(--ts-body-font);
+  font-size: var(--ts-body-size);
+  font-weight: var(--ts-body-weight);
+  line-height: var(--ts-body-leading);
+  letter-spacing: var(--ts-body-tracking);
+  font-variation-settings: var(--ts-body-axes);
+  text-wrap: pretty;
+}
+
+/* Compositions. */
+.ts-slide[data-role="title"] .ts-title,
+.ts-slide[data-role="section"] .ts-title { margin-top: auto; }
+.ts-slide[data-role="claim"] .ts-head,
+.ts-slide[data-role="long"] .ts-head { margin-block: auto; }
+
+/* Diagram: a year of the practice, with real labels and numbers. */
+.ts-diagram { display: grid; grid-template-columns: 236px repeat(4, minmax(0, 1fr)) 132px; align-items: center; margin-top: auto; }
+.ts-diagram > * { display: flex; align-items: center; min-height: 84px; }
+.ts-dg-q { justify-content: center; min-height: 44px !important; color: var(--ts-ink-2); }
+.ts-dg-note { justify-content: flex-end; color: var(--ts-ink-2); }
+.ts-dg-cell { justify-content: center; }
+.ts-dg-track { position: relative; grid-column: span 4; justify-content: space-between; padding-inline: 12px; }
+.ts-dg-track::before { content: ""; position: absolute; inset: 50% 0 auto; height: 3px; background: var(--ts-ink); transform: translateY(-50%); }
+.ts-dg-track i { position: relative; width: 3px; height: 22px; border-radius: 2px; background: var(--ts-ink); }
+.ts-dg-bet, .ts-dg-art { display: grid; place-items: center; width: 1.8em; height: 1.8em; font-weight: inherit; }
+.ts-dg-bet { border-radius: 50%; box-shadow: inset 0 0 0 3px var(--ts-ink); }
+.ts-dg-art { border-radius: 6px; background: var(--ts-ink); color: var(--ts-bg); }
+
+/* Compare cards (props.js). */
+.ts-card { display: grid; gap: 6px; color: #141414; font-synthesis: none; overflow-wrap: anywhere; }

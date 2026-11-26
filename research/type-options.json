@@ -1,0 +1,401 @@
+{
+  "schemaVersion": 1,
+  "researchedAt": "2026-11-26",
+  "canvas": {
+    "width": 1280,
+    "height": 720,
+    "unit": "unscaled CSS px"
+  },
+  "status": "Starting values for visual comparison, not a selected theme or proven projection minimum. Exact files identified from official metadata; rendering and downloaded bytes still need validation.",
+  "fonts": {
+    "newsreader": {
+      "family": "Newsreader",
+      "style": "normal",
+      "weightRange": [
+        200,
+        800
+      ],
+      "axes": {
+        "opsz": [
+          6,
+          72
+        ],
+        "wght": [
+          200,
+          800
+        ]
+      },
+      "fileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/Newsreader%5Bopsz%2Cwght%5D.ttf",
+      "format": "truetype",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/OFL.txt",
+      "metadataUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/METADATA.pb",
+      "upstream": "https://github.com/productiontype/Newsreader",
+      "italicFileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/newsreader/Newsreader-Italic%5Bopsz%2Cwght%5D.ttf"
+    },
+    "fraunces": {
+      "family": "Fraunces",
+      "style": "normal",
+      "weightRange": [
+        100,
+        900
+      ],
+      "axes": {
+        "opsz": [
+          9,
+          144
+        ],
+        "wght": [
+          100,
+          900
+        ],
+        "SOFT": [
+          0,
+          100
+        ],
+        "WONK": [
+          0,
+          1
+        ]
+      },
+      "fileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf",
+      "format": "truetype",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/OFL.txt",
+      "metadataUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/METADATA.pb",
+      "upstream": "https://github.com/undercasetype/Fraunces",
+      "italicFileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/fraunces/Fraunces-Italic%5BSOFT%2CWONK%2Copsz%2Cwght%5D.ttf"
+    },
+    "source-serif": {
+      "family": "Source Serif 4",
+      "style": "normal",
+      "weightRange": [
+        200,
+        900
+      ],
+      "axes": {
+        "opsz": [
+          8,
+          60
+        ],
+        "wght": [
+          200,
+          900
+        ]
+      },
+      "fileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourceserif4/SourceSerif4%5Bopsz%2Cwght%5D.ttf",
+      "format": "truetype",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourceserif4/OFL.txt",
+      "metadataUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourceserif4/METADATA.pb",
+      "upstream": "https://github.com/adobe-fonts/source-serif",
+      "italicFileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourceserif4/SourceSerif4-Italic%5Bopsz%2Cwght%5D.ttf"
+    },
+    "literata": {
+      "family": "Literata",
+      "style": "normal",
+      "weightRange": [
+        200,
+        900
+      ],
+      "axes": {
+        "opsz": [
+          7,
+          72
+        ],
+        "wght": [
+          200,
+          900
+        ]
+      },
+      "fileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/literata/Literata%5Bopsz%2Cwght%5D.ttf",
+      "format": "truetype",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/literata/OFL.txt",
+      "metadataUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/literata/METADATA.pb",
+      "upstream": "https://github.com/googlefonts/literata",
+      "italicFileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/literata/Literata-Italic%5Bopsz%2Cwght%5D.ttf"
+    },
+    "manrope": {
+      "family": "Manrope",
+      "style": "normal",
+      "weightRange": [
+        200,
+        800
+      ],
+      "axes": {
+        "wght": [
+          200,
+          800
+        ]
+      },
+      "fileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/Manrope%5Bwght%5D.ttf",
+      "format": "truetype",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/OFL.txt",
+      "metadataUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/manrope/METADATA.pb",
+      "upstream": "https://github.com/googlefonts/manrope"
+    },
+    "source-sans": {
+      "family": "Source Sans 3",
+      "style": "normal",
+      "weightRange": [
+        200,
+        900
+      ],
+      "axes": {
+        "wght": [
+          200,
+          900
+        ]
+      },
+      "fileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/SourceSans3%5Bwght%5D.ttf",
+      "format": "truetype",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/OFL.txt",
+      "metadataUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/METADATA.pb",
+      "upstream": "https://github.com/adobe-fonts/source-sans",
+      "italicFileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/sourcesans3/SourceSans3-Italic%5Bwght%5D.ttf"
+    },
+    "instrument-sans": {
+      "family": "Instrument Sans",
+      "style": "normal",
+      "weightRange": [
+        400,
+        700
+      ],
+      "axes": {
+        "wght": [
+          400,
+          700
+        ],
+        "wdth": [
+          75,
+          100
+        ]
+      },
+      "fileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentsans/InstrumentSans%5Bwdth%2Cwght%5D.ttf",
+      "format": "truetype",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentsans/OFL.txt",
+      "metadataUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentsans/METADATA.pb",
+      "upstream": "https://github.com/Instrument/instrument-sans",
+      "italicFileUrl": "https://raw.githubusercontent.com/google/fonts/main/ofl/instrumentsans/InstrumentSans-Italic%5Bwdth%2Cwght%5D.ttf"
+    },
+    "allo": {
+      "family": "Allo",
+      "style": "normal",
+      "weightRange": [
+        100,
+        900
+      ],
+      "axes": {
+        "opsz": [
+          9,
+          32
+        ],
+        "wght": [
+          100,
+          900
+        ],
+        "ROND": [
+          0,
+          100
+        ]
+      },
+      "fileUrl": "https://raw.githubusercontent.com/joshpuckett/allo/main/fonts/webfonts/AlloVariable.woff2",
+      "format": "woff2",
+      "cssUrl": "https://raw.githubusercontent.com/joshpuckett/allo/main/allo.css",
+      "license": "OFL-1.1",
+      "licenseUrl": "https://raw.githubusercontent.com/joshpuckett/allo/main/OFL.txt",
+      "metadataUrl": "https://raw.githubusercontent.com/joshpuckett/allo/main/README.md",
+      "upstream": "https://github.com/joshpuckett/allo",
+      "versionNote": "README says 1.1.0; release.json was cached at 1.0.3. Pin downloaded bytes/hash rather than assuming a version from search."
+    }
+  },
+  "options": [
+    {
+      "id": "newsreader-allo",
+      "label": "Newsreader + Allo",
+      "serif": "newsreader",
+      "sans": "allo",
+      "character": "Refined, articulate, quietly contemporary",
+      "recommendation": "Start here for the Lyon side of the brief. Allo adds warmth without competing.",
+      "heading": {
+        "size": 88,
+        "weight": 650,
+        "lineHeight": 1.04,
+        "trackingEm": -0.025,
+        "axes": {
+          "opsz": 60
+        }
+      },
+      "body": {
+        "size": 36,
+        "weight": 450,
+        "lineHeight": 1.3,
+        "trackingEm": 0,
+        "axes": {
+          "opsz": 24,
+          "ROND": 30
+        }
+      }
+    },
+    {
+      "id": "fraunces-manrope",
+      "label": "Fraunces + Manrope",
+      "serif": "fraunces",
+      "sans": "manrope",
+      "character": "Warm, tactile, expressive",
+      "recommendation": "The strongest contrast to the first option; start with restrained softness, then try more.",
+      "heading": {
+        "size": 88,
+        "weight": 700,
+        "lineHeight": 1.02,
+        "trackingEm": -0.025,
+        "axes": {
+          "opsz": 72,
+          "SOFT": 30,
+          "WONK": 0
+        }
+      },
+      "body": {
+        "size": 36,
+        "weight": 450,
+        "lineHeight": 1.3,
+        "trackingEm": 0,
+        "axes": {}
+      }
+    },
+    {
+      "id": "source-serif-source-sans",
+      "label": "Source Serif 4 + Source Sans 3",
+      "serif": "source-serif",
+      "sans": "source-sans",
+      "character": "Assured, literary, systematic",
+      "recommendation": "A sober control: designed as complementary families; inspect counters and strokes at projection scale.",
+      "heading": {
+        "size": 88,
+        "weight": 700,
+        "lineHeight": 1.04,
+        "trackingEm": -0.02,
+        "axes": {
+          "opsz": 48
+        }
+      },
+      "body": {
+        "size": 38,
+        "weight": 450,
+        "lineHeight": 1.3,
+        "trackingEm": 0,
+        "axes": {}
+      }
+    },
+    {
+      "id": "literata-instrument",
+      "label": "Literata + Instrument Sans",
+      "serif": "literata",
+      "sans": "instrument-sans",
+      "character": "Textured, bookish, a little unusual",
+      "recommendation": "A more individual serif silhouette, with a clean sans to keep diagrams clear.",
+      "heading": {
+        "size": 84,
+        "weight": 700,
+        "lineHeight": 1.04,
+        "trackingEm": -0.025,
+        "axes": {
+          "opsz": 48
+        }
+      },
+      "body": {
+        "size": 36,
+        "weight": 450,
+        "lineHeight": 1.3,
+        "trackingEm": 0,
+        "axes": {
+          "wdth": 100
+        }
+      }
+    }
+  ],
+  "specimenRoles": {
+    "title": {
+      "sizeRange": [
+        104,
+        120
+      ],
+      "weightRange": [
+        650,
+        750
+      ],
+      "lineHeightRange": [
+        0.98,
+        1.06
+      ]
+    },
+    "heading": {
+      "sizeRange": [
+        72,
+        96
+      ],
+      "weightRange": [
+        600,
+        750
+      ],
+      "lineHeightRange": [
+        1.0,
+        1.1
+      ]
+    },
+    "body": {
+      "sizeRange": [
+        34,
+        40
+      ],
+      "weightRange": [
+        400,
+        500
+      ],
+      "lineHeightRange": [
+        1.25,
+        1.4
+      ]
+    },
+    "diagramLabel": {
+      "sizeRange": [
+        28,
+        32
+      ],
+      "weightRange": [
+        500,
+        600
+      ]
+    },
+    "supportingCaption": {
+      "sizeRange": [
+        24,
+        28
+      ],
+      "weightRange": [
+        450,
+        550
+      ],
+      "caution": "Essential information should remain at body size; small sources can live in notes/handout."
+    }
+  },
+  "specimenTexts": [
+    "Speculative Design in Unreasonable Times",
+    "Hard decisions need thicker interfaces",
+    "Where does a human see the agent’s way of seeing?",
+    "Signals log · a bet a quarter · an artefact a quarter"
+  ],
+  "treatmentGuidance": [
+    "Use real supported weights; set font-synthesis: none while comparing.",
+    "Compare in a neutral palette before changing colours.",
+    "Compare identical text and layout, then tune line breaks optically.",
+    "Try one short italic emphasis, never an entire explanatory paragraph.",
+    "Reserve sans for body, labels and numbers; a short serif body variant can be compared without creating a third family.",
+    "Test both light-on-dark and dark-on-light; grain stays behind text."
+  ],
+  "licensing": "All listed fonts: OFL-1.1, commercial use and web embedding permitted. Retain corresponding copyright and licence text when bundling files. Family/Lyon and Canela are taste references only; no paid font binaries requested."
+}

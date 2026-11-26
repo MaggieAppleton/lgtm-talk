@@ -1,0 +1,33 @@
+.jig-stepper { position: relative; }
+.jig-q { padding-right: 40px; }
+.jig-comment-tools { position: absolute; top: 28px; right: 16px; z-index: 2; }
+html[data-inline] .jig-comment-tools { top: 0; right: 0; }
+.jig-comment-toggle { display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 8px; color: var(--jig-ink-2); background: transparent; cursor: pointer; }
+.jig-comment-toggle:hover, .jig-comment-toggle[aria-pressed="true"] { background: var(--jig-line); color: var(--jig-ink); }
+.jig-comment-toggle:focus-visible { outline: 2px solid var(--jig-focus); outline-offset: 2px; }
+.jig-comment-feedback { margin: 8px 0 0; font: 400 12px/18px var(--jig-font); color: var(--jig-ink-2); }
+.jig-comment-feedback:empty { display: none; }
+.jig-comment-outline { position: fixed; pointer-events: none; z-index: 9999; border-radius: 4px; outline: 2px solid var(--jig-focus); outline-offset: 2px; }
+.is-commenting, .is-commenting * { cursor: crosshair !important; }
+.jig-comment-dialog { box-sizing: border-box; position: fixed; inset: auto; margin: 0; width: min(280px, calc(100% - 24px)); max-height: min(520px, calc(100% - 24px)); overflow: auto; padding: 12px; border: 0; border-radius: 12px; background: var(--jig-panel); color: var(--jig-ink); box-shadow: 0 12px 48px #0003; font: 400 13px/20px var(--jig-font); }
+.jig-comment-dialog h2 { margin: 0; font: 600 14px/22px var(--jig-font); }
+.jig-comment-target { margin: 2px 0 8px; color: var(--jig-ink-2); overflow-wrap: anywhere; }
+.jig-comment-dialog textarea { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid var(--jig-line); border-radius: 8px; background: var(--jig-control); color: inherit; font: inherit; resize: vertical; }
+.jig-comment-dialog[data-keyboard="true"] textarea:focus-visible { outline: 2px solid var(--jig-focus); outline-offset: 2px; }
+.jig-comment-status { margin: 8px 0; color: var(--jig-ink-2); }
+.jig-comment-actions { display: flex; gap: 6px; justify-content: flex-end; }
+@media (max-width: 480px) { .jig-comment-tools { top: 16px; } }
+
+.jig-comment-dialog textarea:focus { outline-style: none; }
+.jig-comment-dialog[data-keyboard="true"] textarea:focus-visible { outline-style: solid; }
+
+/* Saved comments belong to the element, outside its clipping and transform contexts. */
+.jig-comment-pins { position: fixed; inset: 0; z-index: 20; pointer-events: none; }
+.jig-comment-pin { position: fixed; display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 1px solid var(--jig-line); border-radius: 7px; background: var(--jig-panel); color: var(--jig-ink-2); box-shadow: var(--jig-shadow-control); pointer-events: auto; cursor: pointer; }
+.jig-comment-pin[hidden] { display: none; }
+.jig-comment-pin svg { width: 14px; height: 14px; }
+.jig-comment-pin:hover { color: var(--jig-ink); }
+.jig-comment-pin:focus-visible { outline: 2px solid var(--jig-focus); outline-offset: 2px; }
+.jig-comment-peek { position: fixed; inset: auto; margin: 0; box-sizing: border-box; width: max-content; max-width: min(260px, calc(100% - 24px)); padding: 10px 12px; border: 1px solid var(--jig-line); border-radius: 8px; background: var(--jig-panel); color: var(--jig-ink); box-shadow: var(--jig-shadow-control); font: 400 13px/20px var(--jig-font); white-space: pre-wrap; overflow-wrap: anywhere; }
+.jig-comment-delete { margin-right: auto; }
+.jig-comment-dialog [hidden] { display: none; }

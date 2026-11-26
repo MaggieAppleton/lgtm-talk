@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LGTM deck palette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..600;1,6..72,300..600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./palette-shell/stepper.css?v=1126a">
+<link rel="stylesheet" href="./palette-shell/comments.css?v=1126a">
+<link rel="stylesheet" href="./palettes.css?v=1126a">
+<script src="./palette-shell/stepper.js?v=1126a" defer></script>
+<script src="./palette-shell/comment-markers.js?v=1126a" defer></script>
+<script src="./palette-shell/comments.js?v=1126a" defer></script>
+<script src="./palette-shell/lenses.js?v=1126a" defer></script>
+<script src="./palettes.js?v=1126a" defer></script>
+</head>
+<body data-jig="lgtm-palettes-v1">
+<main class="jig-stepper">
+
+  <section data-decision="palette" data-short-label="Palette" data-question="Which palette?" data-default="clay Clay and sage">
+    <div class="jig-stage pal-stage" data-pal-stage data-pal-swatches></div>
+    <div class="jig-options" role="radiogroup" aria-label="Palette">
+      <span data-option="clay Clay and sage">Clay and sage</span>
+      <span data-option="pine Pine and lichen">Pine and lichen</span>
+      <span data-option="aubergine Aubergine and ochre">Aubergine and ochre</span>
+    </div>
+  </section>
+
+  <section data-decision="rhythm" data-short-label="Rhythm" data-depends-on="palette" data-question="Which grounds for intros and content?" data-default="dark Dark intros">
+    <div class="jig-stage pal-stage" data-pal-stage data-pal-swatches></div>
+    <div class="jig-options" role="radiogroup" aria-label="Rhythm">
+      <span data-option="dark Dark intros">Dark intros</span>
+      <span data-option="colour Colour intros">Colour intros</span>
+      <span data-option="inverse Dark content">Dark content</span>
+    </div>
+  </section>
+
+  <section data-decision="grain" data-short-label="Grain" data-depends-on="palette rhythm" data-question="How much grain?">
+    <div class="jig-stage pal-stage" data-pal-stage></div>
+    <input type="range" name="amount" data-label="Amount" data-unit="%" min="0" max="60" step="1" value="22">
+    <input type="range" name="size" data-label="Speck size" data-unit="px" min="1" max="4" step="0.5" value="2">
+  </section>
+
+  <section data-decision="marks" data-short-label="Marks" data-depends-on="palette rhythm" data-question="Which accent marks?" data-default="stars Stars">
+    <div class="jig-stage pal-stage" data-pal-stage></div>
+    <div class="jig-options" role="radiogroup" aria-label="Marks">
+      <span data-option="stars Stars">Stars</span>
+      <span data-option="shapes Shapes">Shapes</span>
+      <span data-option="none None">None</span>
+    </div>
+    <input type="range" name="size" data-label="Mark size" data-unit="px" min="40" max="280" step="4" value="120">
+    <input type="range" name="count" data-label="Marks per intro" data-unit="" min="1" max="5" step="1" value="2">
+  </section>
+
+</main>
+</body>
+</html>
