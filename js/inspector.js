@@ -129,7 +129,7 @@ export class Inspector {
 
     const text = h('section', { class: 'insp-section' },
       h('div', { class: 'field' }, h('span', { class: 'label', id: 'layout-label' }, 'Layout'), this.kindGroup),
-      this.textField('title', 'Title', { multiline: true, rows: 1 }),
+      this.textField('title', 'Title', { multiline: true, rows: 1, placeholder: 'Newline for a break; *phrase* for lighter emphasis.' }),
       this.textField('sub', 'Subtitle', { multiline: true, rows: 1 }),
       this.textField('body', 'Body', { multiline: true, rows: 3, placeholder: 'Blank line starts a paragraph. Start a line with “- ” for a bullet.' }));
 

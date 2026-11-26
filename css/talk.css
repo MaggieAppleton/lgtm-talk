@@ -1,8 +1,18 @@
+/* Allo 1.1.0 variable (wght, opsz, ROND), self-hosted. SIL Open Font License 1.1: assets/fonts/allo/OFL.txt.
+   Declared here so every renderer that links talk.css gets it without another file. */
+@font-face {
+  font-family: "Allo";
+  src: url("../assets/fonts/allo/AlloVariable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
 /*
 VOICE: a calm working draft of a keynote; few words per slide.
 IDEA: a storyboard you can click through, with marked holes where media goes.
 PICTURE: each media slot is a labelled frame, blue for visuals, peach for demos.
-COLOUR and TYPE: white ground, near-black ink, deep teal dividers; Inter Tight titles, Inter body.
+COLOUR and TYPE: white ground, near-black ink, deep teal dividers; Allo throughout the slides (docs/typography.md).
 LAYOUT: one idea per slide, title upper left, media frame filling the rest.
 */
 :root {
@@ -13,26 +23,59 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
   --visual-edge: #6f9bd1;
   --demo: #fbe7dc;
   --demo-edge: #d9825a;
+
+  /* Type metrics, in unscaled 1280x720 slide coordinates. See docs/typography.md. */
+  --font-slide: "Allo", system-ui, sans-serif;
+  --slide-pad-x: 96px;
+  --heading-measure: 1088px;
+  --heading-weight: 650;
+  --heading-em-weight: 300;
+  --heading-leading: 1.01;
+  --heading-tracking: -0.012em;
+  --heading-axes: "opsz" 32, "ROND" 30;
+  --heading-title-size: 120px;   /* title and section slides */
+  --heading-content-size: 88px;  /* every other slide, with or without media */
+  --body-size: 32px;
+  --body-weight: 400;
+  --body-leading: 1.3;
+  --body-tracking: 0;
+  --body-axes: "opsz" 24, "ROND" 20;
+  --label-size: 24px;
+  --label-weight: 400;
+  --label-axes: "ROND" 20;       /* optical size left to font-optical-sizing: auto */
 }
 
 .reveal-viewport { background: #fff; }
-.reveal { font-family: Inter, system-ui, sans-serif; font-size: 30px; color: var(--ink); }
-.reveal .slides { text-align: left; }
-.reveal .slides section { height: 100%; display: flex !important; flex-direction: column; justify-content: center; gap: 28px; padding: 0 40px; box-sizing: border-box; }
+.reveal { font-family: var(--font-slide); color: var(--ink); }
+/* Slide type only; reveal chrome (slide number, notes, controls) keeps its own styles below. */
+.reveal .slides {
+  text-align: left; font-family: var(--font-slide); font-size: var(--body-size); font-weight: var(--body-weight);
+  line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes);
+  font-synthesis: none; font-variant-ligatures: no-discretionary-ligatures;
+}
+.reveal .slides section { height: 100%; display: flex !important; flex-direction: column; justify-content: center; gap: 28px; padding: 0 var(--slide-pad-x); box-sizing: border-box; }
 .reveal .slides section.has-media { justify-content: flex-start; padding-top: 40px; }
 
-.reveal h1, .reveal h2 { font-family: "Inter Tight", Inter, sans-serif; font-weight: 700; color: var(--ink); margin: 0; line-height: 1.05; text-wrap: balance; letter-spacing: -0.01em; }
-.reveal h1 { font-size: 84px; max-width: 18ch; }
-.reveal h2 { font-size: 64px; max-width: 20ch; }
-.reveal section.has-media h2 { font-size: 48px; max-width: none; }
-.reveal .sub { font-size: 34px; color: var(--muted); margin: 0; max-width: 32ch; }
+/* Headings keep authored newlines (pre-line) and still wrap normally as a safety net. */
+.reveal h1, .reveal h2 {
+  font-family: var(--font-slide); font-weight: var(--heading-weight); font-style: normal; color: var(--ink); margin: 0;
+  font-size: var(--heading-content-size); line-height: var(--heading-leading); letter-spacing: var(--heading-tracking);
+  font-variation-settings: var(--heading-axes); text-transform: none;
+  max-width: var(--heading-measure); white-space: pre-line; text-wrap: wrap; overflow-wrap: break-word;
+}
+.reveal h1, .reveal section.divider h2 { font-size: var(--heading-title-size); }
+/* *phrase* emphasis: a lighter roman, never italic. */
+.reveal .heading-em { font-weight: var(--heading-em-weight); font-style: normal; }
 
-.reveal .media { flex: 1; min-height: 0; border: 3px dashed var(--visual-edge); background: var(--visual); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; font-size: 30px; color: #1d3f66; padding: 24px; margin-bottom: 40px; }
+.reveal .sub { font-size: var(--body-size); line-height: var(--body-leading); color: var(--muted); margin: 0; max-width: 32ch; }
+
+.reveal .media { flex: 1; min-height: 0; border: 3px dashed var(--visual-edge); background: var(--visual); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: #1d3f66; padding: 24px; margin-bottom: 40px; }
+.reveal .media, .reveal .media .tag { font-size: var(--label-size); font-weight: var(--label-weight); font-optical-sizing: auto; font-variation-settings: var(--label-axes); }
 .reveal .media.demo { border-color: var(--demo-edge); background: var(--demo); color: #6b2f14; }
-.reveal .media .tag { font-size: 18px; font-weight: 500; opacity: 0.75; }
+.reveal .media .tag { opacity: 0.75; }
 
-.reveal section.divider h2 { color: #fff; font-size: 88px; }
-.reveal section.divider .num { color: #9fd3c7; font-family: "Inter Tight", sans-serif; font-size: 40px; font-weight: 600; margin: 0; }
+.reveal section.divider h2 { color: #fff; }
+.reveal section.divider .num { color: #9fd3c7; font-size: var(--body-size); font-weight: var(--body-weight); line-height: var(--body-leading); margin: 0; }
 
 .reveal .slide-number { background: transparent; color: var(--muted); font-family: Inter, sans-serif; font-size: 14px; }
 .reveal .speaker-notes { font-family: Inter, sans-serif; }

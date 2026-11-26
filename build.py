@@ -10,6 +10,17 @@ ROOT = Path(__file__).resolve().parent
 e = html.escape
 
 
+def heading_markup(text):
+    parts = []
+    cursor = 0
+    for match in re.finditer(r"(?<!\*)\*([^*\n]+)\*(?!\*)", text):
+        parts.append(e(text[cursor:match.start()]))
+        parts.append(f'<span class="heading-em">{e(match[1])}</span>')
+        cursor = match.end()
+    parts.append(e(text[cursor:]))
+    return "".join(parts)
+
+
 def body_markup(text):
     blocks = []
     for block in re.split(r"\n\s*\n", text.replace("\r", "")):
@@ -31,7 +42,7 @@ def slide_markup(slide, number=None):
     if kind == "divider":
         parts.append(f'<p class="num">{e(slide.get("sub") or str(number or ""))}</p>')
     tag = "h1" if kind == "title" else "h2"
-    parts.append(f'<{tag}>{e(slide["title"])}</{tag}>')
+    parts.append(f'<{tag}>{heading_markup(slide["title"])}</{tag}>')
     if slide.get("sub") and kind != "divider":
         parts.append(f'<p class="sub">{e(slide["sub"])}</p>')
     if slide.get("body") and kind != "divider":

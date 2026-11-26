@@ -2,7 +2,7 @@
 // pannable, zoomable plane. Slides are rendered at their real 1280×720 size in
 // world space; the camera scales the whole world.
 
-import { renderSection, dividerNumbers, backgroundOf, SLIDE_W as W, SLIDE_H as H } from './slides.js';
+import { renderSection, renderHeading, dividerNumbers, backgroundOf, SLIDE_W as W, SLIDE_H as H } from './slides.js';
 
 const GAP_X = 160;
 const GAP_Y = 260; // room for the label above each slide
@@ -580,6 +580,12 @@ export class Canvas extends EventTarget {
   }
 
   bindInlineEditing() {
+    this.world.addEventListener('focusin', (e) => {
+      const el = e.target.closest?.('[contenteditable][data-field="title"]');
+      if (!el) return;
+      const slide = this.store.slides.find(s => s.id === el.closest('.card').dataset.id);
+      if (slide) el.textContent = slide.title || '';
+    });
     this.world.addEventListener('input', (e) => {
       const el = e.target.closest('[data-field]');
       const cardEl = e.target.closest('.card');
@@ -595,7 +601,7 @@ export class Canvas extends EventTarget {
     this.world.addEventListener('keydown', (e) => {
       const el = e.target.closest?.('[contenteditable]');
       if (!el) return;
-      if (e.key === 'Escape' || (e.key === 'Enter' && el.dataset.field !== 'body')) {
+      if (e.key === 'Escape' || (e.key === 'Enter' && !e.shiftKey && el.dataset.field !== 'body')) {
         e.preventDefault();
         el.blur();
         this.viewport.focus({ preventScroll: true });
@@ -603,6 +609,10 @@ export class Canvas extends EventTarget {
     });
     this.world.addEventListener('focusout', (e) => {
       if (!e.target.closest?.('[contenteditable]')) return;
+      if (e.target.dataset.field === 'title') {
+        const slide = this.store.slides.find(s => s.id === e.target.closest('.card').dataset.id);
+        if (slide) renderHeading(e.target, slide.title);
+      }
       this.store.breakCoalescing();
       // Normalise what was typed into the canonical rendering.
       requestAnimationFrame(() => {

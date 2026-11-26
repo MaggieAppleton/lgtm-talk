@@ -103,6 +103,13 @@ class DeckTests(unittest.TestCase):
         self.assertIn('<p>First &lt;paragraph&gt;<br>Second line</p>', markup)
         self.assertIn('<ul><li>One</li><li>Two</li></ul>', markup)
 
+    def test_heading_emphasis_preserves_breaks_and_escapes_html(self):
+        slide = self.deck["slides"][0]
+        slide["title"] = 'A *lighter <phrase>*\n& an unmatched * and **literal**'
+        markup = slide_markup(slide)
+        self.assertIn('<h1>A <span class="heading-em">lighter &lt;phrase&gt;</span>\n&amp; an unmatched * and **literal**</h1>', markup)
+        self.assertNotIn('<phrase>', markup)
+
     def test_media_wrappers_types_and_custom_visual_precedence(self):
         slide = self.deck["slides"][0]
         slide.update(media="Description", mediaSrc="assets/demo.MP4?version=1")

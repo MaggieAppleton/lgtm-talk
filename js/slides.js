@@ -8,6 +8,24 @@ export const SLIDE_W = 1280;
 export const SLIDE_H = 720;
 const DIVIDER_BG = '#0f3b3a';
 
+// Headings stay plain text in the deck. Only matched single asterisks mark
+// lighter emphasis; HTML is always inserted as text, never interpreted.
+export function renderHeading(node, text) {
+  const source = String(text || '');
+  const parts = [];
+  let cursor = 0;
+  for (const match of source.matchAll(/(?<!\*)\*([^*\n]+)\*(?!\*)/g)) {
+    parts.push(source.slice(cursor, match.index));
+    const phrase = document.createElement('span');
+    phrase.className = 'heading-em';
+    phrase.textContent = match[1];
+    parts.push(phrase);
+    cursor = match.index + match[0].length;
+  }
+  parts.push(source.slice(cursor));
+  node.replaceChildren(...parts);
+}
+
 // Section numbers for dividers: the nth divider in deck order is section n.
 export function dividerNumbers(slides) {
   const nums = new Map();
@@ -115,7 +133,10 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
     if (field) n.dataset.field = field;
-    if (text != null) n.textContent = text;
+    if (text != null) {
+      if (field === 'title') renderHeading(n, text);
+      else n.textContent = text;
+    }
     s.append(n);
     return n;
   };

@@ -3,7 +3,7 @@ Shared slide additions on top of talk.css, used by the editor canvas and the
 presentation: body text, real image/video media, custom HTML/SVG, and text
 colour that follows the slide background.
 */
-.reveal .body { font-size: 34px; line-height: 1.35; color: var(--ink); max-width: 40ch; display: flex; flex-direction: column; gap: 16px; }
+.reveal .body { font-size: var(--body-size); font-weight: var(--body-weight); line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes); color: var(--ink); max-width: 40ch; display: flex; flex-direction: column; gap: 16px; }
 .reveal .body p { margin: 0; }
 .reveal .body ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
 
