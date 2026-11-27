@@ -520,7 +520,7 @@ class DiagramTests(unittest.TestCase):
             self.assertIsNone(inline_diagram("assets/diagrams/script.svg"))
 
     def test_curated_diagrams_are_token_driven_with_unique_ids(self):
-        self.assertEqual(len(DIAGRAMS), 10)
+        self.assertEqual(len(DIAGRAMS), 13)
         seen = {}
         for path in DIAGRAMS:
             text = path.read_text()

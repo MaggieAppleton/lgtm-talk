@@ -12,7 +12,7 @@
 <link rel="stylesheet" href="css/slides.css">
 <link rel="stylesheet" href="css/theme.css">
 <style id="deck-theme">
-[data-deck-theme] { --theme-paper: #EDE3D0; --theme-ink: #2B201A; --theme-a1: #673C34; --theme-a2: #5D8E99; --theme-a3: #998731; --theme-a3-fill: #998731; --theme-on-a1: #EDE3D0; --theme-on-a2: #2B201A; --theme-on-a3: #2B201A; --ink: #2B201A; --visual: #ACBDB7; --visual-edge: #4C686D; --demo: #D0C398; --demo-edge: #78682A; --grain-dark: #673C34; --grain-light: #EDE3D0; --role-title-bg: #2B201A; --role-title-fg: #EDE3D0; --role-title-label: #5D8E99; --role-title-mark: #998731; --role-section-bg: #673C34; --role-section-fg: #EDE3D0; --role-section-label: #EDE3D0; --role-section-mark: #998731; --role-content-bg: #EDE3D0; --role-content-fg: #2B201A; --role-content-label: #673C34; --role-content-mark: #673C34; --role-diagram-bg: #EDE3D0; --role-diagram-fg: #2B201A; --role-diagram-label: #673C34; --role-diagram-mark: #673C34; --role-transition-bg: #5D8E99; --role-transition-fg: #2B201A; --role-transition-label: #2B201A; --role-transition-mark: #673C34; }
+[data-deck-theme] { --theme-paper: #EDE3D0; --theme-ink: #2B201A; --theme-a1: #673C34; --theme-a2: #87C3C4; --theme-a3: #998731; --theme-a3-fill: #998731; --theme-on-a1: #EDE3D0; --theme-on-a2: #2B201A; --theme-on-a3: #2B201A; --ink: #2B201A; --visual: #BFD5CB; --visual-edge: #678A89; --demo: #D0C398; --demo-edge: #78682A; --grain-dark: #673C34; --grain-light: #EDE3D0; --role-title-bg: #2B201A; --role-title-fg: #EDE3D0; --role-title-label: #87C3C4; --role-title-mark: #87C3C4; --role-section-bg: #673C34; --role-section-fg: #EDE3D0; --role-section-label: #87C3C4; --role-section-mark: #87C3C4; --role-content-bg: #EDE3D0; --role-content-fg: #2B201A; --role-content-label: #673C34; --role-content-mark: #673C34; --role-diagram-bg: #EDE3D0; --role-diagram-fg: #2B201A; --role-diagram-label: #673C34; --role-diagram-mark: #673C34; --role-transition-bg: #87C3C4; --role-transition-fg: #2B201A; --role-transition-label: #673C34; --role-transition-mark: #673C34; }
 </style>
 <style>
 .reveal .notes{white-space:pre-wrap;}
@@ -60,22 +60,270 @@ in our current unreasonable moment</h2></div>
 Hard to understand today’s reality, let alone figure out how to react. Why even attempt to predict the future? (Clearly a fool’s errand.)
 
 This is unprecedented in every domain, and software engineering and design are feeling it first. Expect the next few years to get very weird. (Keep the mild-prepper aside light, or skip it.)</aside></section>
-<section class="k-visual layout-stack has-media theme role-diagram mark-tag on-light" data-slide-id="slide-1-4" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+<section class="k-visual layout-stack has-media theme role-diagram mark-free on-light" data-slide-id="slide-1-4" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-label" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Agents finish longer and longer tasks</h2></div>
-<div class="media visual"><span class="tag">Visual</span><span data-field="media">Chart: METR time horizons</span></div>
-<aside class="notes">METR (Time Horizon 1.1, Jan 2026): doubling about every 7 months since 2019 (196 days), about 4 months since 2023 (131 days), and about 3 months since 2024 (89 days). Latest measured: Claude Mythos Preview at roughly 17 hours at 50% success, with very wide error bars — METR says above 16 hours is unreliable and its page is no longer actively updated.
+<div class="media-frame image diagram-svg" role="img" aria-label="Chart: METR 50% time horizons (2023–2026)"><svg class="diagram-inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 460" width="1088" height="460" role="img" aria-label="Agents finish longer and longer tasks: METR 50% time horizons, 2023 to 2026" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
+<title>Agents finish longer and longer tasks: METR 50% time horizons, 2023 to 2026</title>
+<desc>Log-scale chart of the human-expert task length at which AI agents succeed 50% of the time, by model release date. GPT-4 (March 2023) manages about 4 minutes; GPT-6 Astra (September 2026) about 40 hours. METR fits a frontier trend doubling roughly every 3.6 months (95% CI 2.1 to 4.9) from May 2024 to September 2026.</desc>
+
+<g id="diag-chart-metr-horizons-grid">
+<path d="M92 394 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="400" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">1 min</text>
+<path d="M92 302.8 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="308.8" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">10 min</text>
+<path d="M92 231.8 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="237.8" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">1 hr</text>
+<path d="M92 149.5 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="155.5" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">8 hr</text>
+<path d="M92 85.7 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="91.7" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">40 hr</text>
+<path d="M92 394 H1060" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<path d="M92 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="92" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">2023</text>
+<path d="M334 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="334" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2024</text>
+<path d="M576 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="576" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2025</text>
+<path d="M818 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="818" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2026</text>
+<text x="100" y="171.5" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">a working day</text>
+<text x="100" y="107.7" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">a working week</text>
+</g>
+<g id="diag-chart-metr-horizons-th11">
+<circle cx="139.7" cy="339.2" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="296.9" cy="338.7" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="375.7" cy="339.6" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="399.5" cy="341.8" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="421.9" cy="317" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="447.1" cy="297.6" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="502.6" cy="274.7" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="529.1" cy="274.3" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="558.1" cy="249.1" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="611.8" cy="231.6" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="645.6" cy="204.5" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="669.5" cy="211.5" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="719.2" cy="211.4" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="720.5" cy="183.6" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="788.8" cy="179.6" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="789.5" cy="179.7" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="792.8" cy="169" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="804.1" cy="161.7" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="841.2" cy="133.5" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="841.2" cy="162" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="850.5" cy="158.3" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="859.8" cy="162.9" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<circle cx="881.6" cy="118.7" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+</g>
+<g id="diag-chart-metr-horizons-trend">
+<path d="M421.9 311.2 L980.4 100.7" stroke="var(--diag-label, #673C34)" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
+</g>
+<g id="diag-chart-metr-horizons-fig10">
+<path d="M421.9 333.4 V300" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M558.1 273.3 V236.1" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M720.5 204.4 V172.8" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M792.8 188.5 V155.4" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M841.2 176.1 V142" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M859.8 175.8 V147.7" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M887.6 164.6 V131.8" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M892.3 150.8 V123" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M915.5 150.6 V119.3" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M923.4 137 V107.3" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M943.3 149 V119.8" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M953.3 134.6 V86" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M979.1 125.8 V54.9" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M980.4 120.4 V24.3" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<path d="M993 123.2 V27.6" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
+<circle cx="421.9" cy="316.3" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="558.1" cy="252.9" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="720.5" cy="188.2" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="792.8" cy="171.5" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="841.2" cy="158.3" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="859.8" cy="161.2" r="5" fill="var(--diag-label, #673C34)" opacity="0.4"/>
+<circle cx="887.6" cy="147.6" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="892.3" cy="136.6" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="915.5" cy="133.9" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="923.4" cy="123.1" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="943.3" cy="133.6" r="5" fill="var(--diag-label, #673C34)" opacity="0.4"/>
+<circle cx="953.3" cy="113.4" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="979.1" cy="96.9" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="980.4" cy="85.5" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="993" cy="86.8" r="5" fill="var(--diag-label, #673C34)" opacity="0.4"/>
+</g>
+<g id="diag-chart-metr-horizons-labels">
+<text x="139.7" y="317.2" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="middle" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-4, 4 min</text>
+<text x="515.1" y="262.3" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Claude 3.5 Sonnet (New)</text>
+<text x="546.1" y="237.1" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">o1</text>
+<text x="625.8" y="253.6" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Claude 3.7 Sonnet</text>
+<text x="633.6" y="192.5" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">o3</text>
+<text x="734.5" y="212.2" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-5</text>
+<text x="867.6" y="108.7" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Claude Mythos Preview (early)</text>
+<text x="966.4" y="71.5" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-6 Astra, 40 hr</text>
+</g>
+<g id="diag-chart-metr-horizons-callout">
+<text x="712" y="300" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">Doubling roughly every 3.6 months</text>
+<text x="712" y="326" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">95% CI 2.1 to 4.9 months,</text>
+<text x="712" y="348" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">frontier trend, May 2024 to Sep 2026</text>
+</g>
+<g id="diag-chart-metr-horizons-key">
+<path d="M108 18 V34" stroke="var(--diag-label, #673C34)" stroke-width="2" opacity="0.4"/>
+<circle cx="108" cy="26" r="5.5" fill="var(--diag-label, #673C34)"/>
+<circle cx="108" cy="48" r="5" fill="var(--diag-label, #673C34)" opacity="0.4"/>
+<circle cx="108" cy="70" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<text x="124" y="32" font-size="18" font-weight="400" fill="var(--diag-fg, #2B201A)" text-anchor="start">Q4 2026 update (TH1.1 + TH2), 80% CI</text>
+<text x="124" y="54" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Q4 2026 update, not frontier at release</text>
+<text x="124" y="76" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Earlier dashboard (TH1.1)</text>
+</g>
+<text x="24" y="452" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Source: METR Time Horizons (TH1.1 + Q4 2026 update, 50% software task success rate)</text>
+</svg></div>
+<aside class="notes">METR (Time Horizon 1.1 + 2, Q4 2026): doubling roughly every 3.6 months since May 2024 (95% CI 2.1 to 4.9 months) — earlier TH1.1 estimates were about every 7 months since 2019 and 4 months since 2023. Latest measured: GPT-6 Astra (Sep 2026) at roughly 40 hours (a working week) at 50% success, up from GPT-4 at 4 minutes, with wide error bars (80% CIs shown; 95% CIs run much wider).
 
 This measures software tasks at a 50% success rate, not &#x27;intelligence doubling&#x27;. Think back to May 2024: autocomplete days, tab for the next line, no coding agents or Claude Code yet.</aside></section>
-<section class="k-visual layout-stack has-media theme role-diagram mark-tag on-light" data-slide-id="slide-1-5" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+<section class="k-visual layout-stack has-media theme role-diagram mark-free on-light" data-slide-id="slide-1-5" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-label" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>The same capability gets far cheaper</h2></div>
-<div class="media visual"><span class="tag">Visual</span><span data-field="media">Chart: Epoch, The Plunging Price of Thought</span></div>
-<aside class="notes">Epoch (Sept 2026, The Plunging Price of Thought): about 13× cheaper a year at a fixed level of performance since 2023 (47% a quarter). Other estimates: 5–10× a year (Gundlach et al.) and 40× for GPT-4-level science questions (Epoch, 2025) — methods differ, so say so.
+<div class="media-frame image diagram-svg" role="img" aria-label="Chart: Epoch AI, The Plunging Price of Thought (GPQA Diamond)"><svg class="diagram-inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 460" width="1088" height="460" role="img" aria-label="The same capability gets far cheaper: Epoch AI cost per task at fixed benchmark scores" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
+<title>The same capability gets far cheaper: Epoch AI cost per task at fixed benchmark scores</title>
+<desc>Log-scale chart of the lowest cost per question to reach a fixed GPQA Diamond score, by model release date. Reaching 75% fell from $0.30 (o3 (high), January 2025) to $0.0004 (GPT-5.6 Luna (low), July 2026), about 725 times cheaper. Reaching 25% fell from $0.02 to $0.00009. Epoch estimates the cost of fixed performance falls about 13 times a year, 47% a quarter.</desc>
+
+<g id="diag-chart-epoch-price-grid">
+<path d="M92 369.1 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="375.1" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.0001</text>
+<path d="M92 286.6 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="292.6" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.001</text>
+<path d="M92 204 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="210" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.01</text>
+<path d="M92 121.4 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="127.4" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.10</text>
+<path d="M92 38.9 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="44.9" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$1</text>
+<path d="M92 394 H1060" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<path d="M172.7 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="172.7" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2024</text>
+<path d="M495.3 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="495.3" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2025</text>
+<path d="M818 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="818" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2026</text>
+</g>
+<g id="diag-chart-epoch-price-gpqa25">
+<path d="M123.2 179.8 L212.3 262.8 L265.2 303.5 L352.5 342.7 L408.1 355.8 L477.7 366.4 L516.5 373.3 L686.3 375" fill="none" stroke="var(--diag-muted, #6E655E)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="123.2" cy="179.8" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="212.3" cy="262.8" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="265.2" cy="303.5" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="352.5" cy="342.7" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="408.1" cy="355.8" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="477.7" cy="366.4" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="516.5" cy="373.3" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="686.3" cy="375" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+</g>
+<g id="diag-chart-epoch-price-gpqa75">
+<path d="M521.9 82.2 L568.7 125.6 L632.4 194.8 L790.6 208.5 L856 216.3 L866.6 258.6 L951.5 279.6 L985.1 318.4" fill="none" stroke="var(--diag-label, #673C34)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="521.9" cy="82.2" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="568.7" cy="125.6" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="632.4" cy="194.8" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="790.6" cy="208.5" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="856" cy="216.3" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="866.6" cy="258.6" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="951.5" cy="279.6" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="985.1" cy="318.4" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+</g>
+<g id="diag-chart-epoch-price-labels">
+<path d="M521.9 73.2 V56.2" stroke="var(--diag-label, #673C34)" stroke-width="1.25"/>
+<text x="517.9" y="26.2" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPQA Diamond, 75% correct</text>
+<text x="517.9" y="48.2" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">$0.30 with o3 (high)</text>
+<text x="985.1" y="348.4" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="middle" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">$0.0004</text>
+<text x="985.1" y="370.4" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-5.6 Luna (low)</text>
+<text x="137.2" y="167.8" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPQA Diamond, 25% correct</text>
+<text x="700.3" y="381" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">$0.00009</text>
+</g>
+<g id="diag-chart-epoch-price-callout">
+<text x="108" y="46" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">725× cheaper in 18 months</text>
+<text x="108" y="72" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">to score 75% on GPQA Diamond</text>
+<text x="108" y="108" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start">Across benchmarks: about 13× cheaper a year</text>
+<text x="108" y="132" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">(47% a quarter) at fixed performance</text>
+</g>
+<text x="24" y="452" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Source: Epoch AI, The Plunging Price of Thought (Sept 2026)</text>
+</svg></div>
+<aside class="notes">Epoch (Sept 2026, The Plunging Price of Thought): about 13× cheaper a year at a fixed level of performance since 2023 (47% a quarter). On GPQA Diamond 75%, cost per question fell 725× in 18 months — from $0.30 with o3 (high) in Jan 2025 to $0.0004 with GPT-5.6 Luna (low) in Jul 2026. Other estimates: 5–10× a year (Gundlach et al.) and 40× for GPT-4-level science questions (Epoch, 2025) — methods differ, so say so.
 
 Cheaper capability doesn&#x27;t mean smaller bills, because frontier use eats up the savings. But models orders of magnitude cheaper than frontier models unlock completely different use cases.</aside></section>
-<section class="k-visual layout-stack has-media theme role-diagram mark-tag on-light" data-slide-id="slide-1-6" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+<section class="k-visual layout-stack has-media theme role-diagram mark-free on-light" data-slide-id="slide-1-6" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-label" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>…and faster</h2></div>
-<div class="media visual"><span class="tag">Visual</span><span data-field="media">Chart: Artificial Analysis output speed over time (capture live)</span></div>
-<aside class="notes">Artificial Analysis has an output-speed-over-time chart on its trends page (screenshot it live before the talk). It now ranks speed by time per task. Still open: which Krouse / Dwarkesh pieces?
+<div class="media-frame image diagram-svg" role="img" aria-label="Chart: Artificial Analysis output speed &amp; time per task"><svg class="diagram-inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 460" width="1088" height="460" role="img" aria-label="…and faster: Artificial Analysis output speed and time per task at fixed capability" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
+<title>…and faster: Artificial Analysis output speed and time per task at fixed capability</title>
+<desc>Two panels. Left: the fastest output speed among models at Progress Index 260 or above rose from 73 to 392 tokens per second between July 2025 and October 2026. Right: the shortest time per Intelligence Index task among models at Progress Index 300 or above fell from 10.5 to 1.3 minutes between July and October 2026.</desc>
+
+<g id="diag-chart-aa-speed-output">
+<text x="64" y="30" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">Output speed at fixed capability</text>
+<text x="64" y="56" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Progress Index ≥ 260, tokens per second</text>
+<path d="M110 394 H500" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="98" y="400" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">0</text>
+<path d="M110 319.5 H500" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="98" y="325.5" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">100</text>
+<path d="M110 245 H500" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="98" y="251" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">200</text>
+<path d="M110 170.5 H500" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="98" y="176.5" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">300</text>
+<path d="M110 96 H500" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="98" y="102" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">400</text>
+<path d="M108.8 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="108.8" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jul 2025</text>
+<path d="M256.3 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="256.3" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jan 2026</text>
+<path d="M401.4 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="401.4" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jul 2026</text>
+<path d="M116 339.9 H138.5 V332.7 H176.1 V304.7 H244.3 V249.1 H407.8 V230.2 H417.4 V164.3 H452.7 V156.5 H486.4 V129.1 H487.2 V102.3" fill="none" stroke="var(--diag-label, #673C34)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="116" cy="339.9" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="138.5" cy="332.7" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="176.1" cy="304.7" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="244.3" cy="249.1" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="407.8" cy="230.2" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="417.4" cy="164.3" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="452.7" cy="156.5" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="486.4" cy="129.1" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="487.2" cy="102.3" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+</g>
+<g id="diag-chart-aa-speed-task">
+<text x="634" y="30" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">Time per task at high capability</text>
+<text x="634" y="56" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Progress Index ≥ 300, minutes per task</text>
+<path d="M680 394 H1040" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="668" y="400" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">0</text>
+<path d="M680 294.7 H1040" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="668" y="300.7" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">4</text>
+<path d="M680 195.3 H1040" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="668" y="201.3" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">8</text>
+<path d="M680 96 H1040" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="668" y="102" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">12</text>
+<path d="M680 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="680" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jul 2026</text>
+<path d="M770 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="770" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Aug</text>
+<path d="M860 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="860" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Sep</text>
+<path d="M947.1 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="947.1" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Oct</text>
+<path d="M1037.1 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="1037.1" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Nov</text>
+<path d="M703.2 132.1 H860 V215.9 H865.8 V311.9 H921 V321.9 H938.4 V330.4 H941.3 V340.9 H1019.7 V362.5" fill="none" stroke="var(--diag-label, #673C34)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="703.2" cy="132.1" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="860" cy="215.9" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="865.8" cy="311.9" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="921" cy="321.9" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="938.4" cy="330.4" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="941.3" cy="340.9" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="1019.7" cy="362.5" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+</g>
+<g id="diag-chart-aa-speed-labels">
+<text x="116" y="323.9" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">73</text>
+<text x="473.2" y="108.3" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">392</text>
+<text x="128" y="132" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">5.4× faster</text>
+<text x="128" y="156" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Jul 2025 to Oct 2026</text>
+<text x="717.2" y="120.1" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">10.5 min</text>
+<text x="1005.7" y="369.5" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">1.3 min</text>
+<text x="1040" y="194" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="end">8.3× quicker</text>
+<text x="1040" y="218" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">Jul to Oct 2026</text>
+</g>
+<text x="24" y="452" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Source: Artificial Analysis Trends (2025–2026)</text>
+</svg></div>
+<aside class="notes">Artificial Analysis trends at fixed capability: fastest output speed among models at Progress Index ≥ 260 rose 5.4× from 73 to 392 tok/s (Jul 2025 to Oct 2026). Shortest time per task among models at Progress Index ≥ 300 fell 8.3× from 10.5 min to 1.3 min (Jul to Oct 2026). Still open: which Krouse / Dwarkesh pieces?
 
 Speed changes what&#x27;s possible too — e.g. 100 ms Cerebras models that can summarise what&#x27;s on your screen faster than you can blink.</aside></section>
 <section class="k-text layout-stack theme role-content mark-free on-light" data-slide-id="slide-1-8" data-theme-role="content" data-background-color="#EDE3D0" style="--slide-title-size: 56px; --slide-body-size: 26px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-label" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
@@ -83,17 +331,19 @@ Speed changes what&#x27;s possible too — e.g. 100 ms Cerebras models that can 
 <aside class="notes">What these trends actually change for design: agents run for longer, labour gets cheap, generation gets fast, and one person runs many agents.
 
 Within Next, we have the philosophy that in order to invent the future you have to live in it. Pretend that agent labour is functionally free; eventually it’s going to become cheap and plentiful, so we should explore as if it is.</aside></section>
-<section class="k-text layout-center theme role-transition mark-margin on-dark" data-slide-id="slide-1-9" data-theme-role="transition" data-background-color="#5D8E99" style="--slide-title-size: 76px; --slide-sub-size: 26px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-margin" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+<section class="k-text layout-center theme role-transition mark-margin on-light" data-slide-id="slide-1-9" data-theme-role="transition" data-background-color="#87C3C4" style="--slide-title-size: 76px; --slide-sub-size: 26px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-margin" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Current theories have short shelf lives</h2><p class="sub">Model the future continuously.</p></div>
 <aside class="notes">Any design anchored on today’s limits has a short shelf life. We have to model the future continuously.
 
 This is hard and unlike how design and engineering have been done before. Build a theory, test it against reality, then let what you learn shape the next theory.</aside></section>
-<section class="k-visual layout-split-right has-media theme role-transition mark-margin on-dark" data-slide-id="slide-2-1" data-theme-role="transition" data-background-color="#5D8E99" style="--slide-title-size: 60px; --slide-sub-size: 24px; --slide-split: 44%;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-margin" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+<section class="k-visual layout-two-up has-media theme role-transition mark-margin on-light" data-slide-id="slide-2-1" data-theme-role="transition" data-background-color="#87C3C4" style="--slide-title-size: 52px; --slide-sub-size: 22px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-margin" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Scout, not ostrich</h2><p class="sub">Everyone needs a speculative designer scout mindset right now.</p></div>
-<div class="media visual"><span class="tag">Visual</span><span data-field="media">Illustration: head in the sand</span></div>
+<div class="media-pair"><div class="media-frame image"><img src="assets/research/scout-mindset-julia-galef-cover.jpg" alt="Julia Galef, The Scout Mindset (2021)" decoding="async" draggable="false"></div><div class="media-frame image"><img src="assets/research/ostrich-head-in-sand-berryman-safe.jpg" alt="Clifford Berryman, Safe! (1924, Library of Congress)" decoding="async" draggable="false"></div></div>
 <aside class="notes">Everyone needs a speculative designer scout mindset right now. We can’t just give up or opt out because things are moving too fast. We need to think like fortune tellers and attempt to crystal ball.
 
-Reality doesn&#x27;t care about our preferences. There&#x27;s no point wishing a project stays relevant; what matters is an accurate read of reality and acting on it.</aside></section>
+Reality doesn&#x27;t care about our preferences. There&#x27;s no point wishing a project stays relevant; what matters is an accurate read of reality and acting on it.
+
+Visuals: Julia Galef, The Scout Mindset (Portfolio, 2021) and Clifford Kennedy Berryman, Safe! (1924, Library of Congress).</aside></section>
 <section class="k-divider divider theme role-section mark-margin on-dark" data-slide-id="section-2" data-theme-role="section" data-background-color="#673C34"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-margin" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <p class="num">2</p>
 <h2>Tools for speculative design</h2>
@@ -473,6 +723,26 @@ the future</h2><p class="sub">Make provocative artefacts that make your potentia
 <aside class="notes">Designers’ superpower is making ideas visible and tangible. Speculative design is that skill pointed at the future.
 
 Cricket-powder cereal: an artefact from the future (also called a diegetic prototype). Not enough animal protein for everyone — what if we ate insects? A big question a few years ago. Insects are high in protein; climate change could limit how many animals we can keep. Speculative design makes that future familiar and domestic: breakfast cereal.</aside></section>
+<section class="k-visual layout-two-up has-media theme role-diagram mark-sub on-light" data-slide-id="slide-2-7-diegetic" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px; --slide-sub-size: 20px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+<div class="slide-copy"><h2>Diegetic prototypes</h2><p class="sub">Superflux (Mitigation of Shock) and Extrapolation Factory (99¢ Futures)</p></div>
+<div class="media-pair"><div class="media-frame image"><img src="assets/research/superflux-mitigation-of-shock-growing-stacks.jpg" alt="Superflux, Mitigation of Shock (London, 2017–2019): improvised hydroponic food-growing stacks in a London flat" decoding="async" draggable="false"></div><div class="media-frame image"><img src="assets/research/extrapolation-factory-99c-futures-currency-converter.jpg" alt="Extrapolation Factory, 99¢ Futures (2013): blister-packed speculative Currency Converter" decoding="async" draggable="false"></div></div>
+<aside class="notes">Two classic diegetic prototypes:
+
+Left: Superflux, Mitigation of Shock (London, 2017–2019) — residents turn store-bought shelving, fog makers and storage boxes into working food-growing stacks after climate disruption threatens their food supply.
+
+Right: Extrapolation Factory (Chris Woebken &amp; Elliott P. Montgomery), 99¢ Futures (2013) — a Brooklyn dollar store stocked with speculative everyday goods, including a $0.99 Currency Converter for checking unfamiliar forms of money.
+
+(Near Future Laboratory&#x27;s 2015 IKEA Catalog from a Near Future is also saved in assets/research/near-future-laboratory-ikea-catalog.jpg if you want to swap either frame.)</aside></section>
+<section class="k-visual layout-two-up text-hidden has-media theme role-diagram mark-free on-light" data-slide-id="slide-2-7-retro" data-theme-role="diagram" data-background-color="#EDE3D0"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-label" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+<div class="slide-copy is-hidden"><h2>Retro domestic-labour agent adverts</h2></div>
+<div class="media-pair"><div class="media-frame image"><img src="assets/reused/retro-openclaw-dayout.webp" alt="Retro OpenClaw advert: The day out without the days of planning" decoding="async" draggable="false"></div><div class="media-frame image"><img src="assets/reused/retro-claude-dinner.webp" alt="Retro Claude advert: Dinner is planned. And she didn&#x27;t plan it." decoding="async" draggable="false"></div></div>
+<aside class="notes">Stay-at-home mums using OpenClaw for homeschooling and household organisation.
+
+Historical parallel: early 20th-century women, vacuum cleaners, microwaves, washing machines. Less manual labour; more able to enter the workforce. Throwback adverts about that trend: a historical parallel with women, feminism and labour — not the trad wife dream.
+
+Agents could relieve domestic cognitive labour, which falls more heavily on women. The contrast: built mainly by single 20-year-olds in San Francisco with no domestic life.
+
+(All four posters are in assets/reused/retro-*.webp so you can swap Codex / &#x27;Who remembers everyone?&#x27; in anytime.)</aside></section>
 <section class="k-text layout-stack theme role-content mark-free on-light" data-slide-id="slide-2-7a" data-theme-role="content" data-background-color="#EDE3D0" style="--slide-title-size: 56px; --slide-body-size: 24px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-label" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>What artefact would make this future <span class="heading-em">evocative</span>?</h2><div class="body" data-field="body" data-plain="false"><ul><li>Playful, provocative, interesting, and specific, over “realistic”</li><li>Can be images, objects, adverts, specific interface patterns: changelogs, code review, software updates, errors, warnings</li><li>Failure states often reveal more than happy paths</li></ul></div></div>
 <aside class="notes">Ask yourself: if this future is true, what artefact would make it evocative? Aim for playful, provocative, interesting, and specific over &#x27;realistic&#x27;. Failure states often reveal more than happy paths.</aside></section>
@@ -483,7 +753,9 @@ Cricket-powder cereal: an artefact from the future (also called a diegetic proto
 <section class="k-visual layout-split-right has-media theme role-diagram mark-free custom-bg" data-slide-id="slide-2-7c" data-theme-role="diagram" data-background-color="#ecedf1" style="--slide-bg: #ecedf1; --slide-title-size: 28px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-label" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Soren Iverson</h2></div>
 <div class="media-frame image has-box" style="--box-y: 8px; --box-scale: 1.15;"><img src="assets/reused/iverson-betterhelp-claude.webp" alt="Soren Iverson satire: BetterHelp therapy advert inserted inside Claude Code terminal" decoding="async" draggable="false"></div>
-<aside class="notes">Another Soren Iverson piece: a BetterHelp therapy advert dropped right into Claude Code&#x27;s terminal.</aside></section>
+<aside class="notes">Another Soren Iverson piece: a BetterHelp therapy advert dropped right into Claude Code&#x27;s terminal.
+
+(Two more 2025 Soren Iverson pieces are saved in assets/research/ if you want to swap or pair: soren-iverson-workday-beat-the-ai.jpg and soren-iverson-gemini-brutally-honest-notes.jpg.)</aside></section>
 <section class="k-visual layout-stack has-media theme role-diagram mark-free on-light" data-slide-id="slide-2-7d" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-label" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Different prototypes for different jobs
 (and audiences)</h2></div>
@@ -528,12 +800,12 @@ So here’s what happened when we ran these exact tools on our own field.</aside
 <p class="num">3</p>
 <h2>What we&#x27;re currently betting on</h2>
 <aside class="notes">Running the method on our own field. Next&#x27;s work here is evidence for the method, not a labs showcase — just &#x27;here&#x27;s what we found when we did this&#x27;.</aside></section>
-<section class="k-visual layout-stack has-media theme role-diagram mark-sub on-light" data-slide-id="slide-3-1" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px; --slide-sub-size: 22px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+<section class="k-visual layout-two-up has-media theme role-diagram mark-sub on-light" data-slide-id="slide-3-1" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px; --slide-sub-size: 22px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Most demos show toy problems</h2><p class="sub">Plan me a trip to Tokyo</p></div>
-<div class="media visual"><span class="tag">Visual</span><span data-field="media">Screenshots: toy agent demos (Operator, Project Mariner, Comet)</span></div>
+<div class="media-pair"><div class="media-frame image"><img src="assets/research/openai-operator-rome-tour.webp" alt="OpenAI Operator (2025): finding and booking a one-day Rome tour on Tripadvisor" decoding="async" draggable="false"></div><div class="media-frame image"><img src="assets/research/google-project-mariner-etsy-paint-shopping.png" alt="Google DeepMind Project Mariner (2024): adding watercolour paints to an Etsy cart" decoding="async" draggable="false"></div></div>
 <aside class="notes">Most agent demos today are toy problems — plan me a trip to Tokyo, order my groceries.
 
-Real launch demos: Operator (Jan 2025) restocking groceries and booking a Rome tour; Project Mariner (Dec 2024) filling a Safeway cart; Comet (Jul 2025) buying a forgotten item. (No literal Tokyo demo, so keep it as a joke.)</aside></section>
+Real launch demos shown here: OpenAI Operator (Jan 2025) booking a one-day Rome tour on Tripadvisor, and Google DeepMind Project Mariner (Dec 2024) shopping for watercolour paints on Etsy. (Perplexity Comet buying a Logitech mouse is also saved in assets/research/perplexity-comet-logitech-shopping.png. No literal Tokyo demo, so keep it as a joke.)</aside></section>
 <section class="k-text layout-center theme role-content mark-sub on-light" data-slide-id="slide-3-2" data-theme-role="content" data-background-color="#EDE3D0" style="--slide-title-size: 64px; --slide-sub-size: 26px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Hard problems need different interfaces</h2><p class="sub">Walls of text are not the ideal medium for human thought and complex problem solving.</p></div>
 <aside class="notes">If agents are going to unlock much more intelligence for us, we need interfaces for reasoning over complex problems and large amounts of data. Software development is the perfect test case.
@@ -549,7 +821,7 @@ We get tired, we skim, and we miss important details. This is one reason why so 
 We get tired somewhere around question eight and just start picking option A, the recommended option — maybe because we don&#x27;t fully understand the question, or because we’re being asked about something complex that we have no way to reason about in this interface.
 
 Eventually, the agent stops asking questions and gives me a huge wall of Markdown to read. Then it asks: do you approve this plan, yes or no? I can’t pause on any of the questions and say, we need to go deeper on this, or ask an agent to research or prototype this. And anything I decide, the agent treats as if it’s written in blood. It’s also strangely private — my coworkers and I can&#x27;t see each other&#x27;s plans or debate them.</aside></section>
-<section class="k-text layout-center theme role-transition mark-margin on-dark" data-slide-id="slide-3-4" data-theme-role="transition" data-background-color="#5D8E99" style="--slide-title-size: 72px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-margin" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+<section class="k-text layout-center theme role-transition mark-margin on-light" data-slide-id="slide-3-4" data-theme-role="transition" data-background-color="#87C3C4" style="--slide-title-size: 72px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-margin" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Bet 1:
 hard decisions need
 thicker interfaces</h2></div>
@@ -647,22 +919,24 @@ Example on an invented product: batching notifications — a simulated day of no
 - View 3: the same interface with each component outlined and named as a primitive.
 
 Tokens as primitives sets up Section 4.</aside></section>
-<section class="k-visual layout-stack has-media theme role-diagram mark-tag on-light" data-slide-id="slide-3-11" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+<section class="k-visual layout-stack has-media theme role-diagram mark-free on-light" data-slide-id="slide-3-11" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-label" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Agents can&#x27;t draw yet</h2></div>
-<div class="media visual"><span class="tag">Visual</span><span data-field="media">Screenshot or benchmark results: agents failing at visual explanation</span></div>
+<div class="media-frame image"><img src="assets/research/mathvis-diagram-generation-benchmark.png" alt="MathVis (2026) Figure 6: percentage of mathematical diagrams meeting all criteria across 16 model configurations" decoding="async" draggable="false"></div>
 <aside class="notes">The challenge between us and this more beautiful world of working in rich interfaces is that agents aren&#x27;t good at making visual explanations right now.
 
 Certainly not without me heavily hand-holding and essentially designing all of these examples myself.
 
 And secondly, we’d have to be strategic about inference time so I’m not waiting ages for these explorations — we’d need agents working in parallel, 5 steps ahead, making this while I’m answering other questions.
 
-State the timing as a dated bet (just like Section 2 says): fixed within one or two model generations. Benchmark results beat one screenshot.</aside></section>
-<section class="k-visual layout-stack has-media theme role-diagram mark-sub on-light" data-slide-id="slide-3-12" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 52px; --slide-sub-size: 24px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+State the timing as a dated bet (just like Section 2 says): fixed within one or two model generations.
+
+Source: Jingjing Wei et al., MathVis: Can AI Reason through Drawing? (arXiv:2610.12954, 2026, CC0), Figure 6 — percentage of mathematical diagram outputs meeting all technical and mathematical criteria across 16 model configurations. (Simon Willison&#x27;s MiniMax M2 pelican-on-a-bicycle SVG failure is also saved in assets/research/simon-willison-pelican-minimax-m2.png if you want a quick laugh before the chart.)</aside></section>
+<section class="k-visual layout-two-up has-media theme role-diagram mark-sub on-light" data-slide-id="slide-3-12" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px; --slide-sub-size: 22px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Bet 2: Stepping out of threads</h2><p class="sub">one chief of staff, many agents</p></div>
-<div class="media visual"><span class="tag">Visual</span><span data-field="media">Screenshot: GitHub Desktop projects</span></div>
+<div class="media-pair"><div class="media-frame image"><img src="assets/research/github-agent-hq-agents-tab.jpg" alt="GitHub Agent HQ (Jan 2026): repository Agents tab showing active sessions and review status" decoding="async" draggable="false"></div><div class="media-frame image"><img src="assets/research/openai-codex-app-projects-and-threads.png" alt="OpenAI Codex app (Feb 2026): project threads beside conversation, code diff and terminal" decoding="async" draggable="false"></div></div>
 <aside class="notes">You talk to one main agent. It spins up sub-agents, manages their progress, and builds decision-making interfaces for you.
 
-Credit the Desktop team: projects is a promising step this way. Evidence of people working this way: GitHub Agent HQ mission control (Oct 2025), Cursor 2.0 (Oct 2025), Antigravity&#x27;s Manager view (Nov 2025), the Codex app as a &#x27;command center for agents&#x27; (Feb 2026), Claude Code agent teams, Addy Osmani&#x27;s &#x27;conductor to orchestrator&#x27; (Mar 2026), and the Mayor in my Gas Town post.</aside></section>
+Credit the Desktop team: projects is a promising step this way (swap in a GitHub Desktop projects screenshot if you capture one). Evidence of people working this way shown here: GitHub Agent HQ repository Agents tab (Jan 2026) and the OpenAI Codex app as a &#x27;command center for agents&#x27; (Feb 2026) — alongside Cursor 2.0 (Oct 2025), Antigravity&#x27;s Manager view (Nov 2025), Claude Code agent teams, Addy Osmani&#x27;s &#x27;conductor to orchestrator&#x27; (Mar 2026), and the Mayor in my Gas Town post.</aside></section>
 <section class="k-demo layout-stack has-media theme role-diagram mark-tag on-light" data-slide-id="slide-3-13" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 44px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Demo: chief-of-staff interfaces</h2></div>
 <div class="media demo"><span class="tag">Demo video</span><span data-field="media">Clip: existing chief-of-staff prototype (one main agent, sub-agent progress, decision cards)</span></div>
@@ -671,7 +945,7 @@ Credit the Desktop team: projects is a promising step this way. Evidence of peop
 <div class="slide-copy"><h2>Demo: Hive</h2><p class="sub">No one control plane to rule them all</p></div>
 <div class="media demo"><span class="tag">Demo video</span><span data-field="media">Clip: Hive composable plugin control plane</span></div>
 <aside class="notes">It cannot be one agent control plane to rule them all; it has to be a composable ecosystem. Hive (formerly AIDE) shows a control plane composed almost entirely of plugins. Record or source clip from the Hive team.</aside></section>
-<section class="k-text layout-center theme role-transition mark-margin on-dark" data-slide-id="slide-3-15" data-theme-role="transition" data-background-color="#5D8E99" style="--slide-title-size: 76px; --slide-sub-size: 26px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-margin" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
+<section class="k-text layout-center theme role-transition mark-margin on-light" data-slide-id="slide-3-15" data-theme-role="transition" data-background-color="#87C3C4" style="--slide-title-size: 76px; --slide-sub-size: 26px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-margin" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>Bet 3:
 collaboration first</h2><p class="sub">GitHub is collaboration.</p></div>
 <aside class="notes">GitHub is all about collaboration, so it should be collaboration first — both real-time and good async work, not everything live. Signal: coordination debt from Zero Alignment (merge conflicts, duplicated work, unreviewable PR stacks).
@@ -730,7 +1004,7 @@ How can I optimise the environment for human understanding and deep thinking?</a
 <script>
 // Custom grounds get their text, label and mark colours from the same runtime as the editor.
 const sections=[...document.querySelectorAll('.slides > section')];
-DeckThemeRuntime.applyDeckTheme(document.documentElement,{"preset":"walnut"});
+DeckThemeRuntime.applyDeckTheme(document.documentElement,{"preset":"walnut","palette":{"a2":"#87C3C4"}});
 const deck = new Reveal({hash:true,slideNumber:'c/t',width:1280,height:720,margin:0.06,transition:'fade',transitionSpeed:'fast',plugins:[RevealNotes]});
 deck.initialize().then(()=>{
   // Keep marks clear of text, as in the editor; again once fonts have loaded.

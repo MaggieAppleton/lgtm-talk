@@ -50,8 +50,10 @@
     {
       "kind": "visual",
       "title": "Agents finish longer and longer tasks",
-      "media": "Chart: METR time horizons",
-      "notes": "METR (Time Horizon 1.1, Jan 2026): doubling about every 7 months since 2019 (196 days), about 4 months since 2023 (131 days), and about 3 months since 2024 (89 days). Latest measured: Claude Mythos Preview at roughly 17 hours at 50% success, with very wide error bars — METR says above 16 hours is unreliable and its page is no longer actively updated.\n\nThis measures software tasks at a 50% success rate, not 'intelligence doubling'. Think back to May 2024: autocomplete days, tab for the next line, no coding agents or Claude Code yet.",
+      "media": "Chart: METR 50% time horizons (2023–2026)",
+      "mediaSrc": "assets/diagrams/chart-metr-horizons.svg",
+      "mediaType": "image",
+      "notes": "METR (Time Horizon 1.1 + 2, Q4 2026): doubling roughly every 3.6 months since May 2024 (95% CI 2.1 to 4.9 months) — earlier TH1.1 estimates were about every 7 months since 2019 and 4 months since 2023. Latest measured: GPT-6 Astra (Sep 2026) at roughly 40 hours (a working week) at 50% success, up from GPT-4 at 4 minutes, with wide error bars (80% CIs shown; 95% CIs run much wider).\n\nThis measures software tasks at a 50% success rate, not 'intelligence doubling'. Think back to May 2024: autocomplete days, tab for the next line, no coding agents or Claude Code yet.",
       "id": "slide-1-4",
       "layout": "stack",
       "style": {
@@ -61,8 +63,10 @@
     {
       "kind": "visual",
       "title": "The same capability gets far cheaper",
-      "media": "Chart: Epoch, The Plunging Price of Thought",
-      "notes": "Epoch (Sept 2026, The Plunging Price of Thought): about 13× cheaper a year at a fixed level of performance since 2023 (47% a quarter). Other estimates: 5–10× a year (Gundlach et al.) and 40× for GPT-4-level science questions (Epoch, 2025) — methods differ, so say so.\n\nCheaper capability doesn't mean smaller bills, because frontier use eats up the savings. But models orders of magnitude cheaper than frontier models unlock completely different use cases.",
+      "media": "Chart: Epoch AI, The Plunging Price of Thought (GPQA Diamond)",
+      "mediaSrc": "assets/diagrams/chart-epoch-price.svg",
+      "mediaType": "image",
+      "notes": "Epoch (Sept 2026, The Plunging Price of Thought): about 13× cheaper a year at a fixed level of performance since 2023 (47% a quarter). On GPQA Diamond 75%, cost per question fell 725× in 18 months — from $0.30 with o3 (high) in Jan 2025 to $0.0004 with GPT-5.6 Luna (low) in Jul 2026. Other estimates: 5–10× a year (Gundlach et al.) and 40× for GPT-4-level science questions (Epoch, 2025) — methods differ, so say so.\n\nCheaper capability doesn't mean smaller bills, because frontier use eats up the savings. But models orders of magnitude cheaper than frontier models unlock completely different use cases.",
       "id": "slide-1-5",
       "layout": "stack",
       "style": {
@@ -72,8 +76,10 @@
     {
       "kind": "visual",
       "title": "…and faster",
-      "media": "Chart: Artificial Analysis output speed over time (capture live)",
-      "notes": "Artificial Analysis has an output-speed-over-time chart on its trends page (screenshot it live before the talk). It now ranks speed by time per task. Still open: which Krouse / Dwarkesh pieces?\n\nSpeed changes what's possible too — e.g. 100 ms Cerebras models that can summarise what's on your screen faster than you can blink.",
+      "media": "Chart: Artificial Analysis output speed & time per task",
+      "mediaSrc": "assets/diagrams/chart-aa-speed.svg",
+      "mediaType": "image",
+      "notes": "Artificial Analysis trends at fixed capability: fastest output speed among models at Progress Index ≥ 260 rose 5.4× from 73 to 392 tok/s (Jul 2025 to Oct 2026). Shortest time per task among models at Progress Index ≥ 300 fell 8.3× from 10.5 min to 1.3 min (Jul to Oct 2026). Still open: which Krouse / Dwarkesh pieces?\n\nSpeed changes what's possible too — e.g. 100 ms Cerebras models that can summarise what's on your screen faster than you can blink.",
       "id": "slide-1-6",
       "layout": "stack",
       "style": {
@@ -108,14 +114,18 @@
       "kind": "visual",
       "title": "Scout, not ostrich",
       "sub": "Everyone needs a speculative designer scout mindset right now.",
-      "media": "Illustration: head in the sand",
-      "notes": "Everyone needs a speculative designer scout mindset right now. We can’t just give up or opt out because things are moving too fast. We need to think like fortune tellers and attempt to crystal ball.\n\nReality doesn't care about our preferences. There's no point wishing a project stays relevant; what matters is an accurate read of reality and acting on it.",
+      "media": "Julia Galef, The Scout Mindset (2021)",
+      "mediaSrc": "assets/research/scout-mindset-julia-galef-cover.jpg",
+      "mediaType": "image",
+      "media2": "Clifford Berryman, Safe! (1924, Library of Congress)",
+      "mediaSrc2": "assets/research/ostrich-head-in-sand-berryman-safe.jpg",
+      "mediaType2": "image",
+      "notes": "Everyone needs a speculative designer scout mindset right now. We can’t just give up or opt out because things are moving too fast. We need to think like fortune tellers and attempt to crystal ball.\n\nReality doesn't care about our preferences. There's no point wishing a project stays relevant; what matters is an accurate read of reality and acting on it.\n\nVisuals: Julia Galef, The Scout Mindset (Portfolio, 2021) and Clifford Kennedy Berryman, Safe! (1924, Library of Congress).",
       "id": "slide-2-1",
-      "layout": "split-right",
+      "layout": "two-up",
       "style": {
-        "titleSize": 60,
-        "subSize": 24,
-        "splitRatio": 44
+        "titleSize": 52,
+        "subSize": 22
       },
       "themeRole": "transition"
     },
@@ -303,6 +313,38 @@
       }
     },
     {
+      "id": "slide-2-7-diegetic",
+      "kind": "visual",
+      "layout": "two-up",
+      "title": "Diegetic prototypes",
+      "sub": "Superflux (Mitigation of Shock) and Extrapolation Factory (99¢ Futures)",
+      "media": "Superflux, Mitigation of Shock (London, 2017–2019): improvised hydroponic food-growing stacks in a London flat",
+      "mediaSrc": "assets/research/superflux-mitigation-of-shock-growing-stacks.jpg",
+      "mediaType": "image",
+      "media2": "Extrapolation Factory, 99¢ Futures (2013): blister-packed speculative Currency Converter",
+      "mediaSrc2": "assets/research/extrapolation-factory-99c-futures-currency-converter.jpg",
+      "mediaType2": "image",
+      "notes": "Two classic diegetic prototypes:\n\nLeft: Superflux, Mitigation of Shock (London, 2017–2019) — residents turn store-bought shelving, fog makers and storage boxes into working food-growing stacks after climate disruption threatens their food supply.\n\nRight: Extrapolation Factory (Chris Woebken & Elliott P. Montgomery), 99¢ Futures (2013) — a Brooklyn dollar store stocked with speculative everyday goods, including a $0.99 Currency Converter for checking unfamiliar forms of money.\n\n(Near Future Laboratory's 2015 IKEA Catalog from a Near Future is also saved in assets/research/near-future-laboratory-ikea-catalog.jpg if you want to swap either frame.)",
+      "style": {
+        "titleSize": 48,
+        "subSize": 20
+      }
+    },
+    {
+      "id": "slide-2-7-retro",
+      "kind": "visual",
+      "layout": "two-up",
+      "hideText": true,
+      "title": "Retro domestic-labour agent adverts",
+      "media": "Retro OpenClaw advert: The day out without the days of planning",
+      "mediaSrc": "assets/reused/retro-openclaw-dayout.webp",
+      "mediaType": "image",
+      "media2": "Retro Claude advert: Dinner is planned. And she didn't plan it.",
+      "mediaSrc2": "assets/reused/retro-claude-dinner.webp",
+      "mediaType2": "image",
+      "notes": "Stay-at-home mums using OpenClaw for homeschooling and household organisation.\n\nHistorical parallel: early 20th-century women, vacuum cleaners, microwaves, washing machines. Less manual labour; more able to enter the workforce. Throwback adverts about that trend: a historical parallel with women, feminism and labour — not the trad wife dream.\n\nAgents could relieve domestic cognitive labour, which falls more heavily on women. The contrast: built mainly by single 20-year-olds in San Francisco with no domestic life.\n\n(All four posters are in assets/reused/retro-*.webp so you can swap Codex / 'Who remembers everyone?' in anytime.)"
+    },
+    {
       "kind": "text",
       "title": "What artefact would make this future *evocative*?",
       "body": "- Playful, provocative, interesting, and specific, over “realistic”\n- Can be images, objects, adverts, specific interface patterns: changelogs, code review, software updates, errors, warnings\n- Failure states often reveal more than happy paths",
@@ -339,7 +381,7 @@
       "media": "Soren Iverson satire: BetterHelp therapy advert inserted inside Claude Code terminal",
       "mediaSrc": "assets/reused/iverson-betterhelp-claude.webp",
       "mediaType": "image",
-      "notes": "Another Soren Iverson piece: a BetterHelp therapy advert dropped right into Claude Code's terminal.",
+      "notes": "Another Soren Iverson piece: a BetterHelp therapy advert dropped right into Claude Code's terminal.\n\n(Two more 2025 Soren Iverson pieces are saved in assets/research/ if you want to swap or pair: soren-iverson-workday-beat-the-ai.jpg and soren-iverson-gemini-brutally-honest-notes.jpg.)",
       "id": "slide-2-7c",
       "layout": "split-right",
       "background": "#ecedf1",
@@ -419,10 +461,15 @@
       "kind": "visual",
       "title": "Most demos show toy problems",
       "sub": "Plan me a trip to Tokyo",
-      "media": "Screenshots: toy agent demos (Operator, Project Mariner, Comet)",
-      "notes": "Most agent demos today are toy problems — plan me a trip to Tokyo, order my groceries.\n\nReal launch demos: Operator (Jan 2025) restocking groceries and booking a Rome tour; Project Mariner (Dec 2024) filling a Safeway cart; Comet (Jul 2025) buying a forgotten item. (No literal Tokyo demo, so keep it as a joke.)",
+      "media": "OpenAI Operator (2025): finding and booking a one-day Rome tour on Tripadvisor",
+      "mediaSrc": "assets/research/openai-operator-rome-tour.webp",
+      "mediaType": "image",
+      "media2": "Google DeepMind Project Mariner (2024): adding watercolour paints to an Etsy cart",
+      "mediaSrc2": "assets/research/google-project-mariner-etsy-paint-shopping.png",
+      "mediaType2": "image",
+      "notes": "Most agent demos today are toy problems — plan me a trip to Tokyo, order my groceries.\n\nReal launch demos shown here: OpenAI Operator (Jan 2025) booking a one-day Rome tour on Tripadvisor, and Google DeepMind Project Mariner (Dec 2024) shopping for watercolour paints on Etsy. (Perplexity Comet buying a Logitech mouse is also saved in assets/research/perplexity-comet-logitech-shopping.png. No literal Tokyo demo, so keep it as a joke.)",
       "id": "slide-3-1",
-      "layout": "stack",
+      "layout": "two-up",
       "style": {
         "titleSize": 48,
         "subSize": 22
@@ -628,8 +675,11 @@
     {
       "kind": "visual",
       "title": "Agents can't draw yet",
-      "media": "Screenshot or benchmark results: agents failing at visual explanation",
-      "notes": "The challenge between us and this more beautiful world of working in rich interfaces is that agents aren't good at making visual explanations right now.\n\nCertainly not without me heavily hand-holding and essentially designing all of these examples myself.\n\nAnd secondly, we’d have to be strategic about inference time so I’m not waiting ages for these explorations — we’d need agents working in parallel, 5 steps ahead, making this while I’m answering other questions.\n\nState the timing as a dated bet (just like Section 2 says): fixed within one or two model generations. Benchmark results beat one screenshot.",
+      "media": "MathVis (2026) Figure 6: percentage of mathematical diagrams meeting all criteria across 16 model configurations",
+      "mediaSrc": "assets/research/mathvis-diagram-generation-benchmark.png",
+      "mediaType": "image",
+      "background": "#ffffff",
+      "notes": "The challenge between us and this more beautiful world of working in rich interfaces is that agents aren't good at making visual explanations right now.\n\nCertainly not without me heavily hand-holding and essentially designing all of these examples myself.\n\nAnd secondly, we’d have to be strategic about inference time so I’m not waiting ages for these explorations — we’d need agents working in parallel, 5 steps ahead, making this while I’m answering other questions.\n\nState the timing as a dated bet (just like Section 2 says): fixed within one or two model generations.\n\nSource: Jingjing Wei et al., MathVis: Can AI Reason through Drawing? (arXiv:2610.12954, 2026, CC0), Figure 6 — percentage of mathematical diagram outputs meeting all technical and mathematical criteria across 16 model configurations. (Simon Willison's MiniMax M2 pelican-on-a-bicycle SVG failure is also saved in assets/research/simon-willison-pelican-minimax-m2.png if you want a quick laugh before the chart.)",
       "id": "slide-3-11",
       "layout": "stack",
       "style": {
@@ -640,13 +690,18 @@
       "kind": "visual",
       "title": "Bet 2: Stepping out of threads",
       "sub": "one chief of staff, many agents",
-      "media": "Screenshot: GitHub Desktop projects",
-      "notes": "You talk to one main agent. It spins up sub-agents, manages their progress, and builds decision-making interfaces for you.\n\nCredit the Desktop team: projects is a promising step this way. Evidence of people working this way: GitHub Agent HQ mission control (Oct 2025), Cursor 2.0 (Oct 2025), Antigravity's Manager view (Nov 2025), the Codex app as a 'command center for agents' (Feb 2026), Claude Code agent teams, Addy Osmani's 'conductor to orchestrator' (Mar 2026), and the Mayor in my Gas Town post.",
+      "media": "GitHub Agent HQ (Jan 2026): repository Agents tab showing active sessions and review status",
+      "mediaSrc": "assets/research/github-agent-hq-agents-tab.jpg",
+      "mediaType": "image",
+      "media2": "OpenAI Codex app (Feb 2026): project threads beside conversation, code diff and terminal",
+      "mediaSrc2": "assets/research/openai-codex-app-projects-and-threads.png",
+      "mediaType2": "image",
+      "notes": "You talk to one main agent. It spins up sub-agents, manages their progress, and builds decision-making interfaces for you.\n\nCredit the Desktop team: projects is a promising step this way (swap in a GitHub Desktop projects screenshot if you capture one). Evidence of people working this way shown here: GitHub Agent HQ repository Agents tab (Jan 2026) and the OpenAI Codex app as a 'command center for agents' (Feb 2026) — alongside Cursor 2.0 (Oct 2025), Antigravity's Manager view (Nov 2025), Claude Code agent teams, Addy Osmani's 'conductor to orchestrator' (Mar 2026), and the Mayor in my Gas Town post.",
       "id": "slide-3-12",
-      "layout": "stack",
+      "layout": "two-up",
       "style": {
-        "titleSize": 52,
-        "subSize": 24
+        "titleSize": 48,
+        "subSize": 22
       }
     },
     {
@@ -802,6 +857,9 @@
     "tracking": -0.005
   },
   "theme": {
-    "preset": "walnut"
+    "preset": "walnut",
+    "palette": {
+      "a2": "#87C3C4"
+    }
   }
 }

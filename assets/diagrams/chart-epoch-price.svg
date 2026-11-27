@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 460" width="1088" height="460" role="img" aria-label="The same capability gets far cheaper: Epoch AI cost per task at fixed benchmark scores" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
+<title>The same capability gets far cheaper: Epoch AI cost per task at fixed benchmark scores</title>
+<desc>Log-scale chart of the lowest cost per question to reach a fixed GPQA Diamond score, by model release date. Reaching 75% fell from $0.30 (o3 (high), January 2025) to $0.0004 (GPT-5.6 Luna (low), July 2026), about 725 times cheaper. Reaching 25% fell from $0.02 to $0.00009. Epoch estimates the cost of fixed performance falls about 13 times a year, 47% a quarter.</desc>
+
+<g id="diag-chart-epoch-price-grid">
+<path d="M92 369.1 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="375.1" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.0001</text>
+<path d="M92 286.6 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="292.6" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.001</text>
+<path d="M92 204 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="210" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.01</text>
+<path d="M92 121.4 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="127.4" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.10</text>
+<path d="M92 38.9 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="44.9" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$1</text>
+<path d="M92 394 H1060" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<path d="M172.7 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="172.7" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2024</text>
+<path d="M495.3 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="495.3" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2025</text>
+<path d="M818 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
+<text x="818" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2026</text>
+</g>
+<g id="diag-chart-epoch-price-gpqa25">
+<path d="M123.2 179.8 L212.3 262.8 L265.2 303.5 L352.5 342.7 L408.1 355.8 L477.7 366.4 L516.5 373.3 L686.3 375" fill="none" stroke="var(--diag-muted, #6E655E)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="123.2" cy="179.8" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="212.3" cy="262.8" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="265.2" cy="303.5" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="352.5" cy="342.7" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="408.1" cy="355.8" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="477.7" cy="366.4" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="516.5" cy="373.3" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="686.3" cy="375" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+</g>
+<g id="diag-chart-epoch-price-gpqa75">
+<path d="M521.9 82.2 L568.7 125.6 L632.4 194.8 L790.6 208.5 L856 216.3 L866.6 258.6 L951.5 279.6 L985.1 318.4" fill="none" stroke="var(--diag-label, #673C34)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="521.9" cy="82.2" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="568.7" cy="125.6" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="632.4" cy="194.8" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="790.6" cy="208.5" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="856" cy="216.3" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="866.6" cy="258.6" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="951.5" cy="279.6" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<circle cx="985.1" cy="318.4" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+</g>
+<g id="diag-chart-epoch-price-labels">
+<path d="M521.9 73.2 V56.2" stroke="var(--diag-label, #673C34)" stroke-width="1.25"/>
+<text x="517.9" y="26.2" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPQA Diamond, 75% correct</text>
+<text x="517.9" y="48.2" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">$0.30 with o3 (high)</text>
+<text x="985.1" y="348.4" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="middle" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">$0.0004</text>
+<text x="985.1" y="370.4" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-5.6 Luna (low)</text>
+<text x="137.2" y="167.8" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPQA Diamond, 25% correct</text>
+<text x="700.3" y="381" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">$0.00009</text>
+</g>
+<g id="diag-chart-epoch-price-callout">
+<text x="108" y="46" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">725× cheaper in 18 months</text>
+<text x="108" y="72" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">to score 75% on GPQA Diamond</text>
+<text x="108" y="108" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start">Across benchmarks: about 13× cheaper a year</text>
+<text x="108" y="132" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">(47% a quarter) at fixed performance</text>
+</g>
+<text x="24" y="452" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Source: Epoch AI, The Plunging Price of Thought (Sept 2026)</text>
+</svg>
