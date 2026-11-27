@@ -1,18 +1,25 @@
 import copy
+from html.parser import HTMLParser
 import http.client
 import json
 from pathlib import Path
+import re
+import shutil
+import subprocess
 import sys
 import tempfile
 import threading
 import unittest
 from unittest.mock import patch
+import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from deck import ConflictError, DeckStore, migrate, validate
-from build import render, slide_markup
+from deck import HEADING_STYLE_RANGES, ConflictError, DeckStore, migrate, validate
+from build import (LAYOUTS, box_vars, css_number, heading_style_vars, inline_diagram, is_diagram_svg, layout_classes,
+                   layout_of, render, slide_markup, style_classes, style_vars, text_hidden)
 from server import SlideServer, asset_name, public_path
+from theme import resolve_deck_theme
 
 
 class DeckTests(unittest.TestCase):
@@ -187,6 +194,549 @@ class DeckTests(unittest.TestCase):
                     store.save(self.deck, snapshot["revision"])
             self.assertEqual(output.read_text(), "original page")
             self.assertEqual(store.read(), snapshot)
+
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTLINE_KEEP = ["class", "data-slide-id", "data-theme-role", "data-plain", "src", "alt", "title",
+                "aria-label", "role", "sandbox", "srcdoc", "controls"]
+
+
+STYLE_PROPS = re.compile(r"^--(slide-(title-size|sub-size|body-size|split|media-pad)|box-(x|y|w|scale))$")
+
+
+def style_outline(value):
+    """Inline declarations from slide.style and slide.boxes, in order, as render-outline.mjs prints them."""
+    pairs = [part.split(":", 1) for part in (value or "").split(";") if ":" in part]
+    return " ".join(f"{k.strip()}: {v.strip()};" for k, v in pairs if STYLE_PROPS.match(k.strip()))
+
+
+class Outline(HTMLParser):
+    """The same outline tests/render-outline.mjs prints for renderSection(): tags, kept attributes, merged text.
+    Theme decoration is skipped."""
+    VOID = {"img", "br"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.root = ["root", {}, []]
+        self.stack = [self.root]
+        self.skip = 0
+
+    def handle_starttag(self, tag, attrs):
+        attrs = dict(attrs)
+        if self.skip or "theme-decor" in (attrs.get("class") or "").split():
+            if tag not in self.VOID:
+                self.skip += 1
+            return
+        node = [tag, {k: ("" if attrs[k] is None else attrs[k]) for k in OUTLINE_KEEP if k in attrs}, []]
+        style = style_outline(attrs.get("style"))
+        if style:
+            node[1]["style"] = style
+        self.stack[-1][2].append(node)
+        if tag not in self.VOID:
+            self.stack.append(node)
+
+    def handle_endtag(self, tag):
+        if self.skip:
+            self.skip -= 1
+        elif tag not in self.VOID:
+            self.stack.pop()
+
+    def handle_data(self, data):
+        if self.skip or not data.strip():
+            return
+        kids = self.stack[-1][2]
+        if kids and isinstance(kids[-1], str):
+            kids[-1] += data
+        else:
+            kids.append(data)
+
+
+def outline(markup):
+    parser = Outline()
+    parser.feed(markup)
+    return parser.root[2][0]
+
+
+LAYOUT_SLIDES = [
+    {"id": "t", "kind": "title", "title": "LGTM *talk*", "sub": "Maggie, GitHub Next", "notes": "", "layout": "center"},
+    {"id": "d", "kind": "divider", "title": "Section", "notes": "", "layout": "two-up", "hideText": True},
+    {"id": "s", "kind": "text", "title": "Stacked", "sub": "Sub", "body": "Para\n\n- One\n- Two", "notes": "n"},
+    {"id": "r", "kind": "visual", "title": "Split right", "notes": "", "layout": "split-right",
+     "mediaSrc": "assets/a.png", "media": "Alt text"},
+    {"id": "l", "kind": "demo", "title": "Split left", "notes": "", "layout": "split-left", "media": "A demo to come"},
+    {"id": "c", "kind": "text", "title": "Centred\nstatement", "body": "Quiet line", "notes": "", "layout": "center"},
+    {"id": "o", "kind": "visual", "title": "Kept for labels", "notes": "", "layout": "media-only",
+     "mediaSrc": "assets/clip.mp4", "media": "A clip"},
+    {"id": "b", "kind": "visual", "title": "Bleed", "notes": "", "layout": "media-bleed", "mediaSrc": "https://x.test/p.jpg"},
+    {"id": "2", "kind": "visual", "title": "Two up", "notes": "", "layout": "two-up", "mediaSrc": "assets/a.png",
+     "mediaSrc2": "assets/b.webm", "media2": "Second"},
+    {"id": "2e", "kind": "demo", "title": "Two up, empty", "notes": "", "layout": "two-up", "hideText": True},
+    {"id": "h", "kind": "visual", "title": "Hidden", "sub": "Gone", "notes": "", "hideText": True,
+     "html": "<svg></svg>", "media": "Diagram"},
+    {"id": "u", "kind": "text", "title": "Unknown layout", "notes": "", "layout": "nonsense"},
+]
+
+
+class LayoutTests(unittest.TestCase):
+    def deck(self, **extra):
+        return {"version": 2, "title": "T", "slides": copy.deepcopy(LAYOUT_SLIDES[:-1]), **extra}
+
+    def test_heading_font_is_validated_and_marks_the_reveal_root(self):
+        validate(self.deck())
+        validate(self.deck(headingFont="allo"))
+        self.assertNotIn("data-heading-font", render(self.deck(headingFont="allo")))
+        self.assertIn('<div class="reveal" data-heading-font="lyon">', render(self.deck(headingFont="lyon")))
+        self.assertIn('<div class="reveal" data-heading-font="family">', render(self.deck(headingFont="family")))
+        for bad in ["Lyon", "Family", "serif", None, 1]:
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate(self.deck(headingFont=bad))
+
+    def test_layout_hide_text_and_second_media_are_validated(self):
+        for layout in LAYOUTS:
+            deck = self.deck()
+            deck["slides"][2]["layout"] = layout
+            validate(deck)
+        for field, value in [("layout", "grid"), ("layout", 3), ("hideText", "yes"), ("hideText", 1),
+                             ("mediaSrc2", "javascript:alert(1)"), ("mediaSrc2", "//evil.test/a.png"),
+                             ("mediaType2", "audio"), ("media2", 5)]:
+            with self.subTest(field=field, value=value):
+                deck = self.deck()
+                deck["slides"][2][field] = value
+                with self.assertRaises(ValueError):
+                    validate(deck)
+
+    def test_layout_classes_and_hidden_text(self):
+        by_id = {s["id"]: s for s in LAYOUT_SLIDES}
+        self.assertEqual(layout_classes(by_id["s"]), ["layout-stack"])
+        self.assertEqual(layout_classes(by_id["d"]), [])
+        self.assertEqual(layout_of(by_id["u"]), "stack")
+        self.assertEqual(layout_classes(by_id["o"]), ["layout-media-only", "text-hidden", "has-media"])
+        self.assertEqual(layout_classes(by_id["2e"]), ["layout-two-up", "text-hidden", "has-media"])
+        self.assertTrue(text_hidden(by_id["b"]))
+        self.assertFalse(text_hidden(by_id["d"]))
+        markup = slide_markup(by_id["h"])
+        self.assertIn('<div class="slide-copy is-hidden"><h2>Hidden</h2><p class="sub">Gone</p></div>', markup)
+        self.assertIn('class="custom-html"', markup)
+        self.assertIn('title="Diagram"', markup)
+
+    def test_two_up_renders_both_slots_with_a_placeholder_for_the_missing_one(self):
+        by_id = {s["id"]: s for s in LAYOUT_SLIDES}
+        markup = slide_markup(by_id["2"])
+        self.assertIn('<div class="media-pair"><div class="media-frame image"><img src="assets/a.png"', markup)
+        self.assertIn('<video src="assets/b.webm" controls playsinline preload="metadata" aria-label="Second">', markup)
+        empty = slide_markup(by_id["2e"])
+        self.assertEqual(empty.count('class="media demo is-empty"'), 2)
+        self.assertIn('<span data-field="media2"></span>', empty)
+        # Second media is only used by two-up.
+        single = dict(by_id["r"], mediaSrc2="assets/b.png")
+        self.assertNotIn("assets/b.png", slide_markup(single))
+
+    def test_deck_theme_is_validated(self):
+        good = [{}, {"preset": "pine"}, {"preset": "default"}, {"palette": {"paper": "#ABCDEF", "a3": "#abcdef"}},
+                {"grounds": {"title": "a3", "content": "#112233"}},
+                {"preset": "stone", "palette": {"ink": "#000000"}, "grounds": {"section": "paper"}}]
+        for theme in good:
+            validate(self.deck(theme=theme))
+        bad = [[], "pine", {"preset": "teal"}, {"preset": 3}, {"rhythm": "dark"}, {"palette": []},
+               {"palette": {"paper": "red"}}, {"palette": {"paper": "#fff"}}, {"palette": {"a4": "#000000"}},
+               {"palette": {"paper": "#12345G"}}, {"grounds": {"title": "accent"}}, {"grounds": {"slide": "ink"}},
+               {"grounds": {"content": "#abc"}}, {"grounds": {"content": None}}, {"grounds": "dark"}]
+        for theme in bad:
+            with self.subTest(theme=theme), self.assertRaises(ValueError):
+                validate(self.deck(theme=theme))
+
+    def test_no_deck_theme_adds_nothing_to_the_page(self):
+        page = render(self.deck())
+        self.assertIn('<html lang="en-GB">', page)
+        self.assertNotIn("data-deck-theme", page)
+        self.assertNotIn('id="deck-theme"', page)
+        self.assertNotIn("applyDeckTheme", page)
+        self.assertIn("for(const section of sections) DeckThemeRuntime.applyCustom(section);", page)
+        # A theme that changes nothing renders the identical page.
+        for theme in ({}, {"preset": "default"}, {"grounds": {"title": "ink"}}):
+            self.assertEqual(render(self.deck(theme=theme)), page)
+
+    def test_deck_theme_recolours_the_generated_page(self):
+        theme = {"preset": "pine", "palette": {"a2": "#c0ffee"}, "grounds": {"content": "ink", "section": "#123456"}}
+        page = render(self.deck(theme=theme))
+        self.assertIn('<html lang="en-GB" data-deck-theme="pine">', page)
+        style = re.search(r'<style id="deck-theme">\n\[data-deck-theme\] \{ (.*?) \}\n</style>', page)
+        self.assertIsNotNone(style)
+        self.assertIn("--theme-paper: #ECE9DD; --theme-ink: #22271F;", style[1])
+        self.assertIn("--theme-a2: #C0FFEE;", style[1])
+        self.assertIn("--role-content-bg: #22271F; --role-content-fg: #ECE9DD;", style[1])
+        self.assertIn("--role-section-bg: #123456;", style[1])
+        self.assertIn('DeckThemeRuntime.applyDeckTheme(document.documentElement,'
+                      '{"preset":"pine","palette":{"a2":"#C0FFEE"},"grounds":{"section":"#123456","content":"ink"}});', page)
+        self.assertNotIn("DeckThemeRuntime.applyCustom(section)", page)
+        # Static grounds and contrast classes follow the scheme.
+        self.assertIn('theme role-content mark-sub on-dark" data-slide-id="s" data-theme-role="content"'
+                      ' data-background-color="#22271F"', page)
+        self.assertIn('theme role-title mark-margin on-dark" data-slide-id="t" data-theme-role="title"'
+                      ' data-background-color="#22271F"', page)
+        self.assertIn('theme role-section mark-margin on-dark" data-slide-id="d" data-theme-role="section"'
+                      ' data-background-color="#123456"', page)
+        self.assertIn('theme role-diagram mark-free on-light" data-slide-id="r"', page)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_javascript_and_python_render_the_same_structure_with_a_deck_theme(self):
+        theme = {"preset": "slate", "grounds": {"title": "paper", "content": "ink", "diagram": "a3", "section": "#FFFFFF"}}
+        resolved = resolve_deck_theme(theme)
+        out = subprocess.run(["node", str(ROOT / "tests" / "render-outline.mjs"), json.dumps(LAYOUT_SLIDES), json.dumps(theme)],
+                             capture_output=True, text=True, check=True, cwd=ROOT)
+        number = 0
+        for slide, js_outline in zip(LAYOUT_SLIDES, json.loads(out.stdout)):
+            number += slide["kind"] == "divider"
+            with self.subTest(slide=slide["id"]):
+                self.assertEqual(outline(slide_markup(slide, number, resolved)), js_outline)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_javascript_and_python_render_the_same_structure(self):
+        out = subprocess.run(["node", str(ROOT / "tests" / "render-outline.mjs"), json.dumps(LAYOUT_SLIDES)],
+                             capture_output=True, text=True, check=True, cwd=ROOT)
+        js = json.loads(out.stdout)
+        number = 0
+        for slide, js_outline in zip(LAYOUT_SLIDES, js):
+            number += slide["kind"] == "divider"
+            with self.subTest(slide=slide["id"]):
+                self.assertEqual(outline(slide_markup(slide, number)), js_outline)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_javascript_and_python_agree_on_layout_rules(self):
+        script = (
+            "import { layoutOf, textHidden, layoutClasses, LAYOUTS, headingFontOf } from './js/slides.js';"
+            "const slides = JSON.parse(process.argv[1]);"
+            "console.log(JSON.stringify({ layouts: LAYOUTS, rows: slides.map((s) => [layoutOf(s), textHidden(s), layoutClasses(s)]),"
+            " fonts: [headingFontOf({}), headingFontOf({ headingFont: 'lyon' }), headingFontOf({ headingFont: 'family' }), headingFontOf(null)] }));"
+        )
+        out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(LAYOUT_SLIDES)],
+                             capture_output=True, text=True, check=True, cwd=ROOT)
+        js = json.loads(out.stdout)
+        self.assertEqual(js["layouts"], list(LAYOUTS))
+        self.assertEqual(js["rows"], [[layout_of(s), text_hidden(s), layout_classes(s)] for s in LAYOUT_SLIDES])
+        self.assertEqual(js["fonts"], ["allo", "lyon", "family", "allo"])
+
+    def test_typography_and_lyon_tokens(self):
+        css = (ROOT / "css" / "talk.css").read_text()
+        for token in ["--heading-title-size: 96px", "--heading-content-size: 60px", "--body-size: 24px",
+                      "--heading-title-leading: 1.04", "--heading-content-leading: 1.08", "--body-leading: 1.38"]:
+            self.assertIn(token, css)
+        for face in ["Regular", "RegularItalic", "Semibold", "SemiboldItalic", "Bold", "BoldItalic", "Black", "BlackItalic"]:
+            self.assertIn(f"LyonText-{face}-Trial.otf", css)
+        self.assertIn('[data-heading-font="lyon"]', css)
+        self.assertIn('--font-heading: "Lyon Text", Georgia, serif;', css)
+        for face in ["Light", "LightItalic", "Regular", "Italic", "Medium", "MediumItalic", "Bold", "BoldItalic",
+                     "Heavy", "HeavyItalic", "Black", "BlackItalic"]:
+            self.assertIn(f"TestFamily-{face}.otf", css)
+        self.assertIn('[data-heading-font="family"]', css)
+        self.assertIn('--font-heading: "Test Family", Georgia, serif;', css)
+
+
+TWEAK_SLIDES = [
+    {"id": "ts", "kind": "text", "title": "Sized", "sub": "Sub", "body": "Body", "notes": "",
+     "style": {"titleSize": 80.04, "subSize": 30, "bodySize": 20.25, "align": "center", "valign": "bottom"},
+     "boxes": {"title": {"x": -12.34, "y": 40, "w": 640}, "sub": {"y": -0.04}, "body": {"x": 8}}},
+    {"id": "tr", "kind": "visual", "title": "Split", "notes": "", "layout": "split-right", "mediaSrc": "assets/a.png",
+     "style": {"splitRatio": 38, "mediaFit": "cover", "mediaPad": 24, "align": "right"},
+     "boxes": {"media": {"scale": 1.255, "x": 10}}},
+    {"id": "td", "kind": "divider", "title": "Part", "notes": "",
+     "style": {"titleSize": 120, "subSize": 40, "align": "center", "valign": "top"},
+     "boxes": {"title": {"x": 20}, "sub": {"y": 8}}},
+    {"id": "t2", "kind": "visual", "title": "Two", "notes": "", "layout": "two-up", "hideText": True,
+     "mediaSrc": "assets/a.png", "style": {"mediaPad": 0, "splitRatio": 60, "mediaFit": "contain"},
+     "boxes": {"media": {"scale": 0.5}, "media2": {"x": -30, "y": 12.5, "w": 300}}},
+    {"id": "th", "kind": "visual", "title": "Custom", "notes": "", "html": "<svg></svg>",
+     "style": {"mediaPad": 64.25}, "boxes": {"media": {"scale": 2.5}}},
+    {"id": "tp", "kind": "demo", "title": "Placeholder", "notes": "", "media": "Clip", "style": {},
+     "boxes": {"media": {"y": -720}, "title": {}}},
+]
+
+
+DIAGRAMS = sorted((ROOT / "assets" / "diagrams").glob("*.svg"))
+# A diagram path that matches the trusted shape but has no file: build.py keeps the <img>, as js/slides.js renders
+# before its fetch lands, so the two outlines can be compared.
+DIAGRAM_SLIDES = [
+    {"id": "dg", "kind": "visual", "title": "Cone", "notes": "", "mediaSrc": "assets/diagrams/not-a-real-diagram.svg",
+     "media": "The futures cone", "boxes": {"media": {"x": 12, "scale": 1.2}}},
+    {"id": "dn", "kind": "visual", "title": "Unlabelled", "notes": "", "layout": "media-only",
+     "mediaSrc": "assets/diagrams/not-a-real-diagram.svg"},
+    {"id": "up", "kind": "visual", "title": "Upload", "notes": "", "mediaSrc": "assets/upload-1.svg", "media": "Upload"},
+]
+
+
+class DiagramTests(unittest.TestCase):
+    def test_only_curated_diagram_paths_are_trusted(self):
+        self.assertTrue(is_diagram_svg("assets/diagrams/futures-cone.svg"))
+        self.assertTrue(is_diagram_svg("assets/diagrams/ripple-2.svg"))
+        for bad in ["assets/diagrams/../slides.svg", "assets/diagrams/../../etc/x.svg", "assets/foo.svg",
+                    "assets/diagrams/Upper.svg", "assets/diagrams/a_b.svg", "assets/diagrams/sub/x.svg",
+                    "/assets/diagrams/x.svg", "./assets/diagrams/x.svg", "https://x.test/assets/diagrams/x.svg",
+                    "assets/diagrams/x.svg?v=1", "assets/diagrams/x.svg#a", "assets/diagrams/x.svg\n", "assets/diagrams/.svg",
+                    "assets/diagrams/x.png", "", None, 3]:
+            with self.subTest(src=bad):
+                self.assertFalse(is_diagram_svg(bad))
+                self.assertIsNone(inline_diagram(bad) if isinstance(bad, str) else None)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_javascript_trusts_the_same_paths(self):
+        cases = ["assets/diagrams/futures-cone.svg", "assets/diagrams/../x.svg", "assets/foo.svg",
+                 "https://x.test/assets/diagrams/x.svg", "assets/diagrams/x.svg?v=1", "assets/diagrams/A.svg"]
+        script = ("globalThis.document={createElement:()=>({})};const {isDiagramSvg}=await import('./js/slides.js');"
+                  "console.log(JSON.stringify(JSON.parse(process.argv[1]).map(isDiagramSvg)));")
+        out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(cases)],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        self.assertEqual(json.loads(out), [is_diagram_svg(c) for c in cases])
+
+    def test_real_diagrams_are_inlined_and_uploads_stay_images(self):
+        slide = {"id": "x", "kind": "visual", "title": "Cone", "notes": "", "mediaSrc": "assets/diagrams/futures-cone.svg",
+                 "media": "The futures cone"}
+        markup = slide_markup(slide)
+        self.assertIn('<div class="media-frame image diagram-svg" role="img" aria-label="The futures cone">'
+                      '<svg class="diagram-inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"', markup)
+        self.assertNotIn("<img", markup)
+        self.assertNotIn("<?xml", markup)
+        self.assertIn("var(--diag-a1, #673C34)", markup)
+        upload = slide_markup(DIAGRAM_SLIDES[2])
+        self.assertIn('<div class="media-frame image"><img src="assets/upload-1.svg" alt="Upload"', upload)
+        self.assertNotIn("<svg", upload.split('class="theme-decor"')[1].split("</div></div>", 1)[1])
+        missing = slide_markup(DIAGRAM_SLIDES[0])
+        self.assertIn('<img src="assets/diagrams/not-a-real-diagram.svg"', missing)
+        self.assertIn('class="media-frame image diagram-svg has-box" style="--box-x: 12px; --box-scale: 1.2;" role="img"', missing)
+        # An unlabelled diagram keeps its own accessible name.
+        unlabelled = inline_diagram("assets/diagrams/method-flow.svg")
+        self.assertTrue(unlabelled.startswith('<svg class="diagram-inline" xmlns='))
+        self.assertIn('role="img" aria-label="Four steps', unlabelled)
+
+    def test_xml_declaration_is_stripped_and_unsafe_files_are_not_inlined(self):
+        with tempfile.TemporaryDirectory() as tmp, patch("build.ROOT", Path(tmp)):
+            folder = Path(tmp) / "assets" / "diagrams"
+            folder.mkdir(parents=True)
+            (folder / "ok.svg").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<!-- note -->\n<svg xmlns="http://www.w3.org/2000/svg"></svg>\n')
+            (folder / "bad.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"></svg>')
+            (folder / "script.svg").write_text('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
+            self.assertEqual(inline_diagram("assets/diagrams/ok.svg", "L"),
+                             '<svg class="diagram-inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"></svg>')
+            self.assertIsNone(inline_diagram("assets/diagrams/bad.svg"))
+            self.assertIsNone(inline_diagram("assets/diagrams/script.svg"))
+
+    def test_curated_diagrams_are_token_driven_with_unique_ids(self):
+        self.assertEqual(len(DIAGRAMS), 10)
+        seen = {}
+        for path in DIAGRAMS:
+            text = path.read_text()
+            with self.subTest(diagram=path.name):
+                root = ET.fromstring(text)
+                self.assertEqual(root.tag, "{http://www.w3.org/2000/svg}svg")
+                self.assertEqual(root.get("font-family"), "var(--font-slide, Allo, system-ui, sans-serif)")
+                bare = re.sub(r"var\(--(?:diag|theme)-[a-z0-9-]+, #[0-9A-Fa-f]{6}\)", "", text)
+                self.assertEqual(re.findall(r"#[0-9A-Fa-f]{6}\b", bare), [])
+                self.assertNotRegex(text, r"<script|\son\w+=")
+                for i in re.findall(r'\bid="([^"]+)"', text):
+                    self.assertTrue(i.startswith(f"diag-{path.stem}-"), i)
+                    self.assertNotIn(i, seen, f"also in {seen.get(i)}")
+                    seen[i] = path.name
+                for ref in re.findall(r"url\(#([^)]+)\)", text):
+                    self.assertIn(ref, seen)
+                self.assertIsNotNone(inline_diagram(f"assets/diagrams/{path.name}"))
+
+    def test_diagram_tokens_are_defined_for_light_and_dark_grounds(self):
+        css = (ROOT / "css" / "slides.css").read_text()
+        used = set()
+        for path in DIAGRAMS:
+            used |= set(re.findall(r"var\((--diag-[a-z0-9-]+)", path.read_text()))
+        light = css_block(css, ".reveal section")
+        for token in used:
+            with self.subTest(token=token):
+                self.assertIn(token, light)
+        dark = css_block(css, ".reveal section.on-dark")
+        self.assertIn("--diag-card", dark)
+        self.assertIn(".reveal .media-frame.diagram-svg > svg", css)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_javascript_and_python_render_the_same_diagram_frames(self):
+        out = subprocess.run(["node", str(ROOT / "tests" / "render-outline.mjs"), json.dumps(DIAGRAM_SLIDES)],
+                             capture_output=True, text=True, check=True, cwd=ROOT)
+        for slide, js_outline in zip(DIAGRAM_SLIDES, json.loads(out.stdout)):
+            with self.subTest(slide=slide["id"]):
+                self.assertEqual(outline(slide_markup(slide)), js_outline)
+
+
+class TweakTests(unittest.TestCase):
+    def deck(self):
+        return {"version": 2, "title": "T", "slides": copy.deepcopy(TWEAK_SLIDES)}
+
+    def test_style_and_boxes_are_validated(self):
+        validate(self.deck())
+        bad = [
+            ("style", []), ("style", {"titleSize": 27}), ("style", {"titleSize": 161}), ("style", {"titleSize": "80"}),
+            ("style", {"titleSize": True}), ("style", {"titleSize": float("nan")}), ("style", {"subSize": 73}),
+            ("style", {"bodySize": 13}), ("style", {"splitRatio": 76}), ("style", {"mediaPad": -1}),
+            ("style", {"align": "justify"}), ("style", {"valign": "middle"}), ("style", {"mediaFit": "fill"}),
+            ("style", {"colour": "red"}), ("boxes", []), ("boxes", {"notes": {}}), ("boxes", {"title": 3}),
+            ("boxes", {"title": {"z": 1}}), ("boxes", {"title": {"x": 1281}}), ("boxes", {"title": {"y": -721}}),
+            ("boxes", {"body": {"w": 119}}), ("boxes", {"media": {"scale": 0.2}}), ("boxes", {"media": {"scale": 2.6}}),
+            ("boxes", {"media2": {"x": "1px; color: red"}}), ("boxes", {"sub": {"y": float("inf")}}),
+        ]
+        for field, value in bad:
+            with self.subTest(field=field, value=value):
+                deck = self.deck()
+                deck["slides"][0][field] = value
+                with self.assertRaises(ValueError):
+                    validate(deck)
+
+    def test_css_numbers_round_half_up_to_one_decimal(self):
+        self.assertEqual([css_number(v) for v in [80, 80.04, 80.05, -12.34, -0.04, 0.0, 20.25, 1280]],
+                         ["80", "80", "80.1", "-12.3", "0", "0", "20.3", "1280"])
+        self.assertEqual(css_number(1.255, 2), "1.25")
+        self.assertEqual(css_number(0.5, 2), "0.5")
+
+    def test_style_and_box_markup(self):
+        by_id = {s["id"]: s for s in TWEAK_SLIDES}
+        markup = slide_markup(by_id["ts"])
+        self.assertIn('class="k-text layout-stack align-center valign-bottom theme', markup)
+        self.assertIn('style="--slide-title-size: 80px; --slide-sub-size: 30px; --slide-body-size: 20.3px;"', markup)
+        self.assertIn('<h2 class="has-box box-w" style="--box-x: -12.3px; --box-y: 40px; --box-w: 640px;">', markup)
+        self.assertIn('<p class="sub has-box" style="--box-y: 0px;">', markup)
+        self.assertIn('<div class="body has-box" data-field="body" data-plain="true" style="--box-x: 8px;">', markup)
+        split = slide_markup(by_id["tr"])
+        self.assertIn("layout-split-right has-media align-right fit-cover theme", split)
+        self.assertIn("--slide-split: 38%; --slide-media-pad: 24px;", split)
+        self.assertIn('<div class="media-frame image has-box" style="--box-x: 10px; --box-scale: 1.25;">', split)
+        # Dividers only take a title size; their number and title can still be moved.
+        divider = slide_markup(by_id["td"], 2)
+        self.assertEqual(style_vars(by_id["td"]), [("--slide-title-size", "120px")])
+        self.assertEqual(style_classes(by_id["td"]), [])
+        self.assertIn('<p class="num has-box" style="--box-y: 8px;">2</p>', divider)
+        self.assertIn('<h2 class="has-box" style="--box-x: 20px;">', divider)
+        # A split ratio outside split layouts, and empty style or boxes, emit nothing.
+        self.assertNotIn("--slide-split", slide_markup(by_id["t2"]))
+        empty = slide_markup(by_id["tp"])
+        self.assertIn("<h2>Placeholder</h2>", empty)
+        self.assertIn('<div class="media demo has-box" style="--box-y: -720px;">', empty)
+        # A custom ground's colour comes first, then the tweaks.
+        custom = slide_markup(dict(by_id["th"], background="#123456"))
+        self.assertIn('style="--slide-bg: #123456; --slide-media-pad: 64.3px;"', custom)
+        self.assertIn('<div class="custom-html has-box" style="--box-scale: 2.5;">', custom)
+
+    def test_unvalidated_strings_never_reach_css(self):
+        slide = {"id": "x", "kind": "text", "title": "T", "notes": "",
+                 "style": {"titleSize": "80px;}</style><script>", "align": "left;color:red"},
+                 "boxes": {"title": {"x": "1px;}", "y": float("nan"), "w": 5000, "scale": True}}}
+        markup = slide_markup(slide)
+        self.assertEqual(style_vars(slide), [])
+        self.assertEqual(style_classes(slide), [])
+        self.assertEqual(box_vars(slide, "title"), [])
+        self.assertNotIn("script", markup)
+        self.assertNotIn("has-box", markup)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_javascript_and_python_render_tweaks_identically(self):
+        out = subprocess.run(["node", str(ROOT / "tests" / "render-outline.mjs"), json.dumps(TWEAK_SLIDES)],
+                             capture_output=True, text=True, check=True, cwd=ROOT)
+        number = 0
+        for slide, js_outline in zip(TWEAK_SLIDES, json.loads(out.stdout)):
+            number += slide["kind"] == "divider"
+            with self.subTest(slide=slide["id"]):
+                self.assertEqual(outline(slide_markup(slide, number)), js_outline)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_javascript_and_python_format_css_numbers_alike(self):
+        values = [0, 0.05, 0.15, 0.25, 0.35, 1.005, 1.255, 2.675, -0.05, -0.04, -12.35, 80.05, 1279.95, 640.45, 33.3333]
+        script = ("import { cssNumber } from './js/slides.js';"
+                  "const v = JSON.parse(process.argv[1]);"
+                  "console.log(JSON.stringify([v.map((n) => cssNumber(n)), v.map((n) => cssNumber(n, 2))]));")
+        out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(values)],
+                             capture_output=True, text=True, check=True, cwd=ROOT)
+        self.assertEqual(json.loads(out.stdout), [[css_number(v) for v in values], [css_number(v, 2) for v in values]])
+
+
+HEADING_STYLE_DECKS = [
+    {},
+    {"headingStyle": {}},
+    {"headingStyle": {"weight": 700}},
+    {"headingFont": "lyon", "headingStyle": {"weight": 900, "size": 72.25, "tracking": -0.0125, "leading": 1.1}},
+    {"headingFont": "family", "headingStyle": {"leading": 0.85, "tracking": 0.06, "size": 110, "weight": 100}},
+    {"headingStyle": {"size": 36, "tracking": -0.06, "leading": 1.5, "weight": 300.0}},
+    {"headingStyle": {"weight": 650.5, "size": "72px", "tracking": None, "leading": True, "extra": 1}},
+    {"headingStyle": "bold"},
+]
+
+
+def css_block(css, selector):
+    """Custom properties declared in the first rule for `selector` in talk.css."""
+    body = css[css.index(selector + " {"):].split("}", 1)[0]
+    return dict(re.findall(r"(--[\w-]+):\s*([^;]+);", body))
+
+
+class HeadingStyleTests(unittest.TestCase):
+    def deck(self, **extra):
+        return {"version": 2, "title": "T", "slides": [{"id": "a", "kind": "text", "title": "A", "notes": ""}], **extra}
+
+    def test_heading_style_is_validated(self):
+        validate(self.deck())
+        validate(self.deck(headingStyle={}))
+        validate(self.deck(headingStyle={"weight": 700, "size": 72.5, "tracking": -0.02, "leading": 1.1}))
+        validate(self.deck(headingStyle={"weight": 900.0, "size": 36, "tracking": 0.06, "leading": 0.85}))
+        bad = [
+            "bold", [], None, {"colour": "red"}, {"weight": True}, {"weight": 650.5}, {"weight": 99}, {"weight": 901},
+            {"weight": "700"}, {"size": 35.9}, {"size": 111}, {"size": float("nan")}, {"size": float("inf")},
+            {"size": "60px"}, {"tracking": -0.061}, {"tracking": 0.07}, {"tracking": False}, {"leading": 0.84},
+            {"leading": 1.51}, {"leading": float("-inf")}, {"leading": None},
+        ]
+        for value in bad:
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                validate(self.deck(headingStyle=value))
+
+    def test_reveal_root_carries_only_validated_numbers(self):
+        self.assertIn('<div class="reveal"><div class="slides">', render(self.deck()))
+        self.assertIn('<div class="reveal"><div class="slides">', render(self.deck(headingStyle={})))
+        page = render(self.deck(headingFont="lyon", headingStyle={"weight": 700, "size": 72.25, "tracking": -0.02,
+                                                                    "leading": 1.1}))
+        self.assertIn('<div class="reveal" data-heading-font="lyon" style="--heading-weight: 700; '
+                      '--heading-content-size: 72.3px; --heading-tracking: -0.02em; --heading-content-leading: 1.1; '
+                      '--heading-title-leading: 1.1;"><div class="slides">', page)
+        self.assertIn('<div class="reveal" style="--heading-tracking: 0.035em;">',
+                      render(self.deck(headingStyle={"tracking": 0.035})))
+        # Values that skip validation still never reach CSS.
+        self.assertEqual(heading_style_vars({"headingStyle": {"weight": "700;color:red", "size": True, "x": 1}}), [])
+        self.assertEqual(heading_style_vars({"headingStyle": ["weight"]}), [])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_javascript_and_python_agree_on_heading_style(self):
+        script = ("import { HEADING_STYLE_RANGES, headingStyleVars } from './js/slides.js';"
+                  "const decks = JSON.parse(process.argv[1]);"
+                  "console.log(JSON.stringify({ ranges: HEADING_STYLE_RANGES, vars: decks.map(headingStyleVars) }));")
+        out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(HEADING_STYLE_DECKS)],
+                             capture_output=True, text=True, check=True, cwd=ROOT)
+        js = json.loads(out.stdout)
+        self.assertEqual(js["ranges"], {k: list(v) for k, v in HEADING_STYLE_RANGES.items()})
+        self.assertEqual(js["vars"], [[list(pair) for pair in heading_style_vars(d)] for d in HEADING_STYLE_DECKS])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_face_defaults_match_talk_css(self):
+        script = "import { HEADING_FACES } from './js/slides.js'; console.log(JSON.stringify(HEADING_FACES));"
+        faces = json.loads(subprocess.run(["node", "--input-type=module", "-e", script],
+                                          capture_output=True, text=True, check=True, cwd=ROOT).stdout)
+        css = (ROOT / "css" / "talk.css").read_text()
+        root = css_block(css, ":root")
+        for font, selector in [("allo", ":root"), ("lyon", '[data-heading-font="lyon"]'),
+                               ("family", '[data-heading-font="family"]')]:
+            tokens = {**root, **css_block(css, selector)}
+            face = faces[font]
+            with self.subTest(font=font):
+                self.assertEqual(float(tokens["--heading-weight"]), face["weight"])
+                self.assertEqual(tokens["--heading-content-size"], f'{face["size"]}px')
+                self.assertEqual(float(tokens["--heading-tracking"].removesuffix("em")), face["tracking"])
+                self.assertEqual(float(tokens["--heading-content-leading"]), face["leading"])
+                if font != "allo":
+                    self.assertEqual(tokens["--heading-em-weight"], "var(--heading-weight)")
+                    self.assertTrue(all(w in face_weights(css, face) for w, _ in face["weights"]))
+
+
+def face_weights(css, face):
+    """Upright weights talk.css declares for the face's family."""
+    family = "Lyon Text" if any(name == "Semibold" for _, name in face["weights"]) else "Test Family"
+    return {int(w) for w in re.findall(rf'font-family: "{family}";[^}}]*font-weight: (\d+); font-style: normal;', css)}
 
 
 class HttpTests(unittest.TestCase):

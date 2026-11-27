@@ -20,6 +20,19 @@
         <span class="save-status" id="save-status" role="status" aria-live="polite"></span>
       </div>
       <div class="bar-end">
+        <div class="type-group" id="type-group">
+          <div class="font-toggle" id="heading-font" role="radiogroup" aria-label="Heading font" data-tip="Heading font">
+            <button type="button" role="radio" data-font="allo" aria-checked="true">Allo</button>
+            <button type="button" role="radio" data-font="lyon" aria-checked="false" tabindex="-1">Lyon</button>
+            <button type="button" role="radio" data-font="family" aria-checked="false" tabindex="-1">Family</button>
+          </div>
+          <button type="button" class="icon-btn type-tune" id="type-tune" aria-label="Tune heading type" aria-expanded="false" aria-controls="type-panel" data-tip="Tune heading type"></button>
+          <div class="type-panel" id="type-panel" role="dialog" aria-label="Heading type" hidden></div>
+        </div>
+        <div class="colour-group" id="colour-group">
+          <button type="button" class="colour-trigger" id="colour-trigger" aria-label="Colour scheme" aria-expanded="false" aria-controls="colour-panel" data-tip="Colour scheme"><span class="colour-chips" aria-hidden="true"></span><span class="colour-name"></span></button>
+          <div class="colour-panel" id="colour-panel" role="dialog" aria-label="Colour scheme" hidden></div>
+        </div>
         <button type="button" class="icon-btn" id="undo" aria-label="Undo" data-tip="Undo  ⌘Z" disabled></button>
         <button type="button" class="icon-btn" id="redo" aria-label="Redo" data-tip="Redo  ⇧⌘Z" disabled></button>
         <button type="button" class="btn" id="add" data-tip="New slide after selection  N"></button>
@@ -29,7 +42,7 @@
 
     <main class="stage" id="stage">
       <div class="viewport" id="viewport" tabindex="0" role="listbox" aria-label="Slides in order" aria-describedby="canvas-help"></div>
-      <p class="sr-only" id="canvas-help">Arrow keys choose a slide. Option with arrow keys moves it. Enter opens it up close; Escape steps back.</p>
+      <p class="sr-only" id="canvas-help">Arrow keys choose a slide. Option with arrow keys moves it. Enter opens it up close; Escape steps back. Up close, click a block to select it, drag or use arrow keys to move it, 0 to reset it, and double-click to edit its text.</p>
 
       <div class="zoom-cluster" id="zoom-cluster">
         <button type="button" class="icon-btn" id="zoom-out" aria-label="Zoom out" data-tip="Zoom out  −"></button>

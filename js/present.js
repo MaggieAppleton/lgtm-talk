@@ -1,8 +1,8 @@
 // Presentation: fetch the saved deck, render each slide with the shared
 // renderer, and hand the sections to Reveal. S opens the speaker view.
 
-import { renderSection, dividerNumbers } from './slides.js';
-import { settleMarks } from './theme.js';
+import { renderSection, dividerNumbers, headingFontOf, headingStyleVars } from './slides.js';
+import { runtime, setActiveTheme, settleMarks } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -21,6 +21,12 @@ async function start() {
 
   const { deck } = data;
   document.title = deck.title || 'Presenting';
+  const font = headingFontOf(deck);
+  const root = document.querySelector('.reveal');
+  if (font !== 'allo') root.dataset.headingFont = font;
+  for (const [prop, value] of headingStyleVars(deck)) root.style.setProperty(prop, value);
+  // The deck's colour scheme: variables on <html> (the page ground too), then every slide renders with it.
+  setActiveTheme(runtime.applyDeckTheme(document.documentElement, deck.theme));
   const nums = dividerNumbers(deck.slides);
   const holder = $('slides');
   holder.replaceChildren(...deck.slides.map((s) => renderSection(s, { mode: 'present', number: nums.get(s.id) })));

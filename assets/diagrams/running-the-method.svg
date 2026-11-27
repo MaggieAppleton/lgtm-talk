@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 420" width="1088" height="420" role="img" aria-label="Running the method: weak signals lead to a second-order and then a third-order effect for agent interfaces" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
+<title>Running the method: weak signals lead to a second-order and then a third-order effect for agent interfaces</title>
+<text x="35.0" y="98.0" font-size="18" font-weight="600" fill="var(--diag-label, #673C34)" text-anchor="start">Weak signal</text>
+<text x="399.0" y="98.0" font-size="18" font-weight="600" fill="var(--diag-label, #673C34)" text-anchor="start">Second-order effect</text>
+<text x="763.0" y="98.0" font-size="18" font-weight="600" fill="var(--diag-label, #673C34)" text-anchor="start">Third-order effect</text>
+<rect x="35.0" y="124.0" width="290" height="98" rx="14" fill="var(--diag-a2-soft, #C6DCD4)"/>
+<text x="61.0" y="166.0" font-size="22" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start">Longer autonomous</text>
+<text x="61.0" y="196.0" font-size="22" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start">tasks</text>
+<rect x="35.0" y="242.0" width="290" height="98" rx="14" fill="var(--diag-a2-soft, #C6DCD4)"/>
+<text x="61.0" y="284.0" font-size="22" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start">Verbose agent</text>
+<text x="61.0" y="314.0" font-size="22" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start">output overwhelm</text>
+<rect x="399.0" y="168.0" width="290" height="128" rx="14" fill="var(--diag-a3-soft, #E7C697)"/>
+<text x="425.0" y="210.0" font-size="22" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start">Bottleneck moves to</text>
+<text x="425.0" y="240.0" font-size="22" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start">human comprehension</text>
+<text x="425.0" y="270.0" font-size="22" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start">and decisions</text>
+<rect x="763.0" y="153.0" width="290" height="158" rx="14" fill="var(--diag-a1, #673C34)"/>
+<text x="789.0" y="195.0" font-size="22" font-weight="500" fill="var(--diag-on-a1, #EFEAE1)" text-anchor="start">Interfaces for</text>
+<text x="789.0" y="225.0" font-size="22" font-weight="500" fill="var(--diag-on-a1, #EFEAE1)" text-anchor="start">reasoning and</text>
+<text x="789.0" y="255.0" font-size="22" font-weight="500" fill="var(--diag-on-a1, #EFEAE1)" text-anchor="start">translation</text>
+<text x="789.0" y="285.0" font-size="22" font-weight="500" fill="var(--diag-on-a1, #EFEAE1)" text-anchor="start">matter most</text>
+<path d="M339.0 173.0 C389.0 173.0 323.0 232.0 361.0 232.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<path d="M339.0 291.0 C389.0 291.0 323.0 232.0 361.0 232.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+<path d="M361.0 232.0 H383.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M376.0 227.0 L383.0 232.0 L376.0 237.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<path d="M703.0 232.0 H747.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M740.0 227.0 L747.0 232.0 L740.0 237.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+</svg>

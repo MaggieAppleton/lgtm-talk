@@ -12,7 +12,8 @@ sys.path.insert(0, str(ROOT))
 
 from build import slide_markup
 from deck import validate
-from theme import THEME, decor_markup, theme_of
+from theme import (PRESETS, SLOTS, THEME, _mix, decor_markup, normalize_deck_theme, on_colour, ratio, resolve_deck_theme,
+                   theme_of, theme_vars)
 
 SLIDES = [
     {"id": "t", "kind": "title", "title": "Talk", "sub": "Maggie", "background": "#ffffff"},
@@ -124,6 +125,86 @@ class ThemeTests(unittest.TestCase):
                              cwd=ROOT, capture_output=True, text=True, check=True).stdout
         python = [{**theme_of(s), "decor": decor_markup(theme_of(s))} for s in SLIDES]
         self.assertEqual(json.loads(out), python)
+
+
+# deck.theme cases for JS/Python parity: presets, slot and hex grounds, palette edits, missing slots, junk.
+DECK_THEMES = [
+    None, {}, {"preset": "default"},
+    {"preset": "pine"}, {"preset": "stone", "grounds": {"title": "a3", "content": "a1"}},
+    {"preset": "oxblood", "palette": {"paper": "#fafafa", "a2": "#123456"}, "grounds": {"section": "#0a1b2c"}},
+    {"preset": "slate", "grounds": {"title": "paper", "section": "paper", "transition": "paper", "content": "ink", "diagram": "ink"}},
+    {"palette": {"paper": "#1A1A1A"}}, {"preset": "desert", "grounds": {"diagram": "a2", "content": "#FFFFFF"}},
+    {"preset": "bogus", "palette": {"ink": "red", "zz": "#000000"}, "grounds": {"content": "a9", "nope": "ink"}},
+]
+
+
+class DeckThemeTests(unittest.TestCase):
+    def test_default_resolves_to_the_generated_theme(self):
+        for theme in (None, {}, {"preset": "default"}, {"palette": {"ink": THEME["palette"]["ink"].lower()}}):
+            resolved = resolve_deck_theme(theme)
+            self.assertFalse(resolved["custom"])
+            self.assertEqual(resolved["roles"], THEME["roles"])
+            self.assertEqual(resolved["palette"], THEME["palette"])
+        css = (ROOT / "css" / "theme.css").read_text()
+        resolved = resolve_deck_theme(None)
+        for key in ("visual", "demo"):
+            self.assertIn(f"--{key}: {resolved['placeholders'][key]['bg']};", css)
+            self.assertIn(f"--{key}-edge: {resolved['placeholders'][key]['edge']};", css)
+
+    def test_theme_of_uses_the_resolved_scheme(self):
+        pine = resolve_deck_theme({"preset": "pine", "grounds": {"content": "ink"}})
+        theme = theme_of(SLIDES[2], pine)
+        self.assertEqual(theme["background"], "#22271F")
+        self.assertIn("on-dark", theme["classes"])
+        self.assertIn("on-light", theme_of(SLIDES[2])["classes"])
+        # A custom ground is untouched by the scheme.
+        self.assertEqual(theme_of(SLIDES[9], pine)["background"], "#F6F3EE")
+
+    def test_diagram_accents_always_exist_and_have_readable_text(self):
+        for key in PRESETS:
+            with self.subTest(preset=key):
+                vars = dict(theme_vars(resolve_deck_theme({"preset": key})))
+                palette = resolve_deck_theme({"preset": key})["palette"]
+                self.assertEqual(vars["--theme-a3-fill"], palette.get("a3") or _mix(palette["a1"], palette["a2"], 0.45))
+                for slot in ("a1", "a2", "a3"):
+                    on = vars[f"--theme-on-{slot}"]
+                    fill = vars["--theme-a3-fill"] if slot == "a3" else palette[slot]
+                    self.assertIn(on, (palette["paper"], palette["ink"]))
+                    self.assertGreaterEqual(ratio(on, fill), max(ratio(palette["paper"], fill), ratio(palette["ink"], fill)))
+        stone = dict(theme_vars(resolve_deck_theme({"preset": "stone"})))
+        self.assertNotIn("--theme-a3", stone)
+        self.assertEqual(stone["--theme-a3-fill"], "#AC755E")
+
+    def test_css_diagram_fallbacks_match_the_default_palette(self):
+        # Without a deck.theme no --theme-on-* is emitted; css/slides.css falls back to these slots.
+        css = (Path(__file__).resolve().parents[1] / "css" / "slides.css").read_text()
+        palette = THEME["palette"]
+        for slot, fallback in (("a1", "paper"), ("a2", "ink"), ("a3", "ink")):
+            with self.subTest(slot=slot):
+                self.assertIn(f"--diag-on-{slot}: var(--theme-on-{slot}, var(--theme-{fallback}));", css)
+                self.assertEqual(on_colour(palette[slot], palette), palette[fallback])
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_javascript_and_python_resolve_deck_themes_identically(self):
+        script = ("import {runtime} from './js/theme.js';"
+                  "const cases = JSON.parse(process.argv[1]);"
+                  "const pick = (r) => ({preset: r.preset, name: r.name, custom: r.custom, palette: r.palette, grounds: r.grounds,"
+                  " roles: r.roles, placeholders: r.placeholders, grain: r.grain});"
+                  "console.log(JSON.stringify({presets: runtime.PRESETS, slots: runtime.SLOTS,"
+                  " cases: cases.map((t) => { const r = runtime.resolveDeckTheme(t);"
+                  " return {normal: runtime.normalizeDeckTheme(t), resolved: pick(r), vars: runtime.themeVars(r)}; })}));")
+        out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(DECK_THEMES)],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        js = json.loads(out)
+        self.assertEqual(js["presets"], PRESETS)
+        self.assertEqual(js["slots"], list(SLOTS))
+        keys = ("preset", "name", "custom", "palette", "grounds", "roles", "placeholders", "grain")
+        for theme, case in zip(DECK_THEMES, js["cases"]):
+            with self.subTest(theme=theme):
+                resolved = resolve_deck_theme(theme)
+                self.assertEqual(case["normal"], normalize_deck_theme(theme))
+                self.assertEqual(case["resolved"], {k: resolved[k] for k in keys})
+                self.assertEqual([tuple(v) for v in case["vars"]], theme_vars(resolved))
 
 
 if __name__ == "__main__":

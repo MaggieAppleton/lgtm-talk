@@ -81,7 +81,15 @@
     if (!k) return 0;
     const pad = (data?.marks?.clearPad ?? 16 * (2 / 3)) * k;
     const text = [];
+    // Text and media wrappers (.slide-copy, .media-pair) are measured by their children, so a short line of text
+    // doesn't claim its whole block. Visually hidden copy (text-hidden layouts) is skipped.
+    const items = [];
     for (const el of section.children) {
+      if (el.classList.contains('slide-copy') || el.classList.contains('media-pair')) {
+        if (!el.classList.contains('is-hidden')) items.push(...el.children);
+      } else items.push(el);
+    }
+    for (const el of items) {
       if (el.classList.contains('theme-decor') || el.classList.contains('notes')) continue;
       if (el.matches(BLOCKS)) { text.push(el.getBoundingClientRect()); continue; }
       const range = document.createRange();
@@ -97,5 +105,160 @@
     return n;
   }
 
-  root.DeckThemeRuntime = { normHex, hexOf, lum, ratio, isDark, colours, applyCustom, clearMarks };
+  // ---- Deck colour schemes (deck.theme) ----
+  // deck.theme = { preset?, palette?: { slot: '#RRGGBB' }, grounds?: { role: slot | '#RRGGBB' } }, all optional and
+  // absent when the deck uses the approved default (theme/spec.json). theme.py mirrors PRESETS,
+  // normalizeDeckTheme(), resolveDeckTheme() and themeVars(); tests/test_theme.py compares them.
+  const SLOTS = ['paper', 'ink', 'a1', 'a2', 'a3'];
+  const SLOT_LABELS = { paper: 'Paper', ink: 'Ink', a1: 'Accent 1', a2: 'Accent 2', a3: 'Accent 3' };
+  const pal = (paper, ink, a1, a2, a3) => (a3 ? { paper, ink, a1, a2, a3 } : { paper, ink, a1, a2 });
+  // The curated palettes from design/palette-data.js. "default" takes its colours from theme/spec.json.
+  const PRESETS = {
+    default: { name: 'Walnut & sage', palette: null },
+    clay: { name: 'Clay & sage', palette: pal('#ECE2CC', '#2E211B', '#9E4F26', '#9CB9B7', '#C7935B') },
+    pine: { name: 'Pine & lichen', palette: pal('#ECE9DD', '#22271F', '#44513D', '#A8AF8A', '#B98B47') },
+    aubergine: { name: 'Aubergine & ochre', palette: pal('#ECE6E0', '#29252B', '#54465A', '#9E9AA8', '#C29548') },
+    stone: { name: 'Stone & rust', palette: pal('#E6E1D6', '#26231F', '#A4472B', '#B5AD9C') },
+    oxblood: { name: 'Oxblood & cream', palette: pal('#EFE4CF', '#2A1D1B', '#6E2420', '#C9A66B', '#7E9EA3') },
+    slate: { name: 'Slate & clay', palette: pal('#E9E6DF', '#1F2428', '#3F5566', '#B8643F', '#C9B99A') },
+    olive: { name: 'Mustard & olive', palette: pal('#F1E7C9', '#2B2718', '#5E5A2C', '#B8932F', '#8A4B2E') },
+    walnut: { name: 'Walnut & teal', palette: pal('#EDE3D0', '#2B201A', '#673C34', '#5D8E99', '#998731') },
+    desert: { name: 'Wet clay & pollen', palette: pal('#F2EBDD', '#2E2A22', '#894C29', '#E0A85A', '#666A57') },
+  };
+  // Grounds per role, from the jig's rhythms. "default" is the approved rhythm in theme/spec.json.
+  const INTROS = ['title', 'section', 'transition'];
+  const rhythm = (intro, rest) => Object.fromEntries(['title', 'section', 'content', 'diagram', 'transition'].map((r) => [r, INTROS.includes(r) ? intro : rest]));
+  const RHYTHMS = {
+    default: { name: 'Default', grounds: null },
+    dark: { name: 'Dark intros', grounds: rhythm('ink', 'paper') },
+    colour: { name: 'Colour intros', grounds: rhythm('a1', 'paper') },
+    inverse: { name: 'Dark content', grounds: rhythm('paper', 'ink') },
+    soft: { name: 'Soft intros', grounds: rhythm('a2', 'paper') },
+    light: { name: 'Light', grounds: rhythm('paper', 'paper') },
+  };
+  const STRICT_HEX = /^#[0-9a-f]{6}$/i;
+  const isGround = (v) => SLOTS.includes(v) || (typeof v === 'string' && STRICT_HEX.test(v));
+  const isObject = (v) => v && typeof v === 'object' && !Array.isArray(v);
+  const presetPalette = (key, base = root.DECK_THEME) => (PRESETS[key]?.palette || base.palette);
+  const defaultGrounds = (base) => Object.fromEntries(base.roleOrder.map((r) => [r, base.spec?.roles?.[r]?.ground || base.roles[r].ground]));
+  const rhythmGrounds = (key, base = root.DECK_THEME) => ({ ...(RHYTHMS[key]?.grounds || defaultGrounds(base)) });
+
+  // The smallest equivalent deck.theme, or null for the default: unknown or invalid parts are dropped, hex is
+  // upper case, and anything equal to what the preset or the default rhythm already gives is left out.
+  function normalizeDeckTheme(theme, base = root.DECK_THEME) {
+    if (!isObject(theme)) return null;
+    const out = {};
+    const preset = Object.prototype.hasOwnProperty.call(PRESETS, theme.preset) ? theme.preset : 'default';
+    if (preset !== 'default') out.preset = preset;
+    const from = presetPalette(preset, base);
+    const palette = {};
+    for (const k of SLOTS) {
+      const v = theme.palette?.[k];
+      if (typeof v === 'string' && STRICT_HEX.test(v) && v.toUpperCase() !== (from[k] || '').toUpperCase()) palette[k] = v.toUpperCase();
+    }
+    if (Object.keys(palette).length) out.palette = palette;
+    const fallback = defaultGrounds(base);
+    const grounds = {};
+    for (const r of base.roleOrder) {
+      const v = theme.grounds?.[r];
+      if (!isGround(v)) continue;
+      const g = SLOTS.includes(v) ? v : v.toUpperCase();
+      if (g !== fallback[r]) grounds[r] = g;
+    }
+    if (Object.keys(grounds).length) out.grounds = grounds;
+    return Object.keys(out).length ? out : null;
+  }
+
+  // Mix two #RRGGBB colours, t of the way from a to b (as theme/build.mjs does for placeholders).
+  const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('').toUpperCase();
+
+  // Resolve deck.theme against the generated default (DECK_THEME): palette, every role's ground, text, label and
+  // mark by the same contrast rules as theme/build.mjs, placeholder tints and grain tints. The result has the
+  // shape of DECK_THEME, so applyCustom(), clearMarks() and themeOf() accept it. A ground naming a slot the palette
+  // lacks (a3 in a four-colour palette) falls back to paper.
+  function resolveDeckTheme(deckTheme, base = root.DECK_THEME) {
+    const theme = normalizeDeckTheme(deckTheme, base) || {};
+    const preset = theme.preset || 'default';
+    const from = presetPalette(preset, base);
+    const palette = {};
+    for (const k of SLOTS) {
+      const v = normHex(theme.palette?.[k] || from[k]);
+      if (v) palette[k] = v;
+    }
+    const grounds = { ...defaultGrounds(base), ...theme.grounds };
+    const spec = base.spec || {};
+    const primary = spec.shapes?.set?.[0];
+    const markKey = spec.shapes?.look?.[primary]?.colour || 'auto';
+    const roles = {};
+    for (const role of base.roleOrder) {
+      const g = grounds[role];
+      const c = colours(SLOTS.includes(g) ? palette[g] || palette.paper : g, palette);
+      const mark = markKey !== 'auto' && palette[markKey] && ratio(palette[markKey], c.bg) >= 1.2 ? palette[markKey] : c.marks[0];
+      roles[role] = { ground: g, bg: c.bg, fg: c.fg, label: c.label, mark, dark: c.dark, use: base.roles[role].use };
+    }
+    const placeholders = {};
+    for (const [k, v] of Object.entries(spec.placeholders || {})) {
+      const accent = palette[v.accent] || palette.a2 || palette.a1;
+      placeholders[k] = { bg: mix(palette.paper, accent, v.tint / 100), edge: mix(accent, palette.ink, v.edge / 100) };
+    }
+    const grain = { dark: palette[spec.grain?.tint] || palette.a1, light: palette[spec.grain?.lightTint] || palette.paper };
+    return {
+      ...base, preset, name: PRESETS[preset].name, custom: Boolean(deckTheme && normalizeDeckTheme(deckTheme, base)),
+      palette, grounds, roles, placeholders, grain,
+    };
+  }
+
+  // CSS custom properties for a resolved theme, in a fixed order. css/slides.css maps --role-* onto each role's
+  // --slide-* colours, and grain tints onto .theme-grain, inside any element marked data-deck-theme.
+  // Diagrams (assets/diagrams/*.svg, via css/slides.css --diag-*) also get a third accent that always exists
+  // (a four-colour palette mixes one from a1 and a2, so the default palette's a3 never leaks in) and, for each
+  // accent, the text colour (paper or ink) that contrasts most with it.
+  const accentFill = (p) => p.a3 || mix(p.a1, p.a2, 0.45);
+  const onColour = (c, p) => [p.paper, p.ink].sort((a, b) => ratio(b, c) - ratio(a, c))[0];
+  function themeVars(t) {
+    const out = SLOTS.filter((k) => t.palette[k]).map((k) => [`--theme-${k}`, t.palette[k]]);
+    const a3 = accentFill(t.palette);
+    out.push(['--theme-a3-fill', a3]);
+    for (const [k, c] of [['a1', t.palette.a1], ['a2', t.palette.a2], ['a3', a3]]) out.push([`--theme-on-${k}`, onColour(c, t.palette)]);
+    out.push(['--ink', t.palette.ink]);
+    for (const k of ['visual', 'demo']) {
+      if (t.placeholders[k]) out.push([`--${k}`, t.placeholders[k].bg], [`--${k}-edge`, t.placeholders[k].edge]);
+    }
+    out.push(['--grain-dark', t.grain.dark], ['--grain-light', t.grain.light]);
+    for (const r of t.roleOrder) {
+      const c = t.roles[r];
+      out.push([`--role-${r}-bg`, c.bg], [`--role-${r}-fg`, c.fg], [`--role-${r}-label`, c.label], [`--role-${r}-mark`, c.mark]);
+    }
+    return out;
+  }
+  const varNames = (base) => [...SLOTS.map((k) => `--theme-${k}`), ...themeVars(resolveDeckTheme(null, base)).map(([k]) => k)];
+
+  // Apply deck.theme live under rootEl (the editor's #app, or <html> in the presenter and generated deck): the
+  // colour variables, then every rendered section's ground, contrast class and custom-ground colours. Without a
+  // deck.theme the variables are removed and css/theme.css applies. Returns the resolved theme.
+  function applyDeckTheme(rootEl, deckTheme, base = root.DECK_THEME) {
+    const t = resolveDeckTheme(deckTheme, base);
+    for (const name of varNames(base)) rootEl.style.removeProperty(name);
+    if (t.custom) {
+      for (const [k, v] of themeVars(t)) rootEl.style.setProperty(k, v);
+      rootEl.dataset.deckTheme = t.preset;
+    } else {
+      delete rootEl.dataset.deckTheme;
+    }
+    const sections = [...rootEl.querySelectorAll('section.theme')];
+    if (rootEl.matches?.('section.theme')) sections.push(rootEl);
+    for (const s of sections) {
+      if (s.classList.contains('custom-bg')) { applyCustom(s, t); continue; }
+      const role = t.roles[s.dataset.themeRole] || t.roles.content;
+      s.dataset.backgroundColor = role.bg;
+      s.classList.remove('on-dark', 'on-light');
+      s.classList.add(role.dark ? 'on-dark' : 'on-light');
+    }
+    return t;
+  }
+
+  root.DeckThemeRuntime = {
+    normHex, hexOf, lum, ratio, isDark, colours, applyCustom, clearMarks,
+    SLOTS, SLOT_LABELS, PRESETS, RHYTHMS, presetPalette, rhythmGrounds, normalizeDeckTheme, resolveDeckTheme, themeVars, applyDeckTheme,
+  };
 })(globalThis);

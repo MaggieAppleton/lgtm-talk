@@ -8,297 +8,800 @@
       "sub": "Maggie Appleton GitHub Next",
       "notes": "Title slide. LGTM keynote, Seattle, 7 December.",
       "id": "slide-1-1",
-      "background": "#ffffff"
+      "background": "#ffffff",
+      "style": {
+        "subSize": 21
+      }
     },
     {
       "kind": "visual",
-      "title": "This talk is a speculative design exercise",
+      "title": "This talk is about what we should do\nin our current unreasonable moment",
       "media": "Diagram: read → think → bet → take away",
-      "notes": "Name the structure up front so they can watch the method work. The last step is what they take back to their teams.",
-      "id": "slide-1-2"
+      "notes": "This talk is a speculative design exercise, and we're going to run the method together: read the signal, think it through, make a bet tangible, and then hand it over to you to take back to your teams.",
+      "id": "slide-1-2",
+      "mediaSrc": "assets/diagrams/method-flow.svg",
+      "mediaType": "image",
+      "layout": "stack",
+      "style": {
+        "titleSize": 52
+      },
+      "boxes": {
+        "media": {
+          "scale": 1.15
+        }
+      }
     },
     {
       "kind": "visual",
       "title": "Unreasonable times",
-      "media": "Image: your 'this is fine' moment",
-      "notes": "Unprecedented in every domain; software and design feel it first. Keep the prepper aside light, or skip it.",
-      "id": "slide-1-3"
+      "sub": "Everyone’s got whiplash from the speed of progress.",
+      "media": "I wake up / There is a new model cat meme",
+      "mediaSrc": "assets/reused/new-model-cat.webp",
+      "mediaType": "image",
+      "notes": "We’re in a weird time. Everyone’s got whiplash from the speed of progress.\n\nHard to understand today’s reality, let alone figure out how to react. Why even attempt to predict the future? (Clearly a fool’s errand.)\n\nThis is unprecedented in every domain, and software engineering and design are feeling it first. Expect the next few years to get very weird. (Keep the mild-prepper aside light, or skip it.)",
+      "id": "slide-1-3",
+      "layout": "split-right",
+      "style": {
+        "titleSize": 68,
+        "subSize": 26,
+        "splitRatio": 44
+      }
     },
     {
       "kind": "visual",
       "title": "Agents finish longer and longer tasks",
       "media": "Chart: METR time horizons",
-      "notes": "METR (TH1.1, Jan 2026): doubling about every 7 months since 2019, about 4 months since 2023, about 3 months since 2024. Latest measured: Claude Mythos Preview at roughly 17 hours (50%), with very wide error bars; METR says above 16 hours is unreliable and its page is no longer updated. Software tasks at 50% success, not 'intelligence'.",
-      "id": "slide-1-4"
+      "notes": "METR (Time Horizon 1.1, Jan 2026): doubling about every 7 months since 2019 (196 days), about 4 months since 2023 (131 days), and about 3 months since 2024 (89 days). Latest measured: Claude Mythos Preview at roughly 17 hours at 50% success, with very wide error bars — METR says above 16 hours is unreliable and its page is no longer actively updated.\n\nThis measures software tasks at a 50% success rate, not 'intelligence doubling'. Think back to May 2024: autocomplete days, tab for the next line, no coding agents or Claude Code yet.",
+      "id": "slide-1-4",
+      "layout": "stack",
+      "style": {
+        "titleSize": 48
+      }
     },
     {
       "kind": "visual",
       "title": "The same capability gets far cheaper",
-      "media": "Chart: Epoch, Price of Progress",
-      "notes": "Epoch (Sept 2026): about 13× cheaper a year at fixed performance since 2023. Other estimates: 5–10× a year (Gundlach et al.) and 40× for GPT-4-level science questions (Epoch, 2025). Methods differ, so say so. Running frontier models is getting more expensive, not less.",
-      "id": "slide-1-5"
+      "media": "Chart: Epoch, The Plunging Price of Thought",
+      "notes": "Epoch (Sept 2026, The Plunging Price of Thought): about 13× cheaper a year at a fixed level of performance since 2023 (47% a quarter). Other estimates: 5–10× a year (Gundlach et al.) and 40× for GPT-4-level science questions (Epoch, 2025) — methods differ, so say so.\n\nCheaper capability doesn't mean smaller bills, because frontier use eats up the savings. But models orders of magnitude cheaper than frontier models unlock completely different use cases.",
+      "id": "slide-1-5",
+      "layout": "stack",
+      "style": {
+        "titleSize": 48
+      }
     },
     {
       "kind": "visual",
       "title": "…and faster",
-      "media": "Chart: speed, source needed",
-      "notes": "Artificial Analysis has an 'output speed over time' chart on its trends page: screenshot it live. It now ranks speed by time per task. No solid long-run series found yet. Krouse and Dwarkesh: which pieces? Not found.",
-      "id": "slide-1-6"
-    },
-    {
-      "kind": "visual",
-      "title": "Many futures",
-      "media": "Diagram: futures cone",
-      "notes": "Possible, plausible, probable, preferable. Acceleration is one plausible future, not a certain one.",
-      "id": "slide-1-7"
+      "media": "Chart: Artificial Analysis output speed over time (capture live)",
+      "notes": "Artificial Analysis has an output-speed-over-time chart on its trends page (screenshot it live before the talk). It now ranks speed by time per task. Still open: which Krouse / Dwarkesh pieces?\n\nSpeed changes what's possible too — e.g. 100 ms Cerebras models that can summarise what's on your screen faster than you can blink.",
+      "id": "slide-1-6",
+      "layout": "stack",
+      "style": {
+        "titleSize": 48
+      }
     },
     {
       "kind": "text",
       "title": "What this changes",
-      "sub": "Longer tasks · cheap labour · fast generation · many agents each",
-      "notes": "Bridge to design. Four short lines, or four small icons.",
-      "id": "slide-1-8"
+      "body": "- Longer autonomous tasks\n- Cheap agent labour\n- Fast generation\n- Many agents per person",
+      "notes": "What these trends actually change for design: agents run for longer, labour gets cheap, generation gets fast, and one person runs many agents.\n\nWithin Next, we have the philosophy that in order to invent the future you have to live in it. Pretend that agent labour is functionally free; eventually it’s going to become cheap and plentiful, so we should explore as if it is.",
+      "id": "slide-1-8",
+      "style": {
+        "titleSize": 56,
+        "bodySize": 26
+      }
     },
     {
       "kind": "text",
-      "title": "Don't anchor on now",
-      "notes": "Model the future continuously. Admit this is hard and new. Leads into the toolkit.",
-      "id": "slide-1-9"
-    },
-    {
-      "id": "section-2",
-      "kind": "divider",
-      "title": "Think it through",
-      "sub": "2",
-      "notes": "Section 2.",
-      "background": "#0f3b3a"
+      "title": "Current theories have short shelf lives",
+      "sub": "Model the future continuously.",
+      "notes": "Any design anchored on today’s limits has a short shelf life. We have to model the future continuously.\n\nThis is hard and unlike how design and engineering have been done before. Build a theory, test it against reality, then let what you learn shape the next theory.",
+      "id": "slide-1-9",
+      "layout": "center",
+      "themeRole": "transition",
+      "style": {
+        "titleSize": 76,
+        "subSize": 26
+      }
     },
     {
       "kind": "visual",
       "title": "Scout, not ostrich",
+      "sub": "Everyone needs a speculative designer scout mindset right now.",
       "media": "Illustration: head in the sand",
-      "notes": "Reality doesn't care about our preferences. An accurate read beats wishing a project stays relevant.",
-      "id": "slide-2-1"
+      "notes": "Everyone needs a speculative designer scout mindset right now. We can’t just give up or opt out because things are moving too fast. We need to think like fortune tellers and attempt to crystal ball.\n\nReality doesn't care about our preferences. There's no point wishing a project stays relevant; what matters is an accurate read of reality and acting on it.",
+      "id": "slide-2-1",
+      "layout": "split-right",
+      "style": {
+        "titleSize": 60,
+        "subSize": 24,
+        "splitRatio": 44
+      },
+      "themeRole": "transition"
     },
     {
-      "kind": "visual",
-      "title": "Track weak signals",
-      "media": "Diagram: one signal chain",
-      "notes": "Small signs from prototypes, papers, hot takes and money. Reuse the Fortune-Telling chain.",
-      "id": "slide-2-2"
+      "id": "section-2",
+      "kind": "divider",
+      "title": "Tools for speculative design",
+      "sub": "2",
+      "notes": "Practical tools for speculative design: ways to think harder, spot trends early, and properly explore what they mean.",
+      "background": "#0f3b3a"
     },
     {
       "kind": "text",
-      "title": "Write your bets down",
-      "sub": "Concrete enough to be wrong.",
-      "notes": "Theories and themes, tracked over time. Public where you can.",
-      "id": "slide-2-3"
+      "title": "The tools",
+      "body": "- Futures cone\n- Collect weak signals — collect and notice things, look for themes across everything\n- Second and third order effects — assume X is true, then ask what happens next\n- Play with your ideas — invert, split, maximise and minimise your assumptions\n- Artefacts from the future — make provocative things that make a future feel real\n- Public, concrete theories — write them down, tell other people, back them up with data",
+      "notes": "From Fortune Telling slide 37 (we already saw tool 1, the futures cone, in section 1). Five practical tools to help you think harder, spot trends early, and explore what they mean.",
+      "id": "slide-2-1b",
+      "style": {
+        "titleSize": 52,
+        "bodySize": 22
+      }
     },
     {
       "kind": "visual",
-      "title": "Follow the effects",
-      "media": "Diagram: always-on agents → CAPTCHAs → ads → machine-first web",
-      "notes": "Second- and third-order effects. Reuse the always-on agents example.",
-      "id": "slide-2-4"
+      "title": "The futures cone",
+      "sub": "After Voros (2003), building on Hancock and Bezold (1994)",
+      "media": "Diagram: futures cone (Possible, Plausible, Probable, Preferable)",
+      "notes": "Futures cone: foundational to futures work and speculative design (Dunne & Raby, Speculative Everything; Near Future Lab, Manual of Design Fiction).\n\nMany of today’s tools come from that world. Which ring: possible, plausible, probable, or preferable?\n\nIt's a tool for seeing that there are many futures, and thinking about them in the abstract. Extraordinary acceleration in access to intelligence and compute is one plausible future, not a guaranteed one.",
+      "id": "slide-1-7",
+      "mediaSrc": "assets/diagrams/futures-cone.svg",
+      "mediaType": "image",
+      "layout": "stack",
+      "style": {
+        "titleSize": 52,
+        "subSize": 18
+      },
+      "boxes": {
+        "sub": {
+          "w": 640
+        }
+      }
+    },
+    {
+      "kind": "visual",
+      "title": "Weak signals",
+      "sub": "Early signs of change that are plausible, novel, significant and timely.",
+      "body": "Collect them, pay attention to them, and look for themes across them.",
+      "media": "Diagram: field of dots with green weak signals standing out among beige noise",
+      "notes": "Notice weak signals while surveying your information streams.\nCollect them. Pay attention.\nExplicitly look for themes across them.",
+      "id": "slide-2-2",
+      "mediaSrc": "assets/diagrams/weak-signals-field.svg",
+      "mediaType": "image",
+      "layout": "split-right",
+      "style": {
+        "titleSize": 60,
+        "subSize": 24,
+        "bodySize": 22,
+        "splitRatio": 42,
+        "mediaFit": "cover"
+      }
+    },
+    {
+      "kind": "visual",
+      "title": "Weak signals",
+      "sub": "Finally get rewarded for being chronically online.",
+      "body": "Toys and prototypes, hot takes, product announcements, arXiv papers, newsletters, podcasts, VC cash flow, startups, economic trends, your own experiments and experience.\n\n(Sorry, but for AI research work, yes you do need to be on X and Hacker News.)",
+      "media": "Five collected weak signals: Flo Crivello 100 ms Cerebras shortcut, DigUp EmbeddingGemma 2, Intelligence/Cost scatter, Jev/TypeSafe Series A, Microsoft-Decision-1",
+      "mediaSrc": "assets/diagrams/weak-signals-pile.svg",
+      "mediaType": "image",
+      "notes": "Where weak signals come from: toys and prototypes, hot takes, product announcements, arXiv papers, newsletters, podcasts, VC cash flow, startups, economic trends, your own experiments and experience.\n\nFinally get rewarded for being chronically online — sorry, but for AI research work, yes you do need to be on X and Hacker News.\n\nFive real signals collected in October (all 5 screenshots in assets/reused/signal-*.webp, ready for Opus 5.5 pile/grid):\n1. Flo Crivello's 100 ms Cerebras shortcut to summarise what's on screen\n2. DigUp local multimodal Mac search using EmbeddingGemma 2\n3. Intelligence / Cost per workflow scatter plot\n4. Jev / TypeSafe Series A post\n5. Microsoft-Decision-1 accuracy, latency and calibration table",
+      "id": "slide-2-2b",
+      "layout": "stack",
+      "style": {
+        "titleSize": 48,
+        "subSize": 22,
+        "bodySize": 20
+      }
+    },
+    {
+      "kind": "visual",
+      "title": "What can we conclude?",
+      "body": "- We’ve been sleeping on non-LLM intelligence: decision models, classifiers and embeddings\n- Models orders of magnitude faster and cheaper than frontier models unlock completely different use cases\n- Rise in local, always-on intelligence\n- Verbose agent outputs and overwhelm still very unsolved",
+      "media": "Grid of the five collected weak-signal screenshots beside the four conclusions",
+      "notes": "Put those five screenshots next to each other and ask: what can we conclude?\n\n1. We’ve been sleeping on non-LLM intelligence: decision models, classifiers and embeddings.\n2. Models orders of magnitude faster and cheaper than frontier models unlock completely different use cases.\n3. Rise in local, always-on intelligence.\n4. Verbose agent outputs and overwhelm still very unsolved.\n\n(That fourth one is going to come right back in section 3.)",
+      "id": "slide-2-2c",
+      "mediaSrc": "assets/diagrams/weak-signals-grid.svg",
+      "mediaType": "image",
+      "layout": "stack",
+      "style": {
+        "titleSize": 48,
+        "bodySize": 20
+      }
+    },
+    {
+      "kind": "visual",
+      "title": "Second and third order effects",
+      "sub": "Take the observation and ask what happens next and next and next.",
+      "media": "Diagram: concentric ripple rings — The thing at center, second-order ring, third-order ring",
+      "notes": "Once you have an observation, assume it's true and ask what happens next, and next, and next. Map out the second-order and third-order effects.",
+      "id": "slide-2-4",
+      "mediaSrc": "assets/diagrams/ripple-generic.svg",
+      "mediaType": "image",
+      "layout": "stack",
+      "style": {
+        "titleSize": 52,
+        "subSize": 22,
+        "align": "center"
+      }
+    },
+    {
+      "kind": "visual",
+      "title": "Sandboxed machines and always-on proactive agents",
+      "sub": "OpenClaw, Muse, etc.",
+      "media": "Diagram: ripple from OpenClaw, Mac mini, Muse → 2nd order: give up on CAPTCHAs, personal agents browse the web → 3rd order branches: machine-first websites + agent-negotiated ad-for-access deals",
+      "notes": "Worked example from Fortune Telling (cutouts in assets/reused/cutout-*.webp):\n\nCenter: Sandboxed machines and always-on proactive agents (OpenClaw, Mac mini, Muse).\n\nSecond-order effect: We give up on CAPTCHAs and accept that personal agents become the main way people browse the web.\n\nThird-order effects (two parallel branches):\n- Sites are designed machine-first: structured data, less concern for visual design.\n- New advertising infra: agents negotiate ad-for-access deals.",
+      "id": "slide-2-4b",
+      "mediaSrc": "assets/diagrams/ripple-always-on.svg",
+      "mediaType": "image",
+      "layout": "stack",
+      "style": {
+        "titleSize": 44,
+        "subSize": 20
+      }
+    },
+    {
+      "kind": "text",
+      "title": "Play with your ideas",
+      "sub": "Doing (cheesy) structured exercises to think deeply about your theories of the future and understand your assumptions.",
+      "body": "- Invert it: list what you’re assuming, then invert each one\n- We prompt the agents → the agents prompt us\n- We build the software with agents → the software builds itself",
+      "notes": "Structured exercises feel a bit cheesy, which is why people skip them, but they're genuinely good for surfacing hidden assumptions.\n\nFirst one — Invert it: list what you’re assuming, then flip it. We prompt the agents → the agents prompt us. We build the software with agents → the software builds itself.",
+      "id": "slide-2-5a",
+      "style": {
+        "titleSize": 56,
+        "subSize": 24,
+        "bodySize": 24
+      }
     },
     {
       "kind": "visual",
       "title": "Split it",
-      "media": "Diagram: sandbox · memory · permissions · initiative",
-      "notes": "Break a thing into parts and theorise about each alone.",
-      "id": "slide-2-5"
+      "sub": "Break the idea down into parts and list the attributes. Change one part at a time.",
+      "body": "OpenClaw: sandbox + memory + permissions + initiative.\n\n- Can the agent share memories within a team or family?\n- Can the agent tactfully forget sensitive facts or details?\n- Could an agent choose to delete evidence to protect its human?",
+      "media": "Diagram: OpenClaw split into sandbox, memory, permissions, initiative",
+      "notes": "Break a thing down into parts, list its attributes, and theorise about changing one part at a time.\n\nTake OpenClaw: sandbox, memory, permissions, initiative. Pull out just memory and ask: can the agent share memories within a team or family? Can it tactfully forget sensitive facts? Could an agent choose to delete evidence to protect its human?",
+      "id": "slide-2-5",
+      "mediaSrc": "assets/diagrams/split-openclaw.svg",
+      "mediaType": "image",
+      "layout": "stack",
+      "style": {
+        "titleSize": 48,
+        "subSize": 22,
+        "bodySize": 20
+      }
     },
     {
       "kind": "text",
-      "title": "Turn the dial",
-      "sub": "100,000 agents? Free agent labour?",
-      "notes": "Maximise and minimise. A quick one.",
-      "id": "slide-2-6"
+      "title": "Maximise and minimise",
+      "sub": "Play out extreme versions of the future, in both directions.",
+      "body": "- Max: Running a thousand agents a day costs £1. What’s possible?\n- Min: Agent intelligence becomes 10x more expensive. We have to ration. How do we adapt?",
+      "notes": "Max/min as a thought experiment. In tech, we love to maximise: what if intelligence were free, infinite and ubiquitous? What if you had 100,000 agents?\n\nJust as important: imagine futures for people outside the wealthy global North. Scarcity; things going to shit. More interesting constraints to work with.\n\n(Optional extra from Fortune Telling if you want it — Brutethink, from Thinkertoys / Lateral Thinking: pick something unrelated like seasonal harvest or the Royal Mail and force it onto agents.)",
+      "id": "slide-2-6",
+      "style": {
+        "titleSize": 56,
+        "subSize": 24,
+        "bodySize": 26
+      }
     },
     {
       "kind": "visual",
-      "title": "Make it tangible",
-      "media": "Images: Soren Iverson pieces",
-      "notes": "Designers' superpower: making ideas visible. If this is true, what could I make that lets others feel it?",
-      "id": "slide-2-7"
+      "title": "Artefacts from\nthe future",
+      "sub": "Make provocative artefacts that make your potential future feel tangible and real.",
+      "body": "Also called “diegetic prototypes”.\n\nCricket Crunch by Julian Bleecker of the Near Future Lab, 2020",
+      "media": "Cricket Crunch insect-protein cereal box on kitchen counter",
+      "mediaSrc": "assets/reused/cricket-crunch.webp",
+      "mediaType": "image",
+      "notes": "Designers’ superpower is making ideas visible and tangible. Speculative design is that skill pointed at the future.\n\nCricket-powder cereal: an artefact from the future (also called a diegetic prototype). Not enough animal protein for everyone — what if we ate insects? A big question a few years ago. Insects are high in protein; climate change could limit how many animals we can keep. Speculative design makes that future familiar and domestic: breakfast cereal.",
+      "id": "slide-2-7",
+      "layout": "split-right",
+      "style": {
+        "titleSize": 56,
+        "subSize": 22,
+        "bodySize": 20,
+        "splitRatio": 42,
+        "mediaFit": "cover"
+      }
     },
     {
       "kind": "text",
+      "title": "What artefact would make this future *evocative*?",
+      "body": "- Playful, provocative, interesting, and specific, over “realistic”\n- Can be images, objects, adverts, specific interface patterns: changelogs, code review, software updates, errors, warnings\n- Failure states often reveal more than happy paths",
+      "notes": "Ask yourself: if this future is true, what artefact would make it evocative? Aim for playful, provocative, interesting, and specific over 'realistic'. Failure states often reveal more than happy paths.",
+      "id": "slide-2-7a",
+      "style": {
+        "titleSize": 56,
+        "bodySize": 24
+      }
+    },
+    {
+      "kind": "visual",
+      "title": "Soren Iverson",
+      "media": "Soren Iverson satire: Delete your ChatGPT account dialog making 6,043,234,305 messages public",
+      "mediaSrc": "assets/reused/iverson-chatgpt-delete.webp",
+      "mediaType": "image",
+      "notes": "Soren Iverson is great at this — satirical UI pieces that make a speculative future immediately visceral in one glance. 'Delete your ChatGPT account? This will make all of your 6,043,234,305 messages public.'",
+      "id": "slide-2-7b",
+      "layout": "split-right",
+      "background": "#ecedf1",
+      "style": {
+        "titleSize": 28
+      },
+      "boxes": {
+        "media": {
+          "scale": 1.15,
+          "y": 8
+        }
+      }
+    },
+    {
+      "kind": "visual",
+      "title": "Soren Iverson",
+      "media": "Soren Iverson satire: BetterHelp therapy advert inserted inside Claude Code terminal",
+      "mediaSrc": "assets/reused/iverson-betterhelp-claude.webp",
+      "mediaType": "image",
+      "notes": "Another Soren Iverson piece: a BetterHelp therapy advert dropped right into Claude Code's terminal.",
+      "id": "slide-2-7c",
+      "layout": "split-right",
+      "background": "#ecedf1",
+      "style": {
+        "titleSize": 28
+      },
+      "boxes": {
+        "media": {
+          "scale": 1.15,
+          "y": 8
+        }
+      }
+    },
+    {
+      "kind": "visual",
+      "title": "Different prototypes for different jobs\n(and audiences)",
+      "media": "Diagram: shallow arc spectrum from Moderate, near-future 'realistic' artefacts to Crazy, far-future, speculative 'impractical' artefacts",
+      "notes": "Not every artefact has to be satirical. Prototypes sit on a spectrum — from crazy, far-future, speculative, 'impractical' artefacts on one end, to moderate, near-future, 'realistic' artefacts on the other. Pick where on the spectrum your job and audience sit.",
+      "id": "slide-2-7d",
+      "mediaSrc": "assets/diagrams/artefact-spectrum.svg",
+      "mediaType": "image",
+      "layout": "stack",
+      "style": {
+        "titleSize": 48
+      }
+    },
+    {
+      "kind": "demo",
+      "title": "Demo: Altitude lenses",
+      "sub": "One technical plan, translated for different readers.",
+      "media": "Chopin Altitude lenses recording showing One paragraph, High school, and draggable semantic zoom views",
+      "mediaSrc": "assets/reused/altitude-lenses.mp4",
+      "mediaType": "video",
+      "notes": "My prototype from Fortune Telling: explain an agent’s technical plan to designers, PMs and leadership. Interface patterns: explain it like you’re 10, in high school, or a colleague, with a draggable semantic zoom lens where every piece traces back to the canonical source blocks.\n\nSomething we’ll ship in a day — near-term, realistic, implementable. (Optional extra — cut if three Bet 1 demos are enough.)",
+      "id": "slide-3-8d",
+      "layout": "media-only",
+      "style": {
+        "titleSize": 44,
+        "subSize": 20
+      }
+    },
+    {
+      "kind": "text",
+      "title": "Make your theories public and concrete",
+      "sub": "Concrete enough to be wrong.",
+      "body": "- Use writing and conference talks to build theories. Write to clarify.\n- Tell people your theories. If it comes true, you get cred. If it doesn’t, no one remembers.\n- Back it up with data. The pressure of telling people and public debate will make you research it properly.",
+      "notes": "Theory building is an important part of inventing the future.\n\nWrite your bets down, make them concrete enough to be wrong, and share them publicly where you can. Build a theory, test it against reality, then let what you learn shape the next theory.",
+      "id": "slide-2-3",
+      "style": {
+        "titleSize": 56,
+        "subSize": 24,
+        "bodySize": 23
+      }
+    },
+    {
+      "kind": "demo",
       "title": "Prototype a lot. Let go quickly.",
-      "notes": "How Next works day to day. Bridge: here's what happened when we ran this on our own field.",
-      "id": "slide-2-8"
+      "media": "Next Cloud rough-work prototype feed showing daily explorations and 'Retiring Ask'",
+      "mediaSrc": "assets/reused/nextcloud-feed.mp4",
+      "mediaType": "video",
+      "notes": "We do make lots of prototypes. This is Next Cloud, our internal platform for prototypes and experiments.\n\nWe share extremely rough work and early explorations openly within the team — pretty much daily. Quick feedback calibrates our theories of the future. You can even see 'Retiring Ask' right there in the feed: letting go quickly once an experiment teaches you what you needed to know.\n\nSo here’s what happened when we ran these exact tools on our own field.",
+      "id": "slide-2-8",
+      "layout": "stack",
+      "style": {
+        "titleSize": 44
+      }
     },
     {
       "id": "section-3",
       "kind": "divider",
-      "title": "Make a bet tangible",
+      "title": "What we're currently betting on",
       "sub": "3",
-      "notes": "Section 3.",
+      "notes": "Running the method on our own field. Next's work here is evidence for the method, not a labs showcase — just 'here's what we found when we did this'.",
       "background": "#0f3b3a"
     },
     {
       "kind": "visual",
-      "title": "Plan me a trip to Tokyo",
-      "media": "Screenshots: toy agent demos",
-      "notes": "Real launch demos: Operator (Jan 2025) restocking groceries and booking a Rome tour; Mariner (Dec 2024) filling a Safeway cart; Comet (Jul 2025) buying a forgotten item. No literal Tokyo demo, so keep it as a joke or retitle.",
-      "id": "slide-3-1"
+      "title": "Most demos show toy problems",
+      "sub": "Plan me a trip to Tokyo",
+      "media": "Screenshots: toy agent demos (Operator, Project Mariner, Comet)",
+      "notes": "Most agent demos today are toy problems — plan me a trip to Tokyo, order my groceries.\n\nReal launch demos: Operator (Jan 2025) restocking groceries and booking a Rome tour; Project Mariner (Dec 2024) filling a Safeway cart; Comet (Jul 2025) buying a forgotten item. (No literal Tokyo demo, so keep it as a joke.)",
+      "id": "slide-3-1",
+      "layout": "stack",
+      "style": {
+        "titleSize": 48,
+        "subSize": 22
+      }
     },
     {
       "kind": "text",
       "title": "Hard problems need different interfaces",
-      "notes": "Complex problems, lots of data. Software development is the perfect test case.",
-      "id": "slide-3-2"
+      "sub": "Walls of text are not the ideal medium for human thought and complex problem solving.",
+      "notes": "If agents are going to unlock much more intelligence for us, we need interfaces for reasoning over complex problems and large amounts of data. Software development is the perfect test case.\n\nPlanning right now is all walls of text. We write walls of text to the agent; it writes walls of text back. Humans are not efficient readers. We can read about 240 words a minute, and an agent can write about 4,500 — 19 times faster than we can read.\n\nWe get tired, we skim, and we miss important details. This is one reason why so many people report burnout and exhaustion with agentic work. They’re trying to make hard choices all day while swamped in dense, hard-to-use interfaces.",
+      "id": "slide-3-2",
+      "layout": "center",
+      "style": {
+        "titleSize": 64,
+        "subSize": 26
+      }
     },
     {
-      "kind": "visual",
-      "title": "Running the method",
-      "media": "Diagram: signal → 2nd order → 3rd order",
-      "notes": "Longer tasks → bottleneck is human understanding → reasoning interfaces matter most. Name the tools.",
-      "id": "slide-3-3"
+      "kind": "demo",
+      "title": "Plan mode today",
+      "sub": "Forty multiple-choice questions, then a wall of Markdown.",
+      "media": "Terminal plan-mode interview cycling through recommended options into a long Markdown plan",
+      "mediaSrc": "assets/reused/plan-mode-questions.mp4",
+      "mediaType": "video",
+      "notes": "When you or I start planning with an agent today, we’re in our CLI or desktop app of choice, alone, and we usually begin in some kind of plan mode or with the /grill-me skill enabled, and then proceed to answer 40 multiple-choice questions.\n\nWe get tired somewhere around question eight and just start picking option A, the recommended option — maybe because we don't fully understand the question, or because we’re being asked about something complex that we have no way to reason about in this interface.\n\nEventually, the agent stops asking questions and gives me a huge wall of Markdown to read. Then it asks: do you approve this plan, yes or no? I can’t pause on any of the questions and say, we need to go deeper on this, or ask an agent to research or prototype this. And anything I decide, the agent treats as if it’s written in blood. It’s also strangely private — my coworkers and I can't see each other's plans or debate them.",
+      "id": "slide-3-2b",
+      "layout": "stack",
+      "style": {
+        "titleSize": 44,
+        "subSize": 20
+      },
+      "boxes": {
+        "sub": {
+          "w": 900
+        }
+      }
     },
     {
       "kind": "text",
-      "title": "Bet 1: hard decisions need thicker interfaces",
-      "notes": "The worked example, in depth. Generative UI folds in here.",
-      "id": "slide-3-4"
+      "title": "Bet 1:\nhard decisions need\nthicker interfaces",
+      "notes": "Our first bet — and the worked example we'll go deep on. Generative UI folds right in here.\n\nMost problems will be served by a pre-established interface; some will need a bespoke one generated on the fly. Either way it's built for one decision, from high-quality primitives.",
+      "id": "slide-3-4",
+      "layout": "center",
+      "themeRole": "transition",
+      "style": {
+        "titleSize": 72
+      }
     },
     {
       "kind": "visual",
-      "title": "Chat is the door, not the room",
-      "media": "Screenshot: GitHub Desktop",
-      "notes": "A flexible way in, and what the market wants today. Credit Desktop; don't critique it.",
-      "id": "slide-3-5"
+      "title": "Chat is an easy entry point,\nbut not the end point",
+      "media": "Screenshot: GitHub Desktop threads and chat",
+      "notes": "Chat is flexible, which makes it a good entry point, and threads and chat are what the market is asking for today.\n\nCredit the Desktop team here — don't critique it (and credit Desktop projects in Bet 2). Chat is the doorway in, not the right room for complex decisions with large knock-on effects.",
+      "id": "slide-3-5",
+      "layout": "stack",
+      "style": {
+        "titleSize": 48
+      }
     },
     {
       "kind": "visual",
       "title": "We see agents through a keyhole",
-      "media": "Illustration: keyhole",
-      "notes": "And we show humans and agents the same artefacts. From Planning with Agents.",
-      "id": "slide-3-6"
+      "media": "Keyhole illustration from Planning with Agents (after Lucy Suchman)",
+      "mediaSrc": "assets/reused/keyhole.png",
+      "mediaType": "image",
+      "notes": "Lucy Suchman did a famous 1983 Xerox PARC study where two PhD researchers struggled with an 'intelligent' copier. She says it’s as if both sides were looking at each other through a keyhole.\n\nThis doesn’t feel all that different to me than how we interface with agents. Of course our interfaces have come a very long way since physical buttons and small screens, but it still feels like posting little text messages through an input box — passing notes between two very different worlds.\n\nHumans live in a world of embodiment, physical space, rich visuals, colour, gesture, emotion, society and culture. Agents live in a world of vectors, weights, rewards, statistical probability and gradient descent. Neither world is fully legible to the other.",
+      "id": "slide-3-6",
+      "layout": "media-bleed",
+      "background": "#0c0a08"
+    },
+    {
+      "kind": "visual",
+      "title": "We show humans and agents the same files",
+      "media": "Illustration: human and terminal mediated by the same lengthy Markdown plan",
+      "mediaSrc": "assets/reused/same-markdown.png",
+      "mediaType": "image",
+      "notes": "Our current boundary objects with agents are things like plans, prompts, skills, and AGENTS.md files. And they work okay… but they’re mostly designed for the agent’s way of seeing the world; they optimise the agent’s performance.\n\nWe currently show humans and agents the exact same Markdown files and expect it to work equally well for both of us. Agents can happily consume walls of text, stacks of tool calls, and debug logs. But for humans, reading all of that is slow, tiring, and expensive.\n\nWe are making humans adapt to the agent’s ideal ways of working, rather than making boundary objects (Star & Griesemer) that adapt to both sides.",
+      "id": "slide-3-6b",
+      "background": "#f4ece5",
+      "style": {
+        "titleSize": 46
+      },
+      "layout": "center"
+    },
+    {
+      "kind": "visual",
+      "title": "Our interfaces are very thin",
+      "media": "Illustration: human and terminal separated by a paper-thin interface",
+      "mediaSrc": "assets/reused/thin-interface.png",
+      "mediaType": "image",
+      "notes": "Another way to put this is that our interfaces between humans and agents are very thin. There's not a lot of translation between what humans see and what agents see.",
+      "id": "slide-3-6c",
+      "layout": "center",
+      "background": "#f5ede6",
+      "style": {
+        "titleSize": 46
+      }
+    },
+    {
+      "kind": "visual",
+      "title": "They need to get thicker",
+      "media": "Illustration: human and terminal separated by thick layers of human-legible diagrams",
+      "mediaSrc": "assets/reused/thick-interface.png",
+      "mediaType": "image",
+      "notes": "I think they need to get thicker in the sense that we need to use the relatively cheap and infinite labour of agents to construct rich layers of translation that serve humans really well.\n\nThe agent is not the prioritised party in this interaction. We are. The agent should be doing far more labour for human benefit.\n\nWriting is only about 5,000 years old, whereas our complex visual systems go back more than 500 million years. Visual representations map complex data to colours and shapes and space — moving the work out of working memory and into the world.",
+      "id": "slide-3-6d",
+      "layout": "center",
+      "background": "#f3ece6",
+      "style": {
+        "titleSize": 46
+      }
     },
     {
       "kind": "text",
-      "title": "Decisions and reports, not chats",
-      "notes": "The core idea of bet 1. Agents should do the labour of building interfaces for human reasoning.",
-      "id": "slide-3-7"
+      "title": "Decisions and reports,\nnot chats",
+      "sub": "Agents should do the labour of building interfaces for human reasoning.",
+      "notes": "The core idea of Bet 1: we should be working with decisions and reports from agents, not chats. Agents should choose the best format for their work and construct rich interfaces for human reasoning.\n\nBetter boundary objects should make relationships visible, let us manipulate the plan directly, and give people a shared thing to point at and discuss. That’s a concrete way to reduce the cognitive load of working with agents.",
+      "id": "slide-3-7",
+      "layout": "center",
+      "style": {
+        "titleSize": 64,
+        "subSize": 26
+      }
+    },
+    {
+      "kind": "visual",
+      "title": "Make contact with reality before handoff",
+      "media": "Tabletop illustration of three built approach variants laid out for comparison",
+      "mediaSrc": "assets/reused/reconnaissance-tabletop.png",
+      "mediaType": "image",
+      "notes": "By the time we hand the plan over, it should already have made meaningful contact with the important parts of reality.\n\nPlanning agents already search the codebase, read files, and trace dependencies. But they currently stop at observation — predicting which implementation will work without making prototypes, running them, or comparing them based on outcomes.\n\nThey could instead do more upfront legwork of splitting subagents up onto multiple git branches, implementing many approaches at once, and evaluating the results while the human is still in the loop. (Cut this slide if tight on time.)",
+      "id": "slide-3-7b",
+      "layout": "media-bleed",
+      "background": "#daa679"
     },
     {
       "kind": "demo",
-      "title": "Demo: thicker interfaces",
-      "media": "Clips: shadow tuner, state machine, retry report",
-      "notes": "Reuse from Planning with Agents. Pick two if time is tight.",
-      "id": "slide-3-8"
+      "title": "Demo: Shadows systems",
+      "sub": "Crisp, soft, or pronounced?",
+      "media": "Shadow tuner demo connected to a live app with shadow and motion controls",
+      "mediaSrc": "assets/reused/shadow-interface.mp4",
+      "mediaType": "video",
+      "notes": "Here’s a planning agent in a terminal helping me develop a set of consistent shadows for my design system. It offers me three text options: do you want the shadows to be crisp, soft, or pronounced? Impossible to make an informed decision in a CLI — I don't know what my current shadows look like, or what those options look like.\n\nObviously, for the shape of this problem, I need an interface like this. Connected to my live app, showing the actual shadows in the system. I can directly manipulate colour and intensity, adjust card hover easing and speed, and save that decision back to the plan. Note that the number of options available to me here is exponentially more than three.\n\n(Pick two of these demos if time is tight — shadow tuner + retry report cover the widest range.)",
+      "id": "slide-3-8",
+      "layout": "media-bleed",
+      "style": {
+        "titleSize": 44,
+        "subSize": 20
+      }
+    },
+    {
+      "kind": "demo",
+      "title": "Demo: State machines",
+      "sub": "You cannot ask a question about the state you forgot.",
+      "media": "Interactive video-player state machine simulation revealing a missing buffering state",
+      "mediaSrc": "assets/reused/state-machine.mp4",
+      "mediaType": "video",
+      "notes": "Visual problems naturally lend themselves to interactive interfaces — what about more abstract logic problems?\n\nI was debugging a mess with a video player and a reducer, answering increasingly complex questions in the CLI. Not the right interface for the problem. A state machine lets me see and explore all the possible states of the component, see what happens when I add different transitions, and find out what’s happening with the buffering loop.\n\nYou cannot ask a question about the state you forgot. We can get agents to build this kind of exploration on the fly to bring the important parts of reality forward into planning, rather than letting the agent encounter them later on the journey alone.",
+      "id": "slide-3-8b",
+      "layout": "media-bleed",
+      "style": {
+        "titleSize": 44,
+        "subSize": 20
+      }
+    },
+    {
+      "kind": "demo",
+      "title": "Demo: Branching prototypes and reports",
+      "sub": "Retry logic across 60 call sites.",
+      "media": "Retry logic options report comparing three approaches across 60 call sites and latency metrics",
+      "mediaSrc": "assets/reused/retry-report.mp4",
+      "mediaType": "video",
+      "notes": "I was working on retry logic, and the agent asked me to choose between an options object, a wrapper function, or a client policy — impossible to reason about the repercussions from a CLI.\n\nSo I had the agent try all three and build an interactive report on how it would work across 60 call sites (prototype fixture data):\n- Option A covers all 60. Most changes are mechanical, 8 need a judgment call.\n- Option B also covers all 60, but 16 silently change their behaviour.\n- Option C initially looks easiest — only 14 mechanical changes — until you realise the other 46 call sites are unsupported.\n\nPaired with measurable metrics like recovery P95 and amplification, Option A is clearly the right choice.",
+      "id": "slide-3-8c",
+      "layout": "media-only",
+      "style": {
+        "titleSize": 44,
+        "subSize": 20
+      }
     },
     {
       "kind": "demo",
       "title": "Demo: an agent builds a decision interface",
-      "media": "Notification batching",
-      "notes": "A simulated day of notifications, a batching-window slider, interruptions per person. Bespoke interface, not a chat reply.",
-      "id": "slide-3-9"
+      "media": "Notification batching decision interface (new build)",
+      "notes": "New prototype to build: an agent takes one specific problem and returns a bespoke decision interface instead of a chat reply.\n\nExample on an invented product: batching notifications — a simulated day of notifications, a batching-window slider, and interruptions per person per day (check whether the Margin storyboard synthetic notification logs can be reused).",
+      "id": "slide-3-9",
+      "layout": "stack",
+      "style": {
+        "titleSize": 44
+      }
     },
     {
       "kind": "demo",
       "title": "Demo: before and after",
-      "media": "Collapse 40 greys into 8 tokens",
-      "notes": "Chat reply, then the interface, then its primitives labelled. Invented product, not Primer. Tokens as primitives set up section 4.",
-      "id": "slide-3-10"
+      "media": "Collapse 40 greys into 8 tokens: chat reply → rich interface → primitives labelled (new build)",
+      "notes": "New prototype to build (invented product, not Primer, so nobody checks the numbers):\n- View 1: the decision as a long chat message.\n- View 2: swatch clusters to merge, live count of affected components, contrast pass or fail, before-and-after screens.\n- View 3: the same interface with each component outlined and named as a primitive.\n\nTokens as primitives sets up Section 4.",
+      "id": "slide-3-10",
+      "layout": "stack",
+      "style": {
+        "titleSize": 44
+      }
     },
     {
       "kind": "visual",
       "title": "Agents can't draw yet",
-      "media": "Screenshot: a failed diagram",
-      "notes": "Visual reasoning is the blocker. Dated bet: fixed in one or two model generations. Benchmark results beat one screenshot.",
-      "id": "slide-3-11"
+      "media": "Screenshot or benchmark results: agents failing at visual explanation",
+      "notes": "The challenge between us and this more beautiful world of working in rich interfaces is that agents aren't good at making visual explanations right now.\n\nCertainly not without me heavily hand-holding and essentially designing all of these examples myself.\n\nAnd secondly, we’d have to be strategic about inference time so I’m not waiting ages for these explorations — we’d need agents working in parallel, 5 steps ahead, making this while I’m answering other questions.\n\nState the timing as a dated bet (just like Section 2 says): fixed within one or two model generations. Benchmark results beat one screenshot.",
+      "id": "slide-3-11",
+      "layout": "stack",
+      "style": {
+        "titleSize": 48
+      }
     },
     {
       "kind": "visual",
-      "title": "Bet 2: one chief of staff, many agents",
-      "media": "Screenshot: Desktop projects",
-      "notes": "Credit Desktop projects. Evidence: GitHub Agent HQ mission control (Oct 2025), Cursor 2.0 (Oct 2025), Antigravity's Manager view (Nov 2025), the Codex app as a 'command center for agents' (Feb 2026), Claude Code agent teams, Addy Osmani's 'conductor to orchestrator' (Mar 2026), and the Mayor in your Gas Town post.",
-      "id": "slide-3-12"
+      "title": "Bet 2: Stepping out of threads",
+      "sub": "one chief of staff, many agents",
+      "media": "Screenshot: GitHub Desktop projects",
+      "notes": "You talk to one main agent. It spins up sub-agents, manages their progress, and builds decision-making interfaces for you.\n\nCredit the Desktop team: projects is a promising step this way. Evidence of people working this way: GitHub Agent HQ mission control (Oct 2025), Cursor 2.0 (Oct 2025), Antigravity's Manager view (Nov 2025), the Codex app as a 'command center for agents' (Feb 2026), Claude Code agent teams, Addy Osmani's 'conductor to orchestrator' (Mar 2026), and the Mayor in my Gas Town post.",
+      "id": "slide-3-12",
+      "layout": "stack",
+      "style": {
+        "titleSize": 52,
+        "subSize": 24
+      }
     },
     {
       "kind": "demo",
       "title": "Demo: chief-of-staff interfaces",
-      "media": "Clip",
-      "notes": "One main agent, sub-agent progress, decision cards.",
-      "id": "slide-3-13"
+      "media": "Clip: existing chief-of-staff prototype (one main agent, sub-agent progress, decision cards)",
+      "notes": "Record a clip of the existing prototype: one main agent, sub-agent progress, decision cards.",
+      "id": "slide-3-13",
+      "layout": "stack",
+      "style": {
+        "titleSize": 44
+      }
     },
     {
       "kind": "demo",
       "title": "Demo: Hive",
       "sub": "No one control plane to rule them all",
-      "media": "Clip",
-      "notes": "A composable ecosystem: a control plane made almost entirely of plugins. Formerly AIDE.",
-      "id": "slide-3-14"
+      "media": "Clip: Hive composable plugin control plane",
+      "notes": "It cannot be one agent control plane to rule them all; it has to be a composable ecosystem. Hive (formerly AIDE) shows a control plane composed almost entirely of plugins. Record or source clip from the Hive team.",
+      "id": "slide-3-14",
+      "layout": "stack",
+      "style": {
+        "titleSize": 44,
+        "subSize": 20
+      }
     },
     {
       "kind": "text",
-      "title": "Bet 3: collaboration first",
+      "title": "Bet 3:\ncollaboration first",
       "sub": "GitHub is collaboration.",
-      "notes": "Assume multiplayer from the start, real-time and async. Signal: coordination debt, from Zero Alignment.",
-      "id": "slide-3-15"
+      "notes": "GitHub is all about collaboration, so it should be collaboration first — both real-time and good async work, not everything live. Signal: coordination debt from Zero Alignment (merge conflicts, duplicated work, unreviewable PR stacks).\n\nWe’re social animals and learn best when we’re developing ideas with other people, questioning each other, and building up shared understanding. Most agent interfaces flatten all of this into a solo stream of text, so our visual, embodied, and social abilities sit mostly idle.",
+      "id": "slide-3-15",
+      "layout": "center",
+      "themeRole": "transition",
+      "style": {
+        "titleSize": 76,
+        "subSize": 26
+      }
+    },
+    {
+      "id": "s-048y0c",
+      "kind": "text",
+      "title": "Chopin",
+      "notes": "",
+      "layout": "center"
+    },
+    {
+      "kind": "demo",
+      "title": "Chopin",
+      "sub": "Multiplayer, real-time planning with coworkers and agents.",
+      "media": "Chopin multiplayer planning document filling in live",
+      "mediaSrc": "assets/reused/chopin-multiplayer.mp4",
+      "mediaType": "video",
+      "notes": "These kinds of rich, interactive plans are what I’m exploring in a project called Chopin — a multiplayer, real-time planning prototype that my coworker Krzysztof and I are making. It’s a very basic proof of concept and exploration space. (Cut this 5-second setup clip if you only want one Chopin slide.)",
+      "id": "slide-3-16a",
+      "layout": "media-only",
+      "style": {
+        "titleSize": 44,
+        "subSize": 20
+      },
+      "boxes": {
+        "sub": {
+          "w": 900
+        }
+      }
     },
     {
       "kind": "demo",
       "title": "Demo: deciding together in Chopin",
-      "media": "Clip",
-      "notes": "Several people, one decision. 'A very deep well of problems.' Reforge gets a mention at most.",
-      "id": "slide-3-16"
+      "media": "Chopin editor recording showing Krzysztof's prior answer and Maggie selecting an option for 'Undo on a shared canvas'",
+      "mediaSrc": "assets/reused/chopin-editor.mp4",
+      "mediaType": "video",
+      "notes": "You have your coworkers and agents writing plans together in a nice Markdown editor, but one that includes lots of interactive visuals. It’s built in MDX so we can stick prototypes, diagrams, whatever you like inline.\n\nA key part of having better decision-making interfaces is that your coworkers can see them too, debate them, collectively decide. You can see here Krzysztof answered an earlier decision, and I'm answering one now — and it records that I made this decision at this time and date.\n\nA very deep well of problems we should be exploring. (Reforge, formerly NextHub, gets a mention at most. Swap in a fresh clip if you want several people visibly debating live.)",
+      "id": "slide-3-16",
+      "layout": "stack",
+      "style": {
+        "titleSize": 44
+      }
+    },
+    {
+      "id": "s-gi5l45",
+      "kind": "text",
+      "title": "Hive and Reforge are multiplayer first",
+      "notes": "",
+      "layout": "center",
+      "style": {
+        "titleSize": 60
+      }
     },
     {
       "id": "section-4",
       "kind": "divider",
-      "title": "A practice and a problem",
+      "title": "[what goes here?] Closing questions?",
       "sub": "4",
-      "notes": "Section 4.",
+      "notes": "",
       "background": "#0f3b3a"
     },
     {
       "kind": "text",
-      "title": "The method pointed at a gap",
-      "notes": "Bridge: here's a practice, and here's a problem.",
-      "id": "slide-4-1"
+      "title": "design environments for complex thought",
+      "body": "- Hard decisions with real knock-on effects\n- Reasoning over large amounts of data\n- Designing for groups, not just individuals",
+      "notes": "Tools for thought: environments where humans can do harder kinds of thought. Not enough people are working on this.\n\nImprove the conditions for humans to think within. The human is the preferential being. The agent can and should do 1,000× more work to make the human more effective.",
+      "id": "slide-4-4",
+      "style": {
+        "titleSize": 56,
+        "bodySize": 26
+      }
     },
     {
       "kind": "text",
-      "title": "A practice",
-      "sub": "Signals log · a bet a quarter · an artefact a quarter",
-      "notes": "Alongside core work. Nobody needs to become a labs team; just keep your head up.",
-      "id": "slide-4-2"
-    },
-    {
-      "kind": "text",
-      "title": "Will this matter in six months?",
-      "notes": "Honest questions about your own work. Say core github.com work matters in the same breath.",
-      "id": "slide-4-3"
-    },
-    {
-      "kind": "text",
-      "title": "A problem worth working on",
-      "sub": "Hard decisions · lots of data · groups",
-      "notes": "Tools for thought: environments for harder thinking. Not enough people are working on this.",
-      "id": "slide-4-4"
-    },
-    {
-      "kind": "text",
-      "title": "What primitives do we need?",
-      "notes": "For decision and reasoning interfaces. One line on the role shift: pieces, systems, rules, RL, skills.",
-      "id": "slide-4-5"
+      "title": "What primitives\ndo we need?",
+      "sub": "For decision-making and reasoning interfaces.",
+      "notes": "What primitives do we need to compose powerful decision-making and reasoning interfaces? Sliders with live preview, interactive state machines, side-by-side comparison reports, inline decisions with authorship and timestamps, altitude lenses.\n\nOne quick line on the role shift (you hear this a lot already): moving from whole interfaces to the pieces, systems, and rules they're called from — plus reinforcement learning, hill climbing, skills, and reference databases.",
+      "id": "slide-4-5",
+      "layout": "center",
+      "style": {
+        "titleSize": 64,
+        "subSize": 26
+      }
     },
     {
       "kind": "visual",
-      "title": "Where does a human see the agent's way of seeing?",
-      "media": "Keyhole, reprised",
-      "notes": "Close on translation layers. Calls back to the keyhole in bet 1.",
-      "id": "slide-4-6"
+      "title": "Where am I exposing a human\nto an agent’s way of seeing?",
+      "sub": "What translation layers could the agent build?",
+      "media": "Keyhole illustration reprised",
+      "mediaSrc": "assets/reused/keyhole.png",
+      "mediaType": "image",
+      "notes": "Things to ask yourself in whatever you’re building:\n\nWhere am I exposing a human to an agent’s way of seeing? What translation layers could the agent build?\n\nHow can I optimise the environment for human understanding and deep thinking?",
+      "id": "slide-4-6",
+      "layout": "stack",
+      "style": {
+        "titleSize": 48,
+        "subSize": 24
+      }
     },
     {
       "kind": "text",
       "title": "Thank you",
-      "sub": "maggieappleton.com · githubnext.com",
-      "notes": "Q&A if there's time.",
-      "id": "slide-4-7"
+      "sub": "maggieappleton.com   githubnext.com",
+      "notes": "Thank you. Q&A if there's time. (Optional third link: githubnext.com/projects/chopin.)",
+      "id": "slide-4-7",
+      "layout": "center",
+      "themeRole": "title",
+      "style": {
+        "titleSize": 96,
+        "subSize": 22
+      }
     }
-  ]
+  ],
+  "headingFont": "family",
+  "headingStyle": {
+    "weight": 700,
+    "tracking": -0.005
+  },
+  "theme": {
+    "preset": "walnut"
+  }
 }

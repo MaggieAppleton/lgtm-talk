@@ -2,16 +2,116 @@
 import copy
 import hashlib
 import json
+import math
 import os
 from pathlib import Path
 import tempfile
 import threading
 from urllib.parse import urlsplit
 
-from theme import ROLES as THEME_ROLES
+from theme import PRESETS as THEME_PRESETS, ROLES as THEME_ROLES, SLOTS as THEME_SLOTS, is_ground, is_hex
 
 KINDS = {"title", "divider", "text", "visual", "demo"}
-TEXT_FIELDS = {"title", "sub", "body", "notes", "media", "mediaSrc", "mediaType", "background", "html", "themeRole"}
+TEXT_FIELDS = {"title", "sub", "body", "notes", "media", "mediaSrc", "mediaType", "media2", "mediaSrc2", "mediaType2",
+               "background", "html", "themeRole", "layout"}
+# Mirrors LAYOUTS and HEADING_FONTS in js/slides.js. Absent means "stack" and "allo".
+LAYOUTS = {"stack", "split-right", "split-left", "center", "media-only", "media-bleed", "two-up"}
+HEADING_FONTS = {"allo", "lyon", "family"}
+
+# Per-slide fine tuning. Mirrors STYLE_NUMBERS, STYLE_CHOICES and BOX_RANGES in js/slides.js.
+STYLE_NUMBERS = {"titleSize": (28, 160), "subSize": (14, 72), "bodySize": (14, 56), "splitRatio": (25, 75),
+                 "mediaPad": (0, 120)}
+STYLE_CHOICES = {"align": {"left", "center", "right"}, "valign": {"top", "center", "bottom"},
+                 "mediaFit": {"contain", "cover"}}
+BOX_KEYS = {"title", "sub", "body", "media", "media2"}
+BOX_RANGES = {"x": (-1280, 1280), "y": (-720, 720), "w": (120, 1280), "scale": (0.25, 2.5)}
+# Deck-wide heading tuning. Mirrors HEADING_STYLE_RANGES in js/slides.js; weight must be a whole number.
+HEADING_STYLE_RANGES = {"weight": (100, 900), "size": (36, 110), "tracking": (-0.06, 0.06), "leading": (0.85, 1.5)}
+
+
+def in_range(value, bounds):
+    """A finite number (not a bool) inside closed bounds."""
+    return (isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
+            and bounds[0] <= value <= bounds[1])
+
+
+def heading_value_ok(key, value):
+    """A valid headingStyle value: in range, and a whole number for weight (as Number.isInteger in JavaScript)."""
+    return in_range(value, HEADING_STYLE_RANGES[key]) and (key != "weight" or float(value).is_integer())
+
+
+def validate_heading_style(deck):
+    if "headingStyle" not in deck:
+        return
+    style = deck["headingStyle"]
+    if not isinstance(style, dict):
+        raise ValueError("Deck heading style must be an object.")
+    for key, value in style.items():
+        if key not in HEADING_STYLE_RANGES:
+            raise ValueError(f"Deck heading style has an unknown setting: {str(key)[:40]}.")
+        if not heading_value_ok(key, value):
+            low, high = HEADING_STYLE_RANGES[key]
+            kind = "a whole number" if key == "weight" else "a number"
+            raise ValueError(f"Deck heading style {key} must be {kind} from {low} to {high}.")
+
+
+def validate_theme(deck):
+    """deck.theme: an optional preset, palette slot overrides and role grounds (see js/theme-runtime.js)."""
+    if "theme" not in deck:
+        return
+    theme = deck["theme"]
+    if not isinstance(theme, dict):
+        raise ValueError("Deck theme must be an object.")
+    for key in theme:
+        if key not in {"preset", "palette", "grounds"}:
+            raise ValueError(f"Deck theme has an unknown setting: {str(key)[:40]}.")
+    if "preset" in theme and (not isinstance(theme["preset"], str) or theme["preset"] not in THEME_PRESETS):
+        raise ValueError(f"Deck theme preset must be one of {', '.join(THEME_PRESETS)}.")
+    for key, allowed, check, kind in (("palette", THEME_SLOTS, is_hex, "a #RRGGBB colour"),
+                                      ("grounds", THEME_ROLES, is_ground,
+                                       f"one of {', '.join(THEME_SLOTS)} or a #RRGGBB colour")):
+        if key not in theme:
+            continue
+        value = theme[key]
+        if not isinstance(value, dict):
+            raise ValueError(f"Deck theme {key} must be an object.")
+        for name, colour in value.items():
+            if name not in allowed:
+                raise ValueError(f"Deck theme {key} has an unknown entry: {str(name)[:40]}.")
+            if not check(colour):
+                raise ValueError(f"Deck theme {key} {name} must be {kind}.")
+
+
+def validate_tweaks(slide, label):
+    if "style" in slide:
+        style = slide["style"]
+        if not isinstance(style, dict):
+            raise ValueError(f"{label} style must be an object.")
+        for key, value in style.items():
+            if key in STYLE_NUMBERS:
+                if not in_range(value, STYLE_NUMBERS[key]):
+                    low, high = STYLE_NUMBERS[key]
+                    raise ValueError(f"{label} style {key} must be a number from {low} to {high}.")
+            elif key in STYLE_CHOICES:
+                if value not in STYLE_CHOICES[key]:
+                    raise ValueError(f"{label} style {key} must be one of {', '.join(sorted(STYLE_CHOICES[key]))}.")
+            else:
+                raise ValueError(f"{label} style has an unknown setting: {str(key)[:40]}.")
+    if "boxes" in slide:
+        boxes = slide["boxes"]
+        if not isinstance(boxes, dict):
+            raise ValueError(f"{label} boxes must be an object.")
+        for key, box in boxes.items():
+            if key not in BOX_KEYS:
+                raise ValueError(f"{label} boxes has an unknown element: {str(key)[:40]}.")
+            if not isinstance(box, dict):
+                raise ValueError(f"{label} box {key} must be an object.")
+            for prop, value in box.items():
+                if prop not in BOX_RANGES:
+                    raise ValueError(f"{label} box {key} has an unknown setting: {str(prop)[:40]}.")
+                if not in_range(value, BOX_RANGES[prop]):
+                    low, high = BOX_RANGES[prop]
+                    raise ValueError(f"{label} box {key} {prop} must be a number from {low} to {high}.")
 
 
 def migrate(data):
@@ -45,6 +145,10 @@ def validate(deck):
         raise ValueError("Deck version must be 2.")
     if not isinstance(deck.get("title"), str):
         raise ValueError("Deck title must be text.")
+    if "headingFont" in deck and deck["headingFont"] not in HEADING_FONTS:
+        raise ValueError("Deck heading font must be allo, lyon or family, or absent for Allo.")
+    validate_heading_style(deck)
+    validate_theme(deck)
     slides = deck.get("slides")
     if not isinstance(slides, list) or not 1 <= len(slides) <= 1000:
         raise ValueError("A deck must have between 1 and 1,000 slides.")
@@ -66,12 +170,18 @@ def validate(deck):
                 raise ValueError(f"{label} {field} must be text under 1 MB.")
         if "themeRole" in slide and slide["themeRole"] not in THEME_ROLES:
             raise ValueError(f"{label} theme role must be one of {', '.join(THEME_ROLES)}, or absent for Auto.")
-        if slide.get("mediaType") and slide["mediaType"] not in {"image", "video"}:
-            raise ValueError(f"{label} media type must be image or video.")
-        source = slide.get("mediaSrc", "")
-        if source:
-            if urlsplit(source).scheme.lower() not in {"", "https", "http"} or source.startswith("//"):
-                raise ValueError(f"{label} media must use a relative path or an HTTP(S) URL.")
+        if "layout" in slide and slide["layout"] not in LAYOUTS:
+            raise ValueError(f"{label} layout must be one of {', '.join(sorted(LAYOUTS))}, or absent for stack.")
+        if "hideText" in slide and not isinstance(slide["hideText"], bool):
+            raise ValueError(f"{label} hideText must be true or false.")
+        validate_tweaks(slide, label)
+        for slot in ("", "2"):
+            if slide.get(f"mediaType{slot}") and slide[f"mediaType{slot}"] not in {"image", "video"}:
+                raise ValueError(f"{label} media type must be image or video.")
+            source = slide.get(f"mediaSrc{slot}", "")
+            if source:
+                if urlsplit(source).scheme.lower() not in {"", "https", "http"} or source.startswith("//"):
+                    raise ValueError(f"{label} media must use a relative path or an HTTP(S) URL.")
     json.dumps(deck, allow_nan=False)
     return deck
 

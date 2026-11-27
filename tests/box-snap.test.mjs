@@ -1,0 +1,85 @@
+// Geometry and data rules for direct manipulation in focus mode (js/tweaks.js).
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { snapMove, resizeText, scaleFromDrag, screenToSlide, patchBox, patchStyle, resetTweaks, hasTweaks } from '../js/tweaks.js';
+
+test('screen deltas convert to slide px by the camera zoom', () => {
+  assert.equal(screenToSlide(50, 0.5), 100);
+  assert.equal(screenToSlide(-30, 1.5), -20);
+});
+
+test('a moved block snaps its centre to the slide centre within 8px', () => {
+  // A 200px block at x 400: its centre is at 500; moving 135 puts it at 635, 5px short of 640.
+  const r = snapMove({ x: 400, y: 100, w: 200, h: 50 }, 135, 0);
+  assert.equal(r.dx, 140);
+  assert.deepEqual(r.guides, [{ axis: 'x', at: 640 }]);
+  // 9px away is too far.
+  assert.deepEqual(snapMove({ x: 400, y: 100, w: 200, h: 50 }, 131, 0).guides, []);
+});
+
+test('edges snap to the content margins, the nearest guide wins, and both axes snap together', () => {
+  const r = snapMove({ x: 300, y: 300, w: 400, h: 100 }, -206, 4);
+  // Left edge 94 -> 88; centre 304 is nowhere near 640. Vertical centre 354 -> 360.
+  assert.equal(r.dx, -212);
+  assert.equal(r.dy, 10);
+  assert.deepEqual(r.guides, [{ axis: 'x', at: 88 }, { axis: 'y', at: 360 }]);
+  const right = snapMove({ x: 900, y: 0, w: 290, h: 40 }, 5, 0);
+  assert.equal(right.dx, 2); // right edge 1195 -> 1192
+});
+
+test('Alt (off) bypasses snapping', () => {
+  assert.deepEqual(snapMove({ x: 400, y: 100, w: 200, h: 50 }, 135, 0, { off: true }), { dx: 135, dy: 0, guides: [] });
+});
+
+test('resizing text keeps the opposite edge and snaps the dragged one', () => {
+  const rect = { x: 88, y: 100, w: 600, h: 80 };
+  assert.deepEqual(resizeText(rect, 'right', -100), { w: 500, left: 88, guide: null });
+  const left = resizeText(rect, 'left', 200);
+  assert.equal(left.w, 400);
+  assert.equal(left.left, 288);
+  // The right edge lands at 636, within 8px of the centre.
+  const snapped = resizeText(rect, 'right', -52);
+  assert.equal(snapped.w, 552);
+  assert.deepEqual(snapped.guide, { axis: 'x', at: 640 });
+  // Clamped to 120..1120.
+  assert.equal(resizeText(rect, 'right', -900).w, 120);
+  assert.equal(resizeText(rect, 'left', -900, { off: true }).w, 1120);
+  assert.equal(resizeText(rect, 'left', -900, { off: true }).left, 688 - 1120);
+});
+
+test('corner drags scale about the centre, clamped to 0.25..2.5', () => {
+  const c = { x: 640, y: 360 };
+  assert.equal(scaleFromDrag(c, { x: 740, y: 360 }, { x: 840, y: 360 }, 1), 2);
+  assert.equal(scaleFromDrag(c, { x: 740, y: 460 }, { x: 690, y: 410 }, 1.5), 0.75);
+  assert.equal(scaleFromDrag(c, { x: 740, y: 360 }, { x: 2000, y: 360 }, 1), 2.5);
+  assert.equal(scaleFromDrag(c, { x: 740, y: 360 }, { x: 641, y: 360 }, 1), 0.25);
+  assert.equal(scaleFromDrag(c, c, { x: 900, y: 360 }, 1.2), 1.2);
+});
+
+test('box patches round, clamp, drop defaults and prune empties', () => {
+  const s = { id: 'a' };
+  patchBox(s, 'title', { x: 12.345, y: -800, w: 2000 });
+  assert.deepEqual(s.boxes, { title: { x: 12.3, y: -720, w: 1280 } });
+  patchBox(s, 'media', { scale: 1.2345 });
+  assert.deepEqual(s.boxes.media, { scale: 1.23 });
+  patchBox(s, 'media', { scale: 1 });
+  assert.equal(s.boxes.media, undefined);
+  patchBox(s, 'title', { x: 0, y: null, w: null });
+  assert.equal(s.boxes, undefined);
+  patchBox(s, 'notes', { x: 5 });
+  assert.equal(s.boxes, undefined);
+});
+
+test('style patches validate choices, clamp numbers and prune; reset clears everything', () => {
+  const s = { id: 'a' };
+  patchStyle(s, { titleSize: 200, align: 'center', valign: 'middle', bodySize: 20.06 });
+  assert.deepEqual(s.style, { titleSize: 160, align: 'center', bodySize: 20.1 });
+  assert.ok(hasTweaks(s));
+  patchStyle(s, { titleSize: null, align: '', bodySize: undefined });
+  assert.equal(s.style, undefined);
+  patchBox(s, 'body', { x: 4 });
+  patchStyle(s, { mediaFit: 'cover' });
+  resetTweaks(s);
+  assert.deepEqual(s, { id: 'a' });
+  assert.equal(hasTweaks(s), false);
+});

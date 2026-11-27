@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 380" width="1088" height="380" role="img" aria-label="Four steps: read the signal, think it through, make a bet tangible, take it back" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
+<title>Four steps: read the signal, think it through, make a bet tangible, take it back</title>
+<circle cx="136.0" cy="136" r="40" fill="var(--diag-a2-soft, #CDDED6)"/>
+<text x="136.0" y="143.0" font-size="20" font-weight="600" fill="var(--diag-label, #673C34)" text-anchor="middle">01</text>
+<text x="136.0" y="228.0" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="middle">Read the signal</text>
+<text x="136.0" y="260.0" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">where capability</text>
+<text x="136.0" y="283.0" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">is moving</text>
+<path d="M198.0 136.0 H346.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M339.0 131.0 L346.0 136.0 L339.0 141.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="408.0" cy="136" r="40" fill="var(--diag-a2, #ABD3CB)"/>
+<text x="408.0" y="143.0" font-size="20" font-weight="600" fill="var(--diag-on-a2, #2B201A)" text-anchor="middle">02</text>
+<text x="408.0" y="228.0" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="middle">Think it through</text>
+<text x="408.0" y="260.0" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">tools for</text>
+<text x="408.0" y="283.0" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">speculative design</text>
+<path d="M470.0 136.0 H618.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M611.0 131.0 L618.0 136.0 L611.0 141.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="680.0" cy="136" r="40" fill="var(--diag-a3, #E0A85A)"/>
+<text x="680.0" y="143.0" font-size="20" font-weight="600" fill="var(--diag-on-a3, #2B201A)" text-anchor="middle">03</text>
+<text x="680.0" y="228.0" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="middle">Make a bet tangible</text>
+<text x="680.0" y="260.0" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">running the method</text>
+<text x="680.0" y="283.0" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">on our field</text>
+<path d="M742.0 136.0 H890.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" stroke-linecap="round" fill="none"/><path d="M883.0 131.0 L890.0 136.0 L883.0 141.0" stroke="var(--diag-line, #A59D95)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+<circle cx="952.0" cy="136" r="40" fill="var(--diag-a1, #673C34)"/>
+<text x="952.0" y="143.0" font-size="20" font-weight="600" fill="var(--diag-on-a1, #EFEAE1)" text-anchor="middle">04</text>
+<text x="952.0" y="228.0" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="middle">Take it back</text>
+<text x="952.0" y="260.0" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">a practice</text>
+<text x="952.0" y="283.0" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">and a problem</text>
+</svg>

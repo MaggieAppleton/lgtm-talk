@@ -2,11 +2,114 @@
 // presentation all build their <section> from renderSection(), so every
 // preview matches what the audience sees. Theme roles, grounds, grain and marks come from js/theme.js.
 
-import { themeOf, decorMarkup, runtime, THEME } from './theme.js';
+import { themeOf, decorMarkup, runtime, activeTheme, settleMarks } from './theme.js';
 
 export const KINDS = ['title', 'divider', 'text', 'visual', 'demo'];
 export const KIND_LABELS = { title: 'Title', divider: 'Divider', text: 'Text', visual: 'Visual', demo: 'Demo' };
 export const SLIDE_W = 1280;
+
+// Composition presets. Absent means 'stack'. Dividers always stack. build.py layout_of() and text_hidden() mirror
+// these; tests/test_deck.py compares them.
+export const LAYOUTS = ['stack', 'split-right', 'split-left', 'center', 'media-only', 'media-bleed', 'two-up'];
+export const LAYOUT_LABELS = {
+  stack: 'Stack', 'split-right': 'Split R', 'split-left': 'Split L', center: 'Center',
+  'media-only': 'Image', 'media-bleed': 'Bleed', 'two-up': 'Two-up',
+};
+// These never show text on the slide, whatever hideText says.
+export const TEXTLESS_LAYOUTS = ['media-only', 'media-bleed'];
+export const HEADING_FONTS = ['allo', 'lyon', 'family'];
+
+export function layoutOf(slide) {
+  if (slide.kind === 'divider') return 'stack';
+  return LAYOUTS.includes(slide.layout) ? slide.layout : 'stack';
+}
+
+// Hidden text stays in the data (and in the markup, visually hidden) for canvas labels and screen readers.
+export function textHidden(slide) {
+  if (slide.kind === 'divider') return false;
+  return slide.hideText === true || TEXTLESS_LAYOUTS.includes(layoutOf(slide));
+}
+
+export function headingFontOf(deck) {
+  return HEADING_FONTS.includes(deck?.headingFont) ? deck.headingFont : 'allo';
+}
+
+// --- deck heading style: deck.headingStyle ------------------------------------------------------------------
+// Optional deck-wide heading weight, content size (px), tracking (em) and leading. deck.py validates the same
+// ranges; build.py heading_style_vars() mirrors headingStyleVars(). Only validated numbers reach CSS.
+export const HEADING_STYLE_RANGES = { weight: [100, 900], size: [36, 110], tracking: [-0.06, 0.06], leading: [0.85, 1.5] };
+
+// Each face's real weights (null: a variable axis) and the defaults css/talk.css gives it (content size and leading).
+export const HEADING_FACES = {
+  allo: { weights: null, weightRange: [300, 900], weight: 650, size: 60, tracking: -0.012, leading: 1.08 },
+  lyon: { weights: [[400, 'Regular'], [600, 'Semibold'], [700, 'Bold'], [900, 'Black']], weight: 400, size: 60, tracking: -0.02, leading: 1.05 },
+  family: { weights: [[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [700, 'Bold'], [800, 'Heavy'], [900, 'Black']], weight: 400, size: 60, tracking: -0.02, leading: 1.06 },
+};
+
+const validHeadingValue = (key, v) => inRange(v, HEADING_STYLE_RANGES[key]) && (key !== 'weight' || Number.isInteger(v));
+
+// The valid part of deck.headingStyle, keys in a fixed order.
+export function headingStyleOf(deck) {
+  const hs = deck?.headingStyle && typeof deck.headingStyle === 'object' ? deck.headingStyle : {};
+  const out = {};
+  for (const key of Object.keys(HEADING_STYLE_RANGES)) if (validHeadingValue(key, hs[key])) out[key] = hs[key];
+  return out;
+}
+
+// Custom properties for .reveal (or the editor's #app), in a fixed order.
+export function headingStyleVars(deck) {
+  const hs = headingStyleOf(deck);
+  const out = [];
+  if ('weight' in hs) out.push(['--heading-weight', cssNumber(hs.weight, 0)]);
+  if ('size' in hs) out.push(['--heading-content-size', `${cssNumber(hs.size)}px`]);
+  if ('tracking' in hs) out.push(['--heading-tracking', `${cssNumber(hs.tracking, 3)}em`]);
+  if ('leading' in hs) {
+    const leading = cssNumber(hs.leading, 3);
+    out.push(['--heading-content-leading', leading], ['--heading-title-leading', leading]);
+  }
+  return out;
+}
+
+// The weight a face can actually show: a discrete face takes its nearest real weight (the lighter on a tie);
+// Allo clamps to its axis and rounds to 10.
+export function fitHeadingWeight(font, weight) {
+  const face = HEADING_FACES[font] || HEADING_FACES.allo;
+  if (!face.weights) return Math.min(face.weightRange[1], Math.max(face.weightRange[0], Math.round(weight / 10) * 10));
+  let best = face.weights[0][0];
+  for (const [w] of face.weights) if (Math.abs(w - weight) < Math.abs(best - weight)) best = w;
+  return best;
+}
+
+// Set or clear headingStyle keys on a deck in place, for `font`. null removes a key, as does a value equal to the
+// face's default; numbers are clamped and rounded (weight fitted to the face). An empty object is removed.
+export function patchHeadingStyle(deck, patch, font = headingFontOf(deck)) {
+  const face = HEADING_FACES[font] || HEADING_FACES.allo;
+  const hs = { ...headingStyleOf(deck) };
+  for (const [key, raw] of Object.entries(patch)) {
+    if (!HEADING_STYLE_RANGES[key]) continue;
+    const value = raw == null || raw === '' ? null : Number(raw);
+    if (value == null || !Number.isFinite(value)) { delete hs[key]; continue; }
+    const [lo, hi] = HEADING_STYLE_RANGES[key];
+    const places = { weight: 0, size: 1, tracking: 3, leading: 3 }[key];
+    const f = 10 ** places;
+    let v = Math.floor(Math.min(hi, Math.max(lo, value)) * f + 0.5) / f + 0;
+    if (key === 'weight') v = fitHeadingWeight(font, v);
+    if (v === face[key]) delete hs[key];
+    else hs[key] = v;
+  }
+  if (Object.keys(hs).length) deck.headingStyle = hs;
+  else delete deck.headingStyle;
+}
+
+// Switch the deck's heading face, keeping its heading style where the new face can show it: an unavailable
+// weight moves to the nearest real one, and values that match the new face's defaults are dropped.
+export function setHeadingFace(deck, font) {
+  const style = headingStyleOf(deck);
+  if (font === 'allo') delete deck.headingFont;
+  else deck.headingFont = font;
+  delete deck.headingStyle;
+  patchHeadingStyle(deck, style, font);
+}
 export const SLIDE_H = 720;
 
 // Headings stay plain text in the deck. Only matched single asterisks mark
@@ -35,14 +138,101 @@ export function dividerNumbers(slides) {
   return nums;
 }
 
-export function mediaTypeOf(slide) {
-  if (!slide.mediaSrc) return null;
-  if (slide.mediaType === 'image' || slide.mediaType === 'video') return slide.mediaType;
-  return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(slide.mediaSrc) ? 'video' : 'image';
+// slot '' is the main media; slot '2' is the second one used by the two-up layout.
+export function mediaTypeOf(slide, slot = '') {
+  const src = slide[`mediaSrc${slot}`];
+  if (!src) return null;
+  const type = slide[`mediaType${slot}`];
+  if (type === 'image' || type === 'video') return type;
+  return /\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(src) ? 'video' : 'image';
 }
 
 export function hasMedia(slide) {
-  return Boolean(slide.media || slide.mediaSrc || slide.html);
+  if (slide.kind === 'divider') return false;
+  return layoutOf(slide) === 'two-up' || Boolean(slide.media || slide.mediaSrc || slide.html);
+}
+
+// Section classes after k-<kind> (and divider): composition, hidden text, media. build.py emits the same.
+export function layoutClasses(slide) {
+  if (slide.kind === 'divider') return [];
+  return [`layout-${layoutOf(slide)}`, textHidden(slide) && 'text-hidden', hasMedia(slide) && 'has-media'].filter(Boolean);
+}
+
+// --- fine tuning: slide.style and slide.boxes ---------------------------------------------------------------
+// Optional per-slide sizes, alignment and media fit (style), and per-element offsets, widths and scale (boxes).
+// deck.py validates the same ranges; build.py style_vars(), style_classes() and box_vars() mirror these.
+// Only validated numbers reach CSS, formatted by cssNumber(); strings are never interpolated.
+
+export const STYLE_NUMBERS = { titleSize: [28, 160], subSize: [14, 72], bodySize: [14, 56], splitRatio: [25, 75], mediaPad: [0, 120] };
+export const STYLE_CHOICES = { align: ['left', 'center', 'right'], valign: ['top', 'center', 'bottom'], mediaFit: ['contain', 'cover'] };
+export const BOX_KEYS = ['title', 'sub', 'body', 'media', 'media2'];
+export const BOX_RANGES = { x: [-1280, 1280], y: [-720, 720], w: [120, 1280], scale: [0.25, 2.5] };
+const SPLITS = ['split-right', 'split-left'];
+
+export const inRange = (v, [lo, hi]) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+
+// Round half up to `places` decimals, without negative zero. build.py css_number() does the same arithmetic.
+export function cssNumber(v, places = 1) {
+  const f = 10 ** places;
+  return String(Math.floor(v * f + 0.5) / f + 0);
+}
+
+// Section custom properties, in a fixed order. Dividers only take the title size.
+export function styleVars(slide) {
+  const st = slide.style && typeof slide.style === 'object' ? slide.style : {};
+  const out = [];
+  const num = (key, prop, unit) => { if (inRange(st[key], STYLE_NUMBERS[key])) out.push([prop, cssNumber(st[key]) + unit]); };
+  num('titleSize', '--slide-title-size', 'px');
+  if (slide.kind === 'divider') return out;
+  num('subSize', '--slide-sub-size', 'px');
+  num('bodySize', '--slide-body-size', 'px');
+  if (SPLITS.includes(layoutOf(slide))) num('splitRatio', '--slide-split', '%');
+  if (hasMedia(slide)) num('mediaPad', '--slide-media-pad', 'px');
+  return out;
+}
+
+// Section classes for alignment and media fit, after the layout classes.
+export function styleClasses(slide) {
+  if (slide.kind === 'divider' || !slide.style || typeof slide.style !== 'object') return [];
+  const st = slide.style;
+  const pick = (key, prefix) => (STYLE_CHOICES[key].includes(st[key]) ? `${prefix}-${st[key]}` : null);
+  return [pick('align', 'align'), pick('valign', 'valign'), hasMedia(slide) && pick('mediaFit', 'fit')].filter(Boolean);
+}
+
+// The valid part of one element's box, or null.
+export function boxOf(slide, key) {
+  const box = slide.boxes && typeof slide.boxes === 'object' ? slide.boxes[key] : null;
+  if (!box || typeof box !== 'object') return null;
+  const out = {};
+  for (const prop of Object.keys(BOX_RANGES)) if (inRange(box[prop], BOX_RANGES[prop])) out[prop] = box[prop];
+  return Object.keys(out).length ? out : null;
+}
+
+// Element custom properties and classes for a box: offsets and width in px, scale to two decimals.
+export function boxVars(slide, key) {
+  const box = boxOf(slide, key);
+  if (!box) return [];
+  const out = [];
+  if ('x' in box) out.push(['--box-x', `${cssNumber(box.x)}px`]);
+  if ('y' in box) out.push(['--box-y', `${cssNumber(box.y)}px`]);
+  if ('w' in box) out.push(['--box-w', `${cssNumber(box.w)}px`]);
+  if ('scale' in box) out.push(['--box-scale', cssNumber(box.scale, 2)]);
+  return out;
+}
+
+export function boxClasses(slide, key) {
+  const box = boxOf(slide, key);
+  if (!box) return [];
+  return ['has-box', 'w' in box && 'box-w'].filter(Boolean);
+}
+
+function applyBox(node, slide, key) {
+  if (!node) return node;
+  const classes = boxClasses(slide, key);
+  if (!classes.length) return node;
+  node.classList.add(...classes);
+  for (const [prop, value] of boxVars(slide, key)) node.style.setProperty(prop, value);
+  return node;
 }
 
 // --- colour -----------------------------------------------------------------
@@ -55,7 +245,7 @@ export function isValidColor(color) {
 // teal defaults count as no custom colour.
 export function backgroundOf(slide) {
   const theme = themeOf(slide, KINDS.includes(slide.kind) ? slide.kind : 'text');
-  return theme.custom && isValidColor(theme.background) ? theme.background : THEME.roles[theme.role].bg;
+  return theme.custom && isValidColor(theme.background) ? theme.background : activeTheme().roles[theme.role].bg;
 }
 
 export const isDark = (color) => runtime.isDark(color);
@@ -90,6 +280,128 @@ function renderBody(text) {
   return wrap;
 }
 
+// --- curated diagrams ------------------------------------------------------------------
+// Repo diagrams (assets/diagrams/<name>.svg) are inlined so their var(--diag-*) colours and --font-slide follow
+// the deck theme live. Only that exact path shape is trusted; any other SVG (an upload, a remote URL) stays an
+// <img>, where it cannot script or read the page. build.py is_diagram_svg() and inline_diagram() mirror this.
+export const DIAGRAM_SVG = /^assets\/diagrams\/[a-z0-9-]+\.svg$/;
+export const isDiagramSvg = (src) => typeof src === 'string' && DIAGRAM_SVG.test(src);
+
+// src -> { svg: sanitised <svg> to clone, or null while loading or after a failure; load: the in-flight promise }.
+const diagramCache = new Map();
+
+// Parse and defensively clean a curated SVG: no scripts, foreign content, event handlers or external links.
+function sanitiseDiagram(text) {
+  const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+  const svg = doc.documentElement;
+  if (!svg || svg.localName !== 'svg' || doc.querySelector('parsererror')) return null;
+  for (const el of svg.querySelectorAll('script, foreignObject, iframe, object, embed')) el.remove();
+  for (const el of [svg, ...svg.querySelectorAll('*')]) {
+    for (const { name, value } of [...el.attributes]) {
+      const link = /(^|:)href$/i.test(name) && !/^(#|data:image\/(png|jpe?g|gif|webp);)/i.test(value.trim());
+      if (/^on/i.test(name) || link) el.removeAttribute(name);
+    }
+  }
+  return document.importNode(svg, true);
+}
+
+function loadDiagram(src) {
+  let entry = diagramCache.get(src);
+  if (!entry) {
+    entry = { svg: null, load: null };
+    entry.load = fetch(src)
+      .then((r) => (r.ok ? r.text() : Promise.reject(new Error(`${src}: ${r.status}`))))
+      .then((text) => { entry.svg = sanitiseDiagram(text); return entry.svg; })
+      .catch(() => { diagramCache.delete(src); return null; });
+    diagramCache.set(src, entry);
+  }
+  return entry.load;
+}
+
+// A fresh copy of a cached diagram for one frame. With a slide label the frame carries the accessible name.
+function inlineDiagram(svg, label) {
+  const copy = svg.cloneNode(true);
+  copy.classList.add('diagram-inline');
+  if (label) copy.setAttribute('aria-hidden', 'true');
+  return copy;
+}
+
+// Swap a frame's placeholder <img> for the inline diagram once it has loaded. Without DOMParser (tests' tiny DOM)
+// or on failure the <img> stays, which still shows the Walnut fallbacks.
+function mountDiagram(frame, img, src, label) {
+  if (typeof DOMParser === 'undefined' || typeof fetch !== 'function') return;
+  loadDiagram(src).then((svg) => {
+    if (!svg || img.parentNode !== frame) return;
+    img.replaceWith(inlineDiagram(svg, label));
+    const section = frame.closest('section');
+    if (section?.isConnected) settleMarks(section);
+  });
+}
+
+// --- media -------------------------------------------------------------------------
+// One media slot: custom HTML (main slot only; it wins over media), an image or video, or a labelled placeholder.
+// With `always`, an empty slot still renders a placeholder (two-up keeps both halves visible).
+
+function mediaSlot(slide, slot, ctx, always) {
+  if (!slot && slide.html) {
+    const custom = document.createElement('div');
+    custom.className = 'custom-html';
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', '');
+    frame.title = slide.media || 'Slide visual';
+    frame.srcdoc = '<style>html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif;}*{box-sizing:border-box;}</style>' + slide.html;
+    custom.append(frame);
+    return custom;
+  }
+  const src = slide[`mediaSrc${slot}`];
+  const label = slide[`media${slot}`];
+  const type = mediaTypeOf(slide, slot);
+  if (type) {
+    const frame = document.createElement('div');
+    frame.className = `media-frame ${type}`;
+    if (type === 'video') {
+      const v = document.createElement('video');
+      v.src = src;
+      v.playsInline = true;
+      v.muted = ctx.mode !== 'present';
+      v.preload = 'metadata';
+      if (ctx.mode === 'present') v.controls = true;
+      if (label) v.setAttribute('aria-label', label);
+      frame.append(v);
+    } else {
+      const diagram = isDiagramSvg(src);
+      if (diagram) {
+        frame.classList.add('diagram-svg');
+        if (label) { frame.setAttribute('role', 'img'); frame.setAttribute('aria-label', label); }
+      }
+      const cached = diagram && diagramCache.get(src)?.svg;
+      if (cached) frame.append(inlineDiagram(cached, label));
+      else {
+        const img = document.createElement('img');
+        img.src = src;
+        img.alt = label || '';
+        img.decoding = 'async';
+        img.draggable = false;
+        frame.append(img);
+        if (diagram) mountDiagram(frame, img, src, label);
+      }
+    }
+    return frame;
+  }
+  if (!label && !always) return null;
+  const demo = slide.kind === 'demo';
+  const ph = document.createElement('div');
+  ph.className = `media ${demo ? 'demo' : 'visual'}${label ? '' : ' is-empty'}`;
+  const tag = document.createElement('span');
+  tag.className = 'tag';
+  tag.textContent = demo ? 'Demo video' : 'Visual';
+  const text = document.createElement('span');
+  text.dataset.field = `media${slot}`;
+  text.textContent = label || '';
+  ph.append(tag, text);
+  return ph;
+}
+
 // --- main renderer --------------------------------------------------------------
 
 /**
@@ -101,22 +413,24 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   const kind = KINDS.includes(slide.kind) ? slide.kind : 'text';
   const s = document.createElement('section');
   const theme = themeOf(slide, kind);
-  const media = kind !== 'divider' && hasMedia(slide);
+  const flat = { ...slide, kind };
   s.className = [
     `k-${kind}`,
     kind === 'divider' && 'divider',
-    media && 'has-media',
+    ...layoutClasses(flat),
+    ...styleClasses(flat),
     ...theme.classes,
   ].filter(Boolean).join(' ');
   s.dataset.slideId = slide.id;
   s.dataset.themeRole = theme.role;
   s.dataset.backgroundColor = theme.background;
   if (theme.custom) s.style.setProperty('--slide-bg', theme.background);
+  for (const [prop, value] of styleVars(flat)) s.style.setProperty(prop, value);
   // Same trusted, generated markup as build.py: background, marks and grain, under the text.
   s.insertAdjacentHTML('afterbegin', decorMarkup(theme));
-  runtime.applyCustom(s);
+  runtime.applyCustom(s, activeTheme());
 
-  const el = (tag, cls, field, text) => {
+  const el = (tag, cls, field, text, parent = s) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
     if (field) n.dataset.field = field;
@@ -124,70 +438,31 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
       if (field === 'title') renderHeading(n, text);
       else n.textContent = text;
     }
-    s.append(n);
+    parent.append(n);
     return n;
   };
 
   if (kind === 'divider') {
     // A divider's subtitle is its kicker (the migrated deck stores the section
     // number there); with no subtitle it shows its position among dividers.
-    el('p', 'num', slide.sub ? 'sub' : null, slide.sub || String(ctx.number ?? ''));
-    el('h2', null, 'title', slide.title || '');
+    applyBox(el('p', 'num', slide.sub ? 'sub' : null, slide.sub || String(ctx.number ?? '')), flat, 'sub');
+    applyBox(el('h2', null, 'title', slide.title || ''), flat, 'title');
   } else {
-    el(kind === 'title' ? 'h1' : 'h2', null, 'title', slide.title || '');
-    if (slide.sub) el('p', 'sub', 'sub', slide.sub);
+    // Text sits in one wrapper so split and centred compositions can place it as a block.
+    const copy = el('div', textHidden(flat) ? 'slide-copy is-hidden' : 'slide-copy');
+    applyBox(el(kind === 'title' ? 'h1' : 'h2', null, 'title', slide.title || '', copy), flat, 'title');
+    if (slide.sub) applyBox(el('p', 'sub', 'sub', slide.sub, copy), flat, 'sub');
     if (slide.body) {
       const b = renderBody(slide.body);
       b.dataset.field = 'body';
-      s.append(b);
+      copy.append(applyBox(b, flat, 'body'));
     }
-  }
-
-  if (slide.html) {
-    const custom = document.createElement('div');
-    custom.className = 'custom-html';
-    const frame = document.createElement('iframe');
-    frame.setAttribute('sandbox', '');
-    frame.title = slide.media || 'Slide visual';
-    frame.srcdoc = '<style>html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif;}*{box-sizing:border-box;}</style>' + slide.html;
-    custom.append(frame);
-    s.append(custom);
-  }
-
-  if (kind !== 'divider' && !slide.html) {
-    const type = mediaTypeOf(slide);
-    if (type) {
-      const frame = document.createElement('div');
-      frame.className = `media-frame ${type}`;
-      if (type === 'video') {
-        const v = document.createElement('video');
-        v.src = slide.mediaSrc;
-        v.playsInline = true;
-        v.muted = ctx.mode !== 'present';
-        v.preload = 'metadata';
-        if (ctx.mode === 'present') v.controls = true;
-        if (slide.media) v.setAttribute('aria-label', slide.media);
-        frame.append(v);
-      } else {
-        const img = document.createElement('img');
-        img.src = slide.mediaSrc;
-        img.alt = slide.media || '';
-        img.decoding = 'async';
-        img.draggable = false;
-        frame.append(img);
-      }
-      s.append(frame);
-    } else if (slide.media) {
-      const ph = document.createElement('div');
-      ph.className = `media ${kind === 'demo' ? 'demo' : 'visual'}`;
-      const tag = document.createElement('span');
-      tag.className = 'tag';
-      tag.textContent = kind === 'demo' ? 'Demo video' : 'Visual';
-      const label = document.createElement('span');
-      label.dataset.field = 'media';
-      label.textContent = slide.media;
-      ph.append(tag, label);
-      s.append(ph);
+    if (layoutOf(flat) === 'two-up') {
+      const pair = el('div', 'media-pair');
+      pair.append(applyBox(mediaSlot(flat, '', ctx, true), flat, 'media'), applyBox(mediaSlot(flat, '2', ctx, true), flat, 'media2'));
+    } else {
+      const one = applyBox(mediaSlot(flat, '', ctx, false), flat, 'media');
+      if (one) s.append(one);
     }
   }
 

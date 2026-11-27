@@ -2,8 +2,9 @@
 // pannable, zoomable plane. Slides are rendered at their real 1280×720 size in
 // world space; the camera scales the whole world.
 
-import { renderSection, renderHeading, dividerNumbers, backgroundOf, SLIDE_W as W, SLIDE_H as H } from './slides.js';
+import { renderSection, renderHeading, dividerNumbers, backgroundOf, boxOf, SLIDE_W as W, SLIDE_H as H } from './slides.js';
 import { settleMarks } from './theme.js';
+import { snapMove, resizeText, scaleFromDrag, screenToSlide, patchBox, TEXT_BOXES, NUDGE, NUDGE_BIG } from './tweaks.js';
 
 const GAP_X = 160;
 const GAP_Y = 260; // room for the label above each slide
@@ -25,6 +26,24 @@ function editableValue() {
     plaintextOnly = probe.contentEditable === 'plaintext-only';
   }
   return plaintextOnly ? 'plaintext-only' : 'true';
+}
+
+// Mark the elements of a rendered slide that can be selected and moved up close, by their slide.boxes key.
+// Text hidden by the composition is left out.
+function tagBoxes(section) {
+  const tag = (el, key) => { if (el) el.dataset.box = key; };
+  const copy = section.querySelector(':scope > .slide-copy:not(.is-hidden)');
+  if (copy) {
+    tag(copy.querySelector(':scope > :is(h1, h2)'), 'title');
+    tag(copy.querySelector(':scope > .sub'), 'sub');
+    tag(copy.querySelector(':scope > .body'), 'body');
+  } else if (section.classList.contains('divider')) {
+    tag(section.querySelector(':scope > h2'), 'title');
+    tag(section.querySelector(':scope > .num'), 'sub');
+  }
+  const pair = section.querySelector(':scope > .media-pair');
+  if (pair) { tag(pair.children[0], 'media'); tag(pair.children[1], 'media2'); }
+  else tag(section.querySelector(':scope > :is(.media, .media-frame, .custom-html)'), 'media');
 }
 
 export class Canvas extends EventTarget {
@@ -50,6 +69,9 @@ export class Canvas extends EventTarget {
     this.prevCam = null;
     this.spaceHeld = false;
     this.tween = null;
+    this.box = null; // the selected element key on the focused slide: title, sub, body, media or media2
+    this.boxDrag = null;
+    this.overlay = this.createOverlay();
 
     this.bindPointer();
     this.bindKeys();
@@ -113,6 +135,7 @@ export class Canvas extends EventTarget {
     if (this.focusedId && !live.has(this.focusedId)) this.unfocus();
     this.layout();
     this.syncSelection();
+    this.syncBox();
   }
 
   createCard(id) {
@@ -144,6 +167,7 @@ export class Canvas extends EventTarget {
     card.surface.replaceChildren(reveal);
     card.surface.style.background = backgroundOf(slide);
     card.section = section;
+    tagBoxes(section);
     settleMarks(section);
 
     const num = document.createElement('span');
@@ -323,6 +347,7 @@ export class Canvas extends EventTarget {
     if (!this.focusedId) this.prevCam = { ...this.cam, autoFit: this.autoFit };
     const prev = this.cards.get(this.focusedId);
     if (prev && prev !== card) this.clearEditable(prev);
+    if (id !== this.focusedId) this.selectBox(null);
     this.focusedId = id;
     this.autoFit = false;
     this.select(id);
@@ -337,6 +362,7 @@ export class Canvas extends EventTarget {
     if (!this.focusedId) return;
     const card = this.cards.get(this.focusedId);
     if (card) this.clearEditable(card);
+    this.selectBox(null);
     const id = this.focusedId;
     this.focusedId = null;
     this.viewport.classList.remove('is-focus');
@@ -356,21 +382,226 @@ export class Canvas extends EventTarget {
     this.dispatchEvent(new CustomEvent('focus', { detail: { id: null } }));
   }
 
+  // Up close, text shows placeholders when empty. Clicking a block selects it; double-clicking edits its text.
   makeEditable(card) {
-    const mode = editableValue();
     for (const el of card.surface.querySelectorAll('[data-field]')) {
+      // Text hidden by the composition stays in the markup for screen readers; edit it in the inspector.
+      if (el.closest('.slide-copy.is-hidden')) continue;
       if (el.dataset.field === 'body' && el.dataset.plain === 'false') {
         el.title = 'Lists are edited in the inspector';
         continue;
       }
-      el.contentEditable = mode;
-      el.spellcheck = true;
-      el.dataset.placeholder = { title: 'Title', sub: 'Subtitle', body: 'Body', media: 'Describe the visual' }[el.dataset.field] || '';
+      el.dataset.placeholder = { title: 'Title', sub: 'Subtitle', body: 'Body', media: 'Describe the visual', media2: 'Describe the second visual' }[el.dataset.field] || '';
     }
   }
 
   clearEditable(card) {
     for (const el of card.surface.querySelectorAll('[contenteditable]')) el.removeAttribute('contenteditable');
+    for (const el of card.surface.querySelectorAll('[data-placeholder]')) delete el.dataset.placeholder;
+  }
+
+  // Start editing one text field of the focused slide, with the caret at a screen point or at the end.
+  editField(key = 'title', point = null) {
+    const card = this.cards.get(this.focusedId);
+    const block = card?.section?.querySelector(`[data-box="${key}"]`);
+    const el = block?.matches('[data-field]') ? block : block?.querySelector('[data-field]');
+    if (!el || (el.dataset.field === 'body' && el.dataset.plain === 'false')) return false;
+    el.contentEditable = editableValue();
+    el.spellcheck = true;
+    el.focus({ preventScroll: true });
+    const sel = getSelection();
+    let range = null;
+    if (point) {
+      if (document.caretPositionFromPoint) {
+        const pos = document.caretPositionFromPoint(point.x, point.y);
+        if (pos && el.contains(pos.offsetNode)) { range = document.createRange(); range.setStart(pos.offsetNode, pos.offset); }
+      } else if (document.caretRangeFromPoint) {
+        const r = document.caretRangeFromPoint(point.x, point.y);
+        if (r && el.contains(r.startContainer)) range = r;
+      }
+    }
+    if (!range) { range = document.createRange(); range.selectNodeContents(el); range.collapse(false); }
+    range.collapse(true);
+    sel.removeAllRanges();
+    sel.addRange(range);
+    this.selectBox(null);
+    return true;
+  }
+
+  // --- boxes: select, move and resize one element of the focused slide ---------------------------------------
+
+  createOverlay() {
+    const overlay = document.createElement('div');
+    overlay.className = 'box-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    const frame = document.createElement('div');
+    frame.className = 'box-frame';
+    for (const h of ['w', 'e', 'nw', 'ne', 'sw', 'se']) {
+      const handle = document.createElement('span');
+      handle.className = `box-handle h-${h}`;
+      handle.dataset.handle = h;
+      frame.append(handle);
+    }
+    const guides = document.createElement('div');
+    guides.className = 'box-guides';
+    overlay.append(frame, guides);
+    this.boxResize = new ResizeObserver(() => { if (!this.boxDrag) this.placeOverlay(); });
+    return overlay;
+  }
+
+  boxEl(key = this.box) {
+    if (!key || !this.focusedId) return null;
+    return this.cards.get(this.focusedId)?.section?.querySelector(`[data-box="${key}"]`) || null;
+  }
+
+  selectBox(key) {
+    if (key === this.box) return;
+    this.box = key;
+    this.syncBox();
+    this.dispatchEvent(new CustomEvent('box', { detail: { key } }));
+  }
+
+  // Keep the selection overlay on the focused card, around the selected element, or hide it.
+  syncBox() {
+    const el = this.boxEl();
+    if (this.box && !el) { this.box = null; this.dispatchEvent(new CustomEvent('box', { detail: { key: null } })); }
+    const card = this.cards.get(this.focusedId);
+    this.boxResize.disconnect();
+    if (!this.box || !card) { this.overlay.remove(); return; }
+    if (this.overlay.parentNode !== card.el) card.el.append(this.overlay);
+    this.overlay.dataset.kind = TEXT_BOXES.includes(this.box) ? 'text' : 'media';
+    this.boxResize.observe(el);
+    this.placeOverlay();
+  }
+
+  // An element's rectangle in slide px, including its offsets and scale.
+  slideRect(el) {
+    const section = el.closest('section');
+    const s = section.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    const k = s.width / W || 1;
+    return { x: (r.left - s.left) / k, y: (r.top - s.top) / k, w: r.width / k, h: r.height / k };
+  }
+
+  placeOverlay(rect = null, guides = []) {
+    const el = this.boxEl();
+    if (!el) return;
+    const r = rect || this.slideRect(el);
+    const frame = this.overlay.firstChild;
+    Object.assign(frame.style, { left: `${r.x}px`, top: `${r.y}px`, width: `${r.w}px`, height: `${r.h}px` });
+    this.overlay.lastChild.replaceChildren(...guides.map((g) => {
+      const line = document.createElement('div');
+      line.className = `box-guide ${g.axis}`;
+      line.style[g.axis === 'x' ? 'left' : 'top'] = `${g.at}px`;
+      return line;
+    }));
+  }
+
+  // Live preview while dragging: write the box straight onto the element; the deck changes once, at the end.
+  previewBox(el, box) {
+    const set = (prop, v) => (v == null ? el.style.removeProperty(prop) : el.style.setProperty(prop, v));
+    el.classList.add('has-box');
+    el.classList.toggle('box-w', box.w != null);
+    set('--box-x', box.x != null ? `${box.x}px` : null);
+    set('--box-y', box.y != null ? `${box.y}px` : null);
+    set('--box-w', box.w != null ? `${box.w}px` : null);
+    set('--box-scale', box.scale != null ? String(box.scale) : null);
+  }
+
+  commitBox(key, patch, coalesceKey = null) {
+    const id = this.focusedId;
+    if (!id) return;
+    this.store.change((deck) => {
+      const s = deck.slides.find((x) => x.id === id);
+      if (s) patchBox(s, key, patch);
+    }, { key: coalesceKey, detail: { ids: [id], source: 'box' } });
+  }
+
+  nudgeBox(dx, dy) {
+    const slide = this.store.find(this.focusedId);
+    if (!slide || !this.box) return;
+    const box = boxOf(slide, this.box) || {};
+    this.commitBox(this.box, { x: (box.x || 0) + dx, y: (box.y || 0) + dy }, `box:${slide.id}:${this.box}`);
+  }
+
+  resetBox() {
+    if (!this.box) return;
+    this.store.breakCoalescing();
+    this.commitBox(this.box, { x: null, y: null, w: null, scale: null });
+  }
+
+  beginBoxDrag(g) {
+    const el = this.boxEl(g.box);
+    const slide = this.store.find(this.focusedId);
+    if (!el || !slide) return false;
+    const start = boxOf(slide, g.box) || {};
+    const section = el.closest('section');
+    const s = section.getBoundingClientRect();
+    const k = s.width / W || 1;
+    const rect = this.slideRect(el);
+    this.boxDrag = {
+      key: g.box, handle: g.handle || null, el, start, rect, box: { ...start },
+      origin: { x: g.x, y: g.y },
+      toSlide: (cx, cy) => ({ x: (cx - s.left) / k, y: (cy - s.top) / k }),
+    };
+    this.viewport.classList.add('is-boxing');
+    this.overlay.classList.add('is-active');
+    return true;
+  }
+
+  boxDragMove(e) {
+    const d = this.boxDrag;
+    const dx = screenToSlide(e.clientX - d.origin.x, this.cam.z);
+    const dy = screenToSlide(e.clientY - d.origin.y, this.cam.z);
+    const off = e.altKey;
+    const round1 = (v) => Math.round(v * 10) / 10;
+    let rect = d.rect;
+    let guides = [];
+    if (!d.handle) {
+      const m = snapMove(d.rect, dx, dy, { off });
+      d.box = { ...d.box, x: round1((d.start.x || 0) + m.dx), y: round1((d.start.y || 0) + m.dy) };
+      rect = { ...d.rect, x: d.rect.x + m.dx, y: d.rect.y + m.dy };
+      guides = m.guides;
+      this.previewBox(d.el, d.box);
+    } else if (d.handle === 'w' || d.handle === 'e') {
+      const r = resizeText(d.rect, d.handle === 'e' ? 'right' : 'left', dx, { off });
+      d.box = { ...d.box, w: r.w };
+      this.previewBox(d.el, d.box);
+      // Keep the opposite edge where it was, whatever the block's alignment does with the new width.
+      const now = this.slideRect(d.el);
+      d.box.x = round1((d.box.x || 0) + (r.left - now.x));
+      this.previewBox(d.el, d.box);
+      rect = { ...now, x: r.left, w: r.w };
+      if (r.guide) guides = [r.guide];
+    } else {
+      const center = { x: d.rect.x + d.rect.w / 2, y: d.rect.y + d.rect.h / 2 };
+      const from = d.toSlide(d.origin.x, d.origin.y);
+      const to = d.toSlide(e.clientX, e.clientY);
+      const scale = scaleFromDrag(center, from, to, d.start.scale ?? 1);
+      d.box = { ...d.box, scale };
+      const k = scale / (d.start.scale ?? 1);
+      rect = { x: center.x - (d.rect.w * k) / 2, y: center.y - (d.rect.h * k) / 2, w: d.rect.w * k, h: d.rect.h * k };
+      this.previewBox(d.el, d.box);
+    }
+    this.placeOverlay(rect, guides);
+  }
+
+  endBoxDrag(cancel = false) {
+    const d = this.boxDrag;
+    if (!d) return;
+    this.boxDrag = null;
+    this.viewport.classList.remove('is-boxing');
+    this.overlay.classList.remove('is-active');
+    if (cancel) {
+      this.previewBox(d.el, d.start);
+      if (!boxOf(this.store.find(this.focusedId) || {}, d.key)) d.el.classList.remove('has-box', 'box-w');
+      this.placeOverlay();
+      return;
+    }
+    // One undo step per gesture. Repainting the card settles the marks around the moved text.
+    this.store.breakCoalescing();
+    this.commitBox(d.key, { x: d.box.x ?? null, y: d.box.y ?? null, w: d.box.w ?? null, scale: d.box.scale ?? null });
+    this.placeOverlay();
   }
 
   // --- reordering ---------------------------------------------------------------
@@ -487,6 +718,18 @@ export class Canvas extends EventTarget {
       this.stopTween();
       const pan = e.button === 1 || this.spaceHeld || !cardEl;
       gesture = { pan, id: cardEl?.dataset.id, x: e.clientX, y: e.clientY, moved: false, pointerId: e.pointerId };
+      // Up close, a slide element (or one of its handles) is picked up instead of the card.
+      if (!pan && e.button === 0 && this.focusedId && gesture.id === this.focusedId) {
+        const handle = e.target.closest('.box-handle');
+        const block = e.target.closest('[data-box]');
+        if (handle && this.box) {
+          gesture.box = this.box;
+          gesture.handle = handle.dataset.handle;
+        } else if (block) {
+          gesture.box = block.dataset.box;
+          this.selectBox(gesture.box);
+        }
+      }
       if (pan) vp.classList.add('is-panning');
       if (!pan && document.activeElement !== vp && !isTyping(document.activeElement)) vp.focus({ preventScroll: true });
       if (!pan || e.button === 1) e.preventDefault();
@@ -499,6 +742,14 @@ export class Canvas extends EventTarget {
       if (!gesture.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       // Capture only once it's a drag, so plain clicks keep their real target.
       if (!gesture.moved) vp.setPointerCapture(e.pointerId);
+      if (gesture.box) {
+        if (!gesture.moved) {
+          gesture.moved = true;
+          if (!this.beginBoxDrag(gesture)) { gesture = null; return; }
+        }
+        this.boxDragMove(e);
+        return;
+      }
       if (gesture.pan) {
         gesture.moved = true;
         this.panBy(e.clientX - (gesture.lx ?? gesture.x), e.clientY - (gesture.ly ?? gesture.y));
@@ -527,10 +778,13 @@ export class Canvas extends EventTarget {
       gesture = null;
       vp.classList.remove('is-panning');
       if (this.drag) { this.endDrag(e.type === 'pointercancel'); return; }
+      if (this.boxDrag) { this.endBoxDrag(e.type === 'pointercancel'); return; }
       if (g.moved) return;
       if (g.id) {
         if (this.focusedId && g.id !== this.focusedId) this.focus(g.id);
         else this.select(g.id);
+        // A click on the focused slide's background lets go of the selected element.
+        if (g.id === this.focusedId && !g.box) this.selectBox(null);
       } else if (!g.pan || !this.spaceHeld) {
         if (this.focusedId) this.unfocus();
         else this.select(null);
@@ -541,8 +795,11 @@ export class Canvas extends EventTarget {
 
     vp.addEventListener('dblclick', (e) => {
       const cardEl = e.target.closest('.card');
-      if (cardEl && !e.target.closest('[contenteditable]')) this.focus(cardEl.dataset.id);
-      else if (!cardEl) this.fit();
+      if (e.target.closest('[contenteditable]')) return;
+      const block = cardEl && cardEl.dataset.id === this.focusedId && e.target.closest('[data-box]');
+      if (block) { this.editField(block.dataset.box, { x: e.clientX, y: e.clientY }); return; }
+      if (cardEl) this.focus(cardEl.dataset.id);
+      else this.fit();
     });
 
     vp.addEventListener('wheel', (e) => {
@@ -563,6 +820,8 @@ export class Canvas extends EventTarget {
   bindKeys() {
     addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && this.drag) { e.preventDefault(); this.endDrag(true); return; }
+      if (e.key === 'Escape' && this.boxDrag) { e.preventDefault(); this.endBoxDrag(true); return; }
+      if (this.box && this.focusedId && this.boxKey(e)) return;
       if (e.code === 'Space' && !isTyping(e.target) && !e.repeat) {
         this.spaceHeld = true;
         this.viewport.classList.add('space-pan');
@@ -579,6 +838,23 @@ export class Canvas extends EventTarget {
       this.spaceHeld = false;
       this.viewport.classList.remove('space-pan');
     });
+  }
+
+  // Keys for the selected element up close. Runs before the editor's shortcuts; returns true when handled.
+  boxKey(e) {
+    if (e.defaultPrevented || isTyping(e.target) || e.metaKey || e.ctrlKey) return false;
+    if (e.target !== this.viewport && e.target !== document.body) return false;
+    const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
+    if (arrows[e.key] && !e.altKey) {
+      const step = e.shiftKey ? NUDGE_BIG : NUDGE;
+      this.nudgeBox(arrows[e.key][0] * step, arrows[e.key][1] * step);
+    } else if (e.key === 'Escape') this.selectBox(null);
+    else if (e.key === 'Backspace' || e.key === 'Delete') { /* never deletes the slide while an element is selected */ }
+    else if (e.key === '0') this.resetBox();
+    else if (e.key === 'Enter') { if (!this.editField(this.box)) return false; }
+    else return false;
+    e.preventDefault();
+    return true;
   }
 
   bindInlineEditing() {
@@ -611,6 +887,7 @@ export class Canvas extends EventTarget {
     });
     this.world.addEventListener('focusout', (e) => {
       if (!e.target.closest?.('[contenteditable]')) return;
+      e.target.removeAttribute('contenteditable');
       if (e.target.dataset.field === 'title') {
         const slide = this.store.slides.find(s => s.id === e.target.closest('.card').dataset.id);
         if (slide) renderHeading(e.target, slide.title);

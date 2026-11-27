@@ -1,11 +1,13 @@
 """Generate a standalone Reveal presentation: python3 build.py."""
 import html
 import json
+import math
 from pathlib import Path
 import re
 
-from deck import migrate, validate
-from theme import decor_markup, theme_of
+from deck import (BOX_RANGES, HEADING_STYLE_RANGES, STYLE_CHOICES, STYLE_NUMBERS, heading_value_ok, in_range,
+                  migrate, validate)
+from theme import decor_markup, normalize_deck_theme, resolve_deck_theme, theme_of, theme_vars
 
 ROOT = Path(__file__).resolve().parent
 e = html.escape
@@ -22,7 +24,7 @@ def heading_markup(text):
     return "".join(parts)
 
 
-def body_markup(text):
+def body_markup(text, slide=None):
     blocks = []
     for block in re.split(r"\n\s*\n", text.replace("\r", "")):
         lines = [line for line in block.split("\n") if line.strip()]
@@ -34,64 +36,292 @@ def body_markup(text):
         else:
             blocks.append("<p>" + "<br>".join(e(line) for line in lines) + "</p>")
     plain = str(not bool(re.search(r"^\s*[-*]\s+", text, re.MULTILINE))).lower()
-    return f'<div class="body" data-field="body" data-plain="{plain}">' + "".join(blocks) + "</div>"
+    classes, style = box_attrs(slide or {}, "body")
+    return (f'<div class="{" ".join(["body", *classes])}" data-field="body" data-plain="{plain}"{style}>'
+            + "".join(blocks) + "</div>")
 
 
-def slide_markup(slide, number=None):
+LAYOUTS = ("stack", "split-right", "split-left", "center", "media-only", "media-bleed", "two-up")
+TEXTLESS_LAYOUTS = ("media-only", "media-bleed")
+HEADING_FONTS = ("allo", "lyon", "family")
+CUSTOM_DOCUMENT = '<style>html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif;}*{box-sizing:border-box;}</style>'
+
+
+# layout_of, text_hidden, has_media, layout_classes and media_type_of mirror js/slides.js (tested for parity).
+def layout_of(slide):
+    if slide.get("kind") == "divider":
+        return "stack"
+    return slide["layout"] if slide.get("layout") in LAYOUTS else "stack"
+
+
+def text_hidden(slide):
+    if slide.get("kind") == "divider":
+        return False
+    return slide.get("hideText") is True or layout_of(slide) in TEXTLESS_LAYOUTS
+
+
+def has_media(slide):
+    if slide.get("kind") == "divider":
+        return False
+    return layout_of(slide) == "two-up" or bool(slide.get("media") or slide.get("mediaSrc") or slide.get("html"))
+
+
+def layout_classes(slide):
+    if slide.get("kind") == "divider":
+        return []
+    classes = [f"layout-{layout_of(slide)}"]
+    if text_hidden(slide):
+        classes.append("text-hidden")
+    if has_media(slide):
+        classes.append("has-media")
+    return classes
+
+
+def media_type_of(slide, slot=""):
+    source = slide.get(f"mediaSrc{slot}")
+    if not source:
+        return None
+    media_type = slide.get(f"mediaType{slot}")
+    if media_type in {"image", "video"}:
+        return media_type
+    return "video" if re.search(r"\.(mp4|webm|mov|m4v)(\?|#|$)", source, re.I) else "image"
+
+
+# css_number, style_vars, style_classes, box_vars and box_classes mirror js/slides.js (tested for parity).
+# Only validated numbers are emitted, so nothing from the deck is interpolated into CSS as text.
+def css_number(value, places=1):
+    factor = 10 ** places
+    rounded = math.floor(value * factor + 0.5) / factor + 0.0
+    return str(int(rounded)) if rounded.is_integer() else repr(rounded)
+
+
+def heading_style_of(deck):
+    """The valid part of deck.headingStyle, keys in a fixed order."""
+    style = deck.get("headingStyle") if isinstance(deck.get("headingStyle"), dict) else {}
+    return {key: style[key] for key in HEADING_STYLE_RANGES if heading_value_ok(key, style.get(key))}
+
+
+def heading_style_vars(deck):
+    """Deck-wide heading custom properties for .reveal, as headingStyleVars() in js/slides.js."""
+    style = heading_style_of(deck)
+    out = []
+    if "weight" in style:
+        out.append(("--heading-weight", css_number(style["weight"], 0)))
+    if "size" in style:
+        out.append(("--heading-content-size", css_number(style["size"]) + "px"))
+    if "tracking" in style:
+        out.append(("--heading-tracking", css_number(style["tracking"], 3) + "em"))
+    if "leading" in style:
+        leading = css_number(style["leading"], 3)
+        out += [("--heading-content-leading", leading), ("--heading-title-leading", leading)]
+    return out
+
+
+def style_vars(slide):
+    style = slide.get("style") if isinstance(slide.get("style"), dict) else {}
+    out = []
+
+    def number(key, prop, unit):
+        if in_range(style.get(key), STYLE_NUMBERS[key]):
+            out.append((prop, css_number(style[key]) + unit))
+
+    number("titleSize", "--slide-title-size", "px")
+    if slide.get("kind") == "divider":
+        return out
+    number("subSize", "--slide-sub-size", "px")
+    number("bodySize", "--slide-body-size", "px")
+    if layout_of(slide) in ("split-right", "split-left"):
+        number("splitRatio", "--slide-split", "%")
+    if has_media(slide):
+        number("mediaPad", "--slide-media-pad", "px")
+    return out
+
+
+def style_classes(slide):
+    style = slide.get("style")
+    if slide.get("kind") == "divider" or not isinstance(style, dict):
+        return []
+    out = []
+    for key, prefix in (("align", "align"), ("valign", "valign"), ("mediaFit", "fit")):
+        if key == "mediaFit" and not has_media(slide):
+            continue
+        if style.get(key) in STYLE_CHOICES[key]:
+            out.append(f"{prefix}-{style[key]}")
+    return out
+
+
+def box_of(slide, key):
+    boxes = slide.get("boxes")
+    box = boxes.get(key) if isinstance(boxes, dict) else None
+    if not isinstance(box, dict):
+        return None
+    out = {prop: box[prop] for prop in BOX_RANGES if in_range(box.get(prop), BOX_RANGES[prop])}
+    return out or None
+
+
+def box_vars(slide, key):
+    box = box_of(slide, key)
+    if not box:
+        return []
+    out = []
+    for prop, name in (("x", "--box-x"), ("y", "--box-y"), ("w", "--box-w")):
+        if prop in box:
+            out.append((name, css_number(box[prop]) + "px"))
+    if "scale" in box:
+        out.append(("--box-scale", css_number(box["scale"], 2)))
+    return out
+
+
+def box_classes(slide, key):
+    box = box_of(slide, key)
+    if not box:
+        return []
+    return ["has-box"] + (["box-w"] if "w" in box else [])
+
+
+def declarations(pairs):
+    return " ".join(f"{prop}: {value};" for prop, value in pairs)
+
+
+def box_attrs(slide, key):
+    """Extra classes and a style attribute (with its leading space) for one element's box."""
+    pairs = box_vars(slide, key)
+    return box_classes(slide, key), (f' style="{declarations(pairs)}"' if pairs else "")
+
+
+def with_box(tag, base, slide, key):
+    """An opening tag with the element's base classes plus its box classes and style."""
+    classes, style = box_attrs(slide, key)
+    names = " ".join([*base, *classes])
+    class_attr = f' class="{names}"' if names else ""
+    return f"<{tag}{class_attr}{style}>"
+
+
+DIAGRAM_SVG = re.compile(r"assets/diagrams/[a-z0-9-]+\.svg")
+
+
+def is_diagram_svg(src):
+    """Only curated repo diagrams are inlined; isDiagramSvg() in js/slides.js matches the same paths."""
+    return isinstance(src, str) and DIAGRAM_SVG.fullmatch(src) is not None
+
+
+def inline_diagram(src, label=""):
+    """The <svg> markup of a curated diagram for inlining, or None when the file is missing or not a plain SVG.
+    The XML declaration, doctype and comments before the root are dropped; with a slide label the frame carries
+    the accessible name, so the SVG itself is hidden from assistive tech."""
+    path = ROOT / src
+    if not is_diagram_svg(src) or not path.is_file():
+        return None
+    text = path.read_text(encoding="utf-8")
+    text = re.sub(r"^\ufeff?\s*(?:<\?xml[^>]*\?>\s*|<!DOCTYPE[^>]*>\s*|<!--.*?-->\s*)*", "", text, flags=re.S).strip()
+    if not text.startswith("<svg") or not text.endswith("</svg>") or re.search(r"<script|<foreignObject|\son\w+\s*=", text, re.I):
+        return None
+    extra = ' class="diagram-inline"' + (' aria-hidden="true"' if label else "")
+    return "<svg" + extra + text[4:]
+
+
+def media_slot_markup(slide, slot="", always=False):
+    """One media slot, as mediaSlot() in js/slides.js renders it for the presenter."""
+    key = f"media{slot}"
+    if not slot and slide.get("html"):
+        document = CUSTOM_DOCUMENT + slide["html"]
+        title = e(slide.get("media") or "Slide visual")
+        return (with_box("div", ["custom-html"], slide, key)
+                + f'<iframe sandbox="" title="{title}" srcdoc="{e(document)}"></iframe></div>')
+    label = slide.get(f"media{slot}") or ""
+    media_type = media_type_of(slide, slot)
+    if media_type:
+        source = e(slide[f"mediaSrc{slot}"])
+        if media_type == "video":
+            aria = f' aria-label="{e(label)}"' if label else ""
+            return (with_box("div", ["media-frame", "video"], slide, key)
+                    + f'<video src="{source}" controls playsinline preload="metadata"{aria}></video></div>')
+        img = f'<img src="{source}" alt="{e(label)}" decoding="async" draggable="false">'
+        if not is_diagram_svg(slide[f"mediaSrc{slot}"]):
+            return with_box("div", ["media-frame", "image"], slide, key) + img + "</div>"
+        # A curated diagram: inlined so its var(--diag-*) colours follow the deck theme (as mediaSlot() in
+        # js/slides.js does once it has fetched it). A missing or unusable file stays an <img>.
+        opening = with_box("div", ["media-frame", "image", "diagram-svg"], slide, key)
+        if label:
+            opening = opening[:-1] + f' role="img" aria-label="{e(label)}">'
+        return opening + (inline_diagram(slide[f"mediaSrc{slot}"], label) or img) + "</div>"
+    if not label and not always:
+        return ""
+    demo = slide["kind"] == "demo"
+    tag = "Demo video" if demo else "Visual"
+    media_class = ["media", "demo" if demo else "visual"] + ([] if label else ["is-empty"])
+    return (with_box("div", media_class, slide, key)
+            + f'<span class="tag">{tag}</span><span data-field="media{slot}">{e(label)}</span></div>')
+
+
+def slide_markup(slide, number=None, deck_theme=None):
+    """`deck_theme` is a resolved deck colour scheme (theme.resolve_deck_theme); absent, the approved default."""
     kind = slide["kind"]
-    theme = theme_of(slide)
+    theme = theme_of(slide, deck_theme)
     parts = [decor_markup(theme)]
     if kind == "divider":
-        parts.append(f'<p class="num">{e(slide.get("sub") or str(number or ""))}</p>')
-    tag = "h1" if kind == "title" else "h2"
-    parts.append(f'<{tag}>{heading_markup(slide["title"])}</{tag}>')
-    if slide.get("sub") and kind != "divider":
-        parts.append(f'<p class="sub">{e(slide["sub"])}</p>')
-    if slide.get("body") and kind != "divider":
-        parts.append(body_markup(slide["body"]))
-    if slide.get("html"):
-        document = '<style>html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif;}*{box-sizing:border-box;}</style>' + slide["html"]
-        parts.append(f'<div class="custom-html"><iframe sandbox="" title="Slide visual" srcdoc="{e(document)}"></iframe></div>')
-    elif slide.get("mediaSrc") and kind != "divider":
-        source = e(slide["mediaSrc"])
-        media_type = slide.get("mediaType")
-        if media_type not in {"image", "video"}:
-            media_type = "video" if re.search(r"\.(mp4|webm|mov|m4v)(\?|#|$)", slide["mediaSrc"], re.I) else "image"
-        if media_type == "video":
-            label = f' aria-label="{e(slide["media"])}"' if slide.get("media") else ""
-            parts.append(f'<div class="media-frame video"><video src="{source}" controls playsinline preload="metadata"{label}></video></div>')
+        parts.append(with_box("p", ["num"], slide, "sub") + f'{e(slide.get("sub") or str(number or ""))}</p>')
+        parts.append(with_box("h2", [], slide, "title") + f'{heading_markup(slide["title"])}</h2>')
+    else:
+        tag = "h1" if kind == "title" else "h2"
+        copy = [with_box(tag, [], slide, "title") + f'{heading_markup(slide["title"])}</{tag}>']
+        if slide.get("sub"):
+            copy.append(with_box("p", ["sub"], slide, "sub") + f'{e(slide["sub"])}</p>')
+        if slide.get("body"):
+            copy.append(body_markup(slide["body"], slide))
+        copy_class = "slide-copy is-hidden" if text_hidden(slide) else "slide-copy"
+        parts.append(f'<div class="{copy_class}">' + "".join(copy) + "</div>")
+        if layout_of(slide) == "two-up":
+            parts.append('<div class="media-pair">' + media_slot_markup(slide, "", True)
+                         + media_slot_markup(slide, "2", True) + "</div>")
         else:
-            parts.append(f'<div class="media-frame image"><img src="{source}" alt="{e(slide.get("media", ""))}" decoding="async" draggable="false"></div>')
-    elif slide.get("media") and kind != "divider":
-        label = "Demo video" if kind == "demo" else "Visual"
-        media_class = "demo" if kind == "demo" else "visual"
-        parts.append(f'<div class="media {media_class}"><span class="tag">{label}</span><span data-field="media">{e(slide["media"])}</span></div>')
+            one = media_slot_markup(slide)
+            if one:
+                parts.append(one)
     parts.append(f'<aside class="notes">{e(slide["notes"])}</aside>')
-    classes = [f"k-{kind}"] + (["divider"] if kind == "divider" else [])
-    if kind != "divider" and (slide.get("media") or slide.get("mediaSrc") or slide.get("html")):
-        classes.append("has-media")
-    classes += theme["classes"]
+    classes = ([f"k-{kind}"] + (["divider"] if kind == "divider" else []) + layout_classes(slide) + style_classes(slide)
+               + theme["classes"])
     # Same attributes and decoration markup as renderSection() in js/slides.js; a custom ground's colours are
     # filled in by js/theme-runtime.js when the page loads.
     # Only hex can be emitted directly into CSS. Other CSS colour syntaxes are
     # validated and applied by the shared browser runtime, never interpolated.
     inline_colour = theme["custom"] and re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})", theme["background"])
-    style = f' style="--slide-bg: {theme["background"]};"' if inline_colour else ""
+    pairs = ([("--slide-bg", theme["background"])] if inline_colour else []) + style_vars(slide)
+    style = f' style="{declarations(pairs)}"' if pairs else ""
     return (f'<section class="{" ".join(classes)}" data-slide-id="{e(slide["id"])}" data-theme-role="{theme["role"]}"'
             f' data-background-color="{e(theme["background"])}"{style}>' + "\n".join(parts) + "</section>")
 
 
+def deck_theme_parts(deck):
+    """The <html> attribute, <style> block and runtime call for deck.theme; all empty for the approved default.
+    deck.theme is validated to preset keys, slot keys and #RRGGBB, so its JSON is safe inside a script."""
+    normal = normalize_deck_theme(deck.get("theme"))
+    if not normal:
+        return None, "", "", "for(const section of sections) DeckThemeRuntime.applyCustom(section);"
+    resolved = resolve_deck_theme(normal)
+    style = (f'<style id="deck-theme">\n[data-deck-theme] {{ {declarations(theme_vars(resolved))} }}\n</style>\n')
+    payload = json.dumps(normal, separators=(",", ":")).replace("<", "\\u003c")
+    script = f"DeckThemeRuntime.applyDeckTheme(document.documentElement,{payload});"
+    return resolved, f' data-deck-theme="{e(resolved["preset"])}"', style, script
+
+
 def render(source):
     deck = validate(migrate(source))
+    resolved, html_attr, theme_style, theme_script = deck_theme_parts(deck)
     number = 0
     sections = []
     for slide in deck["slides"]:
         if slide["kind"] == "divider":
             number += 1
-        sections.append(slide_markup(slide, number))
+        sections.append(slide_markup(slide, number, resolved))
     slides = "\n".join(sections)
+    font = deck.get("headingFont")
+    heading_font = f' data-heading-font="{font}"' if font in ("lyon", "family") else ""
+    heading_pairs = heading_style_vars(deck)
+    if heading_pairs:
+        heading_font += f' style="{declarations(heading_pairs)}"'
     return f'''<!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB"{html_attr}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -103,12 +333,12 @@ def render(source):
 <link rel="stylesheet" href="css/talk.css">
 <link rel="stylesheet" href="css/slides.css">
 <link rel="stylesheet" href="css/theme.css">
-<style>
+{theme_style}<style>
 .reveal .notes{{white-space:pre-wrap;}}
 </style>
 </head>
 <body>
-<div class="reveal"><div class="slides">{slides}</div></div>
+<div class="reveal"{heading_font}><div class="slides">{slides}</div></div>
 <button id="notes-toggle" type="button" aria-pressed="false">Show notes</button>
 <script src="vendor/reveal/reveal.js"></script>
 <script src="vendor/reveal/plugin/notes/notes.js"></script>
@@ -117,7 +347,7 @@ def render(source):
 <script>
 // Custom grounds get their text, label and mark colours from the same runtime as the editor.
 const sections=[...document.querySelectorAll('.slides > section')];
-for(const section of sections) DeckThemeRuntime.applyCustom(section);
+{theme_script}
 const deck = new Reveal({{hash:true,slideNumber:'c/t',width:1280,height:720,margin:0.06,transition:'fade',transitionSpeed:'fast',plugins:[RevealNotes]}});
 deck.initialize().then(()=>{{
   // Keep marks clear of text, as in the editor; again once fonts have loaded.

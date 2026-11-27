@@ -3,20 +3,112 @@ Shared slide additions on top of talk.css, used by the editor canvas and the
 presentation: body text, real image/video media, custom HTML/SVG, and the
 theme layers (role colours, ground, marks and grain; values in css/theme.css).
 */
-.reveal .body { font-size: var(--body-size); font-weight: var(--body-weight); line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes); color: var(--slide-fg, var(--ink)); max-width: 40ch; display: flex; flex-direction: column; gap: 16px; }
+.reveal .body { font-size: var(--slide-body-size, var(--body-size)); font-weight: var(--body-weight); line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes); color: var(--slide-fg, var(--ink)); max-width: 52ch; display: flex; flex-direction: column; gap: 16px; }
 .reveal .body p { margin: 0; }
 .reveal .body ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
 
-.reveal .media-frame { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; margin-bottom: 40px; }
+.reveal .media-frame { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .reveal .media-frame img,
 .reveal .media-frame video { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 12px; display: block; margin: 0; }
+
+/* Curated diagrams (assets/diagrams/*.svg) are inlined (js/slides.js, build.py) so their var(--diag-*, #walnut)
+   colours follow the deck: palette slots, role grounds, custom grounds, light or dark. Each SVG keeps its own
+   aspect ratio and fits its frame like an image. Opened on their own, the SVGs use their Walnut fallbacks. */
+.reveal .media-frame.diagram-svg > svg { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; overflow: visible; }
+.reveal section.layout-media-bleed .media-frame.diagram-svg > svg { max-width: none; max-height: none; }
 
 .reveal .custom-html { flex: 1 1 auto; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
 .reveal .custom-html > svg:only-child,
 .reveal .custom-html > img:only-child { max-width: 100%; max-height: 100%; }
-.reveal .custom-html { margin-bottom: 40px; }
 .reveal .custom-html > iframe { width: 100%; height: 100%; border: 0; background: transparent; }
 .card .custom-html > iframe { pointer-events: none; }
+
+/* --- Compositions ----------------------------------------------------------------------------------------------
+   Every non-divider section carries layout-<name> (js/slides.js layoutOf, build.py layout_of). Text sits in
+   .slide-copy; media is one .media / .media-frame / .custom-html, or a .media-pair for two-up. All in 1280x720. */
+.reveal .slide-copy { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+.reveal .slide-copy > .body { margin-top: 4px; }
+/* Hidden text (hideText, Image, Bleed) stays readable to screen readers and as the canvas label. */
+.reveal .slide-copy.is-hidden {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; pointer-events: none;
+}
+.reveal .media.is-empty { opacity: 0.7; }
+
+/* Stack: copy upper left, media fills the rest. Text-only slides sit on the vertical centre. */
+.reveal .slides section.layout-stack.has-media { justify-content: flex-start; }
+
+/* Split: two columns, vertically centred; media fills its column's height. */
+.reveal .slides section.layout-split-right,
+.reveal .slides section.layout-split-left {
+  display: grid !important; grid-template-columns: minmax(0, var(--slide-split, 0.9fr)) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr);
+  column-gap: 56px; align-items: center;
+}
+/* --slide-split (slide.style.splitRatio) is the left column's share; the right column takes the rest. */
+.reveal .slides section.layout-split-left { grid-template-columns: minmax(0, var(--slide-split, 1.1fr)) minmax(0, 0.9fr); }
+.reveal section.layout-split-right > .slide-copy { grid-column: 1; grid-row: 1; }
+.reveal section.layout-split-left > .slide-copy { grid-column: 2; grid-row: 1; }
+.reveal section.layout-split-right > :is(.media, .media-frame, .custom-html) { grid-column: 2; grid-row: 1; }
+.reveal section.layout-split-left > :is(.media, .media-frame, .custom-html) { grid-column: 1; grid-row: 1; }
+.reveal section:is(.layout-split-right, .layout-split-left) > :is(.media, .media-frame, .custom-html) { align-self: stretch; height: 100%; min-height: 0; box-sizing: border-box; }
+.reveal section:is(.layout-split-right, .layout-split-left) .sub,
+.reveal section:is(.layout-split-right, .layout-split-left) .body { max-width: none; }
+
+/* Center: an editorial statement in the middle; media, if any, below it. */
+.reveal .slides section.layout-center { align-items: center; text-align: center; gap: 36px; }
+.reveal section.layout-center > .slide-copy { align-items: center; gap: 24px; }
+.reveal section.layout-center h1, .reveal section.layout-center h2 { max-width: 18ch; }
+.reveal section.layout-center .sub, .reveal section.layout-center .body { max-width: 38ch; }
+.reveal section.layout-center .body ul { text-align: left; }
+.reveal section.layout-center > :is(.media, .media-frame, .custom-html) { width: 100%; }
+
+/* Image: no text, media centred almost edge to edge on the slide's ground (match it with Match image). */
+.reveal .slides section.layout-media-only { padding: 40px 56px; align-items: stretch; }
+.reveal section.layout-media-only .media-frame :is(img, video) { border-radius: 12px; }
+
+/* Bleed: no text, media covers the whole slide. */
+.reveal .slides section.layout-media-bleed { padding: 0; gap: 0; }
+.reveal section.layout-media-bleed > :is(.media, .media-frame, .custom-html) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 0; box-sizing: border-box; }
+.reveal section.layout-media-bleed > .media { border-width: 0; }
+.reveal section.layout-media-bleed .media-frame :is(img, video) { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 0; }
+
+/* Two-up: an optional compact header, then two media side by side. */
+.reveal .slides section.layout-two-up { justify-content: flex-start; }
+.reveal .slides section.layout-two-up.text-hidden { padding: 48px 56px; }
+.reveal section.layout-two-up > .slide-copy { gap: 12px; }
+.reveal .media-pair {
+  flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr);
+  gap: 32px; align-items: center; justify-items: center;
+}
+.reveal .media-pair > * { width: 100%; height: 100%; min-width: 0; min-height: 0; box-sizing: border-box; }
+
+/* --- Fine tuning (slide.style, slide.boxes) ---------------------------------------------------------------------
+   Classes and custom properties from js/slides.js styleClasses/styleVars/boxVars and their build.py mirrors.
+   Alignment applies to the text block; vertical alignment to where the composition places it. */
+.reveal .slides section:is(.align-left, .align-center, .align-right) { text-align: var(--align-text); }
+.reveal .slides section.align-left { --align-text: left; --align-items: flex-start; }
+.reveal .slides section.align-center { --align-text: center; --align-items: center; }
+.reveal .slides section.align-right { --align-text: right; --align-items: flex-end; }
+.reveal .slides section:is(.align-left, .align-center, .align-right) > .slide-copy { align-items: var(--align-items); text-align: var(--align-text); }
+.reveal .slides section:is(.align-left, .align-center, .align-right):not(.layout-split-right, .layout-split-left) > .slide-copy { align-self: stretch; }
+.reveal section.align-left .body ul, .reveal section.align-right .body ul { text-align: left; }
+
+.reveal .slides section.valign-top:not(.layout-split-right, .layout-split-left) { justify-content: flex-start; }
+.reveal .slides section.valign-center:not(.layout-split-right, .layout-split-left) { justify-content: center; }
+.reveal .slides section.valign-bottom:not(.layout-split-right, .layout-split-left) { justify-content: flex-end; }
+.reveal .slides section.valign-top:is(.layout-split-right, .layout-split-left) { align-items: start; }
+.reveal .slides section.valign-center:is(.layout-split-right, .layout-split-left) { align-items: center; }
+.reveal .slides section.valign-bottom:is(.layout-split-right, .layout-split-left) { align-items: end; }
+
+/* Media fit and padding. Cover fills the frame; padding shows the ground around it. */
+.reveal section .media-frame, .reveal section .custom-html { padding: var(--slide-media-pad, 0px); box-sizing: border-box; }
+.reveal section.fit-cover .media-frame :is(img, video) { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
+.reveal section.fit-contain .media-frame :is(img, video) { object-fit: contain; }
+
+/* Boxes: a moved, resized or scaled element. Offsets don't reflow the rest of the slide. */
+.reveal .has-box { translate: var(--box-x, 0px) var(--box-y, 0px); scale: var(--box-scale, 1); }
+.reveal .has-box.box-w { width: var(--box-w); max-width: var(--box-w); flex: none; box-sizing: border-box; }
+.reveal .media-pair > .has-box.box-w { justify-self: center; }
 
 /* Theme. Each section carries role-* (default colours) and, for a custom ground, inline colours from
    js/theme-runtime.js. Text is paper or ink by contrast; subtitles and section numbers take the label colour. */
@@ -26,6 +118,40 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal section.theme .sub,
 .reveal section.theme .num { color: var(--slide-label); }
 
+/* Diagram tokens: semantic colours for assets/diagrams/*.svg, from the slide's ground and the deck palette.
+   --theme-a3-fill and --theme-on-* come from js/theme-runtime.js themeVars() under a deck.theme; without one the
+   fallbacks are the approved Walnut palette's (a1 takes paper text; a2 and a3 take ink). */
+.reveal section {
+  --diag-bg: var(--slide-bg, var(--theme-paper));
+  --diag-fg: var(--slide-fg, var(--theme-ink));
+  --diag-label: var(--slide-label, var(--theme-a1));
+  --diag-muted: color-mix(in srgb, var(--diag-fg) 62%, var(--diag-bg));
+  --diag-line: color-mix(in srgb, var(--diag-fg) 35%, var(--diag-bg));
+  --diag-subtle: color-mix(in srgb, var(--diag-fg) 26%, var(--diag-bg));
+  --diag-faint: color-mix(in srgb, var(--diag-fg) 16%, var(--diag-bg));
+  --diag-card: color-mix(in srgb, var(--theme-paper) 50%, white);
+  --diag-card-edge: color-mix(in srgb, var(--diag-fg) 16%, transparent);
+  --diag-shadow: var(--theme-ink);
+  --diag-a1: var(--theme-a1);
+  --diag-a2: var(--theme-a2);
+  --diag-a3: var(--theme-a3-fill, var(--theme-a3, color-mix(in srgb, var(--theme-a1) 55%, var(--theme-a2))));
+  --diag-a1-soft: color-mix(in srgb, var(--theme-a1) 20%, var(--diag-bg));
+  --diag-a2-soft: color-mix(in srgb, var(--theme-a2) 45%, var(--diag-bg));
+  --diag-a3-soft: color-mix(in srgb, var(--diag-a3) 50%, var(--diag-bg));
+  --diag-on-a1: var(--theme-on-a1, var(--theme-paper));
+  --diag-on-a2: var(--theme-on-a2, var(--theme-ink));
+  --diag-on-a3: var(--theme-on-a3, var(--theme-ink));
+}
+/* On dark grounds cards sink into the ground, and a1 (always a deep accent) lifts a little towards paper so its
+   fills stay visible on ink or a1 grounds; its on-colour is still paper or ink by the palette's contrast. */
+.reveal section.on-dark {
+  --diag-card: color-mix(in srgb, var(--theme-paper) 10%, var(--diag-bg));
+  --diag-a1: color-mix(in srgb, var(--theme-a1) 80%, var(--theme-paper));
+  --diag-a1-soft: color-mix(in srgb, var(--theme-a1) 45%, var(--diag-bg));
+  --diag-a2-soft: color-mix(in srgb, var(--theme-a2) 28%, var(--diag-bg));
+  --diag-a3-soft: color-mix(in srgb, var(--diag-a3) 28%, var(--diag-bg));
+}
+
 /* Ground, marks, then grain, all under the slide's text, media and frames (z-index -1 in an isolated section).
    The ground is painted here too so the grain's soft-light blend has something to blend with. */
 .reveal .slides section.theme { isolation: isolate; }
@@ -34,3 +160,14 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal .theme-mark { position: absolute; height: auto; overflow: visible; color: var(--slide-mark); transform-origin: 50% 50%; }
 .reveal .theme-marks .is-cleared { visibility: hidden; }
 .reveal .theme-grain { -webkit-mask-repeat: repeat; mask-repeat: repeat; }
+
+/* Deck colour scheme (deck.theme). js/theme-runtime.js applyDeckTheme() and build.py put --role-* and grain tints
+   on an element marked data-deck-theme (the editor's #app, or <html>); these outrank css/theme.css's defaults.
+   A custom ground's inline colours still win. */
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-title { --slide-bg: var(--role-title-bg); --slide-fg: var(--role-title-fg); --slide-label: var(--role-title-label); --slide-mark: var(--role-title-mark); }
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-section { --slide-bg: var(--role-section-bg); --slide-fg: var(--role-section-fg); --slide-label: var(--role-section-label); --slide-mark: var(--role-section-mark); }
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-content { --slide-bg: var(--role-content-bg); --slide-fg: var(--role-content-fg); --slide-label: var(--role-content-label); --slide-mark: var(--role-content-mark); }
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-diagram { --slide-bg: var(--role-diagram-bg); --slide-fg: var(--role-diagram-fg); --slide-label: var(--role-diagram-label); --slide-mark: var(--role-diagram-mark); }
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-transition { --slide-bg: var(--role-transition-bg); --slide-fg: var(--role-transition-fg); --slide-label: var(--role-transition-label); --slide-mark: var(--role-transition-mark); }
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) .theme-grain.is-dark { background: var(--grain-dark); }
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) .theme-grain.is-light { background: var(--grain-light); }

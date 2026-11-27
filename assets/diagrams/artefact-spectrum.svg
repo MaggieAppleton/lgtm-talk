@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 400" width="1088" height="400" role="img" aria-label="A shallow arc of seven positions from realistic near-future artefacts to speculative far-future ones, with the third highlighted" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
+<title>A shallow arc of seven positions from realistic near-future artefacts to speculative far-future ones, with the third highlighted</title>
+<path d="M190 214 Q544.0 18 898 214" fill="none" stroke="var(--diag-line, #B4ADA5)" stroke-width="2" stroke-linecap="round"/>
+<circle cx="190.0" cy="214.0" r="9" fill="var(--diag-subtle, #C4BEB5)"/>
+<circle cx="308.0" cy="159.6" r="9" fill="var(--diag-subtle, #C4BEB5)"/>
+<circle cx="426.0" cy="126.9" r="30" fill="var(--diag-a3, #E0A85A)" opacity="0.28"/>
+<circle cx="426.0" cy="126.9" r="20" fill="none" stroke="var(--diag-a3, #E0A85A)" stroke-width="2"/>
+<circle cx="426.0" cy="126.9" r="11" fill="var(--diag-a1, #673C34)"/>
+<circle cx="544.0" cy="116.0" r="9" fill="var(--diag-subtle, #C4BEB5)"/>
+<circle cx="662.0" cy="126.9" r="9" fill="var(--diag-subtle, #C4BEB5)"/>
+<circle cx="780.0" cy="159.6" r="9" fill="var(--diag-subtle, #C4BEB5)"/>
+<circle cx="898.0" cy="214.0" r="9" fill="var(--diag-subtle, #C4BEB5)"/>
+<text x="190.0" y="280.0" font-size="22" font-weight="500" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Moderate, near-future,</text>
+<text x="190.0" y="310.0" font-size="22" font-weight="500" fill="var(--diag-muted, #6E655E)" text-anchor="middle">“realistic” artefacts</text>
+<text x="898.0" y="280.0" font-size="22" font-weight="500" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Crazy, far-future, speculative,</text>
+<text x="898.0" y="310.0" font-size="22" font-weight="500" fill="var(--diag-muted, #6E655E)" text-anchor="middle">“impractical” artefacts</text>
+</svg>

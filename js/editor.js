@@ -5,6 +5,10 @@ import { Store, newId, readRecovery, clearRecovery, exportJSON, uploadAsset } fr
 import { Canvas } from './canvas.js';
 import { Inspector } from './inspector.js';
 import { icon } from './icons.js';
+import { HEADING_FONTS, backgroundOf, headingFontOf, headingStyleOf, headingStyleVars, setHeadingFace } from './slides.js';
+import { HeadingTypePanel } from './heading-type.js';
+import { ColourSchemePanel } from './theme-panel.js';
+import { runtime, setActiveTheme, settleMarks } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
@@ -21,7 +25,7 @@ const announce = (msg) => { $('announce').textContent = ''; requestAnimationFram
 const canvas = new Canvas({ viewport: $('viewport'), store, announce });
 const inspector = new Inspector({
   root: $('inspector'), store,
-  onUpload: (id, file) => uploadInto(id, file),
+  onUpload: (id, file, slot) => uploadInto(id, file, slot),
   onDuplicate: (id) => duplicate(id),
   onDelete: (id) => remove(id),
 });
@@ -35,6 +39,7 @@ $('present').append(icon('play'), 'Present');
 $('zoom-out').append(icon('minus'));
 $('zoom-in').append(icon('plus'));
 $('cols-icon').append(icon('grid'));
+$('type-tune').append(icon('tune'));
 if (!isMac) {
   for (const el of document.querySelectorAll('[data-tip]')) el.dataset.tip = el.dataset.tip.replace(/⇧⌘/g, 'Ctrl+Shift+').replace(/⌘/g, 'Ctrl+');
 }
@@ -53,6 +58,80 @@ $('cols').onchange = () => {
   prefs.set('cols', canvas.cols);
 };
 
+// Heading font: a deck setting, so it saves with slides.json and undoes like any edit.
+const fontToggle = $('heading-font');
+function setHeadingFont(font) {
+  if (!store.deck || headingFontOf(store.deck) === font) return;
+  store.breakCoalescing();
+  // Keeps the deck's heading style, fitting its weight to the new face (Lyon has no 500, for example).
+  store.change((d) => setHeadingFace(d, font), { detail: { ids: [] } });
+}
+fontToggle.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-font]');
+  if (b) setHeadingFont(b.dataset.font);
+});
+fontToggle.addEventListener('keydown', (e) => {
+  if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+  e.preventDefault();
+  const i = HEADING_FONTS.indexOf(headingFontOf(store.deck));
+  const step = e.key === 'ArrowRight' ? 1 : HEADING_FONTS.length - 1;
+  const next = HEADING_FONTS[(i + step) % HEADING_FONTS.length];
+  setHeadingFont(next);
+  fontToggle.querySelector(`[data-font="${next}"]`).focus();
+});
+const typePanel = new HeadingTypePanel({ store, group: $('type-group'), trigger: $('type-tune'), panel: $('type-panel') });
+const FACES = { lyon: '"Lyon Text"', family: '"Test Family"' };
+let appliedType = '';
+let settleFrame = 0;
+
+// Heading font and heading style both live on #app: the canvas cards inherit the heading tokens from it, so type
+// changes restyle every slide without repainting any.
+function syncHeadingType() {
+  const font = headingFontOf(store.deck);
+  const vars = headingStyleVars(store.deck);
+  const key = `${font}|${JSON.stringify(vars)}`;
+  typePanel.sync();
+  if (key === appliedType) return;
+  appliedType = key;
+  if (font === 'allo') delete app.dataset.headingFont;
+  else app.dataset.headingFont = font;
+  for (const b of fontToggle.querySelectorAll('[data-font]')) {
+    const on = b.dataset.font === font;
+    b.setAttribute('aria-checked', String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
+  for (const prop of ['--heading-weight', '--heading-content-size', '--heading-tracking', '--heading-content-leading', '--heading-title-leading']) {
+    app.style.removeProperty(prop);
+  }
+  for (const [prop, value] of vars) app.style.setProperty(prop, value);
+  // Marks keep clear of text, and the text just changed shape: once per frame while a slider moves, and again
+  // when a newly needed weight has loaded.
+  const settle = () => { for (const card of canvas.cards.values()) if (card.section) settleMarks(card.section); };
+  cancelAnimationFrame(settleFrame);
+  settleFrame = requestAnimationFrame(settle);
+  const face = FACES[font];
+  if (face && document.fonts) {
+    const weight = headingStyleOf(store.deck).weight ?? 400;
+    Promise.all([document.fonts.load(`${weight} 60px ${face}`), document.fonts.load(`italic ${weight} 60px ${face}`)]).then(settle, () => {});
+  }
+}
+
+// Colour scheme: deck.theme, applied to #app as colour variables and to every painted slide in place. Runs before
+// the canvas paints, so slides painted in the same change already use the new scheme.
+const colourPanel = new ColourSchemePanel({ store, group: $('colour-group'), trigger: $('colour-trigger'), panel: $('colour-panel') });
+let appliedTheme;
+function syncDeckTheme() {
+  const key = JSON.stringify(store.deck?.theme ?? null);
+  if (key === appliedTheme) return;
+  appliedTheme = key;
+  setActiveTheme(runtime.applyDeckTheme(app, store.deck?.theme));
+  for (const [id, card] of canvas.cards) {
+    const slide = store.find(id);
+    if (slide) card.surface.style.background = backgroundOf(slide);
+  }
+  inspector.syncBackground();
+}
+
 canvas.addEventListener('camera', () => {
   $('zoom-level').textContent = `${Math.round(canvas.cam.z * 100)}%`;
 });
@@ -65,10 +144,12 @@ canvas.addEventListener('file', (e) => uploadInto(e.detail.id, e.detail.file));
 
 store.addEventListener('change', (e) => {
   const d = e.detail;
+  syncDeckTheme();
   canvas.render({ skipId: d.source === 'inline' ? d.ids?.[0] : null });
   syncChrome();
 });
 store.addEventListener('replace', () => {
+  syncDeckTheme();
   canvas.render();
   inspector.show(canvas.selectedId);
   syncChrome();
@@ -76,6 +157,8 @@ store.addEventListener('replace', () => {
 store.addEventListener('status', renderStatus);
 
 function syncChrome() {
+  syncHeadingType();
+  colourPanel.sync();
   $('undo').disabled = !store.canUndo;
   $('redo').disabled = !store.canRedo;
   $('deck-name').textContent = store.deck?.title || 'Untitled deck';
@@ -132,7 +215,7 @@ function addSlide() {
   store.change((d) => { d.slides.splice(at, 0, { id, kind: 'text', title: '', notes: '' }); }, { detail: { ids: [id] } });
   canvas.select(id);
   canvas.focus(id);
-  requestAnimationFrame(() => canvas.cards.get(id)?.surface.querySelector('[data-field="title"]')?.focus({ preventScroll: true }));
+  requestAnimationFrame(() => canvas.editField('title'));
   announce(`New slide at position ${at + 1}`);
 }
 
@@ -163,7 +246,8 @@ function remove(id = canvas.selectedId) {
 
 const truncate = (s, n) => (s.length > n ? `${s.slice(0, n - 1)}…` : s);
 
-async function uploadInto(id, file) {
+// slot '' is the main media, '2' the second (two-up).
+async function uploadInto(id, file, slot = '') {
   if (!file) return;
   if (!UPLOAD_TYPES.test(file.name) && !/^(image|video)\//.test(file.type)) {
     toast('Use a PNG, JPG, GIF, WebP or SVG image, or an MP4, WebM or MOV video.');
@@ -171,18 +255,18 @@ async function uploadInto(id, file) {
   }
   const card = canvas.cards.get(id);
   card?.el.classList.add('uploading');
-  if (inspector.id === id) inspector.setUploadState(`Uploading ${file.name}…`);
+  if (inspector.id === id) inspector.setUploadState(`Uploading ${file.name}…`, slot);
   try {
     const url = await uploadAsset(file);
     const type = file.type.startsWith('video/') || /\.(mp4|webm|mov)$/i.test(file.name) ? 'video' : 'image';
     store.change((d) => {
       const s = d.slides.find((x) => x.id === id);
-      if (s) { s.mediaSrc = url; s.mediaType = type; }
+      if (s) { s[`mediaSrc${slot}`] = url; s[`mediaType${slot}`] = type; }
     }, { detail: { ids: [id] } });
-    if (inspector.id === id) inspector.setUploadState('');
+    if (inspector.id === id) inspector.setUploadState('', slot);
   } catch (err) {
     const msg = `Couldn’t upload ${file.name}: ${err.message}`;
-    if (inspector.id === id) inspector.setUploadState(msg);
+    if (inspector.id === id) inspector.setUploadState(msg, slot);
     else toast(msg);
   } finally {
     card?.el.classList.remove('uploading');
@@ -285,7 +369,7 @@ addEventListener('keydown', (e) => {
     case 'Enter':
       if (!canvas.selectedId) break;
       e.preventDefault();
-      if (canvas.focusedId) canvas.cards.get(canvas.focusedId)?.surface.querySelector('[contenteditable]')?.focus();
+      if (canvas.focusedId) canvas.editField(canvas.box || 'title');
       else canvas.focus(canvas.selectedId);
       break;
     case 'Escape':

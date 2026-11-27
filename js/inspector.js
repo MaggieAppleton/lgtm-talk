@@ -1,19 +1,49 @@
 // The inspector: a docked panel that edits the selected slide's fields.
 // It never re-renders the field being typed into; other fields follow the deck.
 
-import { KINDS, KIND_LABELS, mediaTypeOf } from './slides.js';
+import { KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, layoutOf, mediaTypeOf, textHidden } from './slides.js';
+import { patchStyle, resetTweaks, hasTweaks } from './tweaks.js';
+import { sampleImageEdge } from './edge-colour.js';
 import { icon } from './icons.js';
-import { THEME, THEME_ROLES, THEME_ROLE_LABELS, defaultRole, isLegacyBackground } from './theme.js';
+import { THEME_ROLES, THEME_ROLE_LABELS, activeTheme, defaultRole, isLegacyBackground } from './theme.js';
 
 // Default follows the theme role. The old white and teal values still stored on some slides also read as Default.
-const P = THEME.palette;
+// The other swatches are the deck's active palette (deck.theme), refreshed by syncBackground().
 const SWATCHES = [
-  { value: '', label: 'Default' },
-  { value: P.paper.toLowerCase(), label: 'Paper' },
-  { value: P.ink.toLowerCase(), label: 'Ink' },
-  { value: P.a1.toLowerCase(), label: 'Accent 1' },
-  { value: P.a2.toLowerCase(), label: 'Accent 2' },
-  { value: P.a3.toLowerCase(), label: 'Accent 3' },
+  { slot: '', label: 'Default' },
+  { slot: 'paper', label: 'Paper' },
+  { slot: 'ink', label: 'Ink' },
+  { slot: 'a1', label: 'Accent 1' },
+  { slot: 'a2', label: 'Accent 2' },
+  { slot: 'a3', label: 'Accent 3' },
+];
+
+// What each tweak reads as when the slide doesn't set it, from the composition and css/talk.css.
+const cssPx = (name, fallback) => {
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  return Number.isFinite(v) ? v : fallback;
+};
+const TWEAK_DEFAULTS = {
+  titleSize: (s) => (s.kind === 'title' || s.kind === 'divider' ? cssPx('--heading-title-size', 96) : cssPx('--heading-content-size', 60)),
+  subSize: (s) => (s.kind === 'title' ? cssPx('--byline-size', 22) : cssPx('--body-size', 24)),
+  bodySize: () => cssPx('--body-size', 24),
+  splitRatio: (s) => (layoutOf(s) === 'split-left' ? 55 : 45),
+  mediaPad: () => 0,
+  align: (s) => (layoutOf(s) === 'center' ? 'center' : 'left'),
+  valign: (s) => (layoutOf(s) === 'two-up' || (layoutOf(s) === 'stack' && (s.media || s.mediaSrc || s.html)) ? 'top' : 'center'),
+  mediaFit: (s) => (layoutOf(s) === 'media-bleed' ? 'cover' : 'contain'),
+};
+const SLIDERS = [
+  { key: 'titleSize', label: 'Title', unit: 'px' },
+  { key: 'subSize', label: 'Subtitle', unit: 'px' },
+  { key: 'bodySize', label: 'Body', unit: 'px' },
+  { key: 'splitRatio', label: 'Split', unit: '%' },
+  { key: 'mediaPad', label: 'Padding', unit: 'px' },
+];
+const CHOICES = [
+  { key: 'align', label: 'Align', options: [['left', 'Left'], ['center', 'Center'], ['right', 'Right']] },
+  { key: 'valign', label: 'Vertical', options: [['top', 'Top'], ['center', 'Middle'], ['bottom', 'Bottom']] },
+  { key: 'mediaFit', label: 'Fit', options: [['contain', 'Contain'], ['cover', 'Cover']] },
 ];
 
 const MEDIA_TYPES = /\.(png|jpe?g|gif|webp|svg|mp4|webm|mov|m4v)(\?|#|$)/i;
@@ -116,7 +146,7 @@ export class Inspector {
     this.delBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Delete slide', 'data-tip': 'Delete  ⌫', onclick: () => this.onDelete(this.id) }, icon('trash'));
     const head = h('div', { class: 'insp-head' }, this.position, h('div', { class: 'insp-actions' }, this.dupBtn, this.delBtn));
 
-    this.kindGroup = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Layout' },
+    this.kindGroup = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Kind' },
       KINDS.map((k) => h('button', {
         type: 'button', role: 'radio', 'data-kind': k,
         onclick: () => this.set('kind', k, { coalesce: false }),
@@ -130,12 +160,34 @@ export class Inspector {
       this.kindGroup.querySelector(`[data-kind="${next}"]`).focus();
     });
 
+    // Composition: where text and media sit. Stack is the default and is stored as no layout.
+    this.layoutGroup = h('div', { class: 'segmented layouts', role: 'radiogroup', 'aria-label': 'Composition' },
+      LAYOUTS.map((l) => h('button', {
+        type: 'button', role: 'radio', 'data-layout': l,
+        onclick: () => this.set('layout', l === 'stack' ? '' : l, { coalesce: false }),
+      }, LAYOUT_LABELS[l])));
+    this.layoutGroup.addEventListener('keydown', (e) => {
+      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      e.preventDefault();
+      const i = LAYOUTS.indexOf(layoutOf(this.slide || {}));
+      const next = LAYOUTS[(i + (e.key === 'ArrowRight' ? 1 : LAYOUTS.length - 1)) % LAYOUTS.length];
+      this.set('layout', next === 'stack' ? '' : next, { coalesce: false });
+      this.layoutGroup.querySelector(`[data-layout="${next}"]`).focus();
+    });
+    this.hideText = h('input', { type: 'checkbox', id: 'f-hideText' });
+    this.hideText.addEventListener('change', () => this.set('hideText', this.hideText.checked || '', { coalesce: false }));
+    this.layoutField = h('div', { class: 'field' },
+      h('span', { class: 'label' }, 'Composition'), this.layoutGroup,
+      h('label', { class: 'check', for: 'f-hideText' }, this.hideText, 'Hide text on slide'));
+
     const text = h('section', { class: 'insp-section' },
-      h('div', { class: 'field' }, h('span', { class: 'label', id: 'layout-label' }, 'Layout'), this.kindGroup),
+      h('div', { class: 'field' }, h('span', { class: 'label' }, 'Kind'), this.kindGroup),
+      this.layoutField,
       this.textField('title', 'Title', { multiline: true, rows: 1, placeholder: 'Newline for a break; *phrase* for lighter emphasis.' }),
       this.textField('sub', 'Subtitle', { multiline: true, rows: 1 }),
       this.textField('body', 'Body', { multiline: true, rows: 3, placeholder: 'Blank line starts a paragraph. Start a line with “- ” for a bullet.' }));
 
+    this.tweaks = this.buildTweaks();
     this.media = this.buildMedia();
 
     this.htmlToggle = h('button', { type: 'button', class: 'disclosure-trigger', 'aria-expanded': 'false', 'aria-controls': 'custom-markup-panel' }, icon('chevron'), 'Custom HTML or SVG');
@@ -148,9 +200,8 @@ export class Inspector {
 
     this.bgGroup = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Background' },
       SWATCHES.map((s) => h('button', {
-        type: 'button', role: 'radio', class: 'swatch', 'data-value': s.value, 'aria-label': s.label, 'data-tip': s.label,
-        style: s.value ? `--swatch:${s.value}` : null,
-        onclick: () => this.set('background', s.value, { coalesce: false }),
+        type: 'button', role: 'radio', class: 'swatch', 'data-slot': s.slot, 'data-value': '', 'aria-label': s.label, 'data-tip': s.label,
+        onclick: (e) => this.set('background', e.currentTarget.dataset.value, { coalesce: false }),
       })),
       this.bgCustom = h('input', { type: 'color', class: 'swatch custom', 'aria-label': 'Custom background', 'data-tip': 'Custom' }));
     this.bgCustom.addEventListener('input', () => this.set('background', this.bgCustom.value));
@@ -159,87 +210,231 @@ export class Inspector {
       h('option', { value: '' }, 'Auto'),
       THEME_ROLES.map((r) => h('option', { value: r }, THEME_ROLE_LABELS[r])));
     this.roleSelect.addEventListener('change', () => this.set('themeRole', this.roleSelect.value, { coalesce: false }));
+    // Match image: take the ground from the image's edge so it continues past the frame.
+    this.matchBtn = h('button', { type: 'button', class: 'link-btn', onclick: () => this.matchImage() }, 'Match image');
+    this.matchHint = h('p', { class: 'muted hint', 'aria-live': 'polite', hidden: true });
     const bg = h('section', { class: 'insp-section' },
       h('div', { class: 'field' }, h('label', { for: 'f-themeRole' }, 'Theme role'), this.roleSelect),
-      h('div', { class: 'field' }, h('span', { class: 'label' }, 'Background'), this.bgGroup));
+      h('div', { class: 'field' },
+        h('div', { class: 'field-head' }, h('span', { class: 'label' }, 'Background'), this.matchBtn),
+        this.bgGroup, this.matchHint));
 
     const notes = h('section', { class: 'insp-section notes-section' },
       this.textField('notes', 'Speaker notes', { multiline: true, rows: 5 }));
 
-    this.form = h('div', { class: 'insp-form' }, head, text, this.media, this.htmlDetails, bg, notes);
+    this.form = h('div', { class: 'insp-form' }, head, text, this.tweaks, this.media, this.htmlDetails, bg, notes);
     this.root.replaceChildren(this.empty, this.form);
   }
 
-  buildMedia() {
-    this.fileInput = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/gif,image/webp,image/svg+xml,video/mp4,video/webm,video/quicktime', hidden: true });
-    this.fileInput.addEventListener('change', () => {
-      const f = this.fileInput.files[0];
-      this.fileInput.value = '';
-      if (f) this.onUpload(this.id, f);
-    });
+  // --- typography and layout tweaks (slide.style) ------------------------------------------------------------
 
-    this.preview = h('div', { class: 'media-preview' });
-    this.srcInput = h('input', { type: 'text', id: 'f-mediaSrc', placeholder: 'Paste an image or video URL', autocomplete: 'off', spellcheck: 'false' });
-    this.srcError = h('p', { class: 'field-error', role: 'alert', hidden: true });
-    const commitSrc = () => {
-      const v = this.srcInput.value.trim();
-      const s = this.slide;
-      if (!s || v === (s.mediaSrc || '')) return;
-      if (!validMediaSrc(v)) {
-        this.srcError.textContent = 'Use a web address (https://…) or a path such as /assets/chart.png.';
-        this.srcError.hidden = false;
-        return;
-      }
-      this.srcError.hidden = true;
-      this.setMedia(v);
-    };
-    this.srcInput.addEventListener('change', commitSrc);
-    this.srcInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commitSrc(); } });
-
-    this.uploadBtn = h('button', { type: 'button', class: 'btn', onclick: () => this.fileInput.click() }, icon('upload'), 'Upload');
-    this.removeBtn = h('button', { type: 'button', class: 'btn quiet', onclick: () => this.setMedia('') }, 'Remove');
-    this.uploadState = h('p', { class: 'muted hint', 'aria-live': 'polite' });
-
-    this.well = h('div', { class: 'media-well' },
-      this.preview,
-      h('div', { class: 'media-row' }, this.srcInput),
-      h('div', { class: 'media-row' }, this.uploadBtn, this.removeBtn),
-      this.uploadState, this.srcError, this.fileInput);
-
-    // Drop a file anywhere on the well.
-    this.well.addEventListener('dragover', (e) => {
-      if (![...e.dataTransfer.types].includes('Files')) return;
-      e.preventDefault();
-      this.well.classList.add('file-over');
-    });
-    this.well.addEventListener('dragleave', () => this.well.classList.remove('file-over'));
-    this.well.addEventListener('drop', (e) => {
-      e.preventDefault();
-      this.well.classList.remove('file-over');
-      const f = e.dataTransfer.files[0];
-      if (f) this.onUpload(this.id, f);
-    });
-
-    return h('section', { class: 'insp-section' },
-      this.textField('media', 'Placeholder', { multiline: true, rows: 1, placeholder: 'Describe the visual still to come' }),
-      h('div', { class: 'field' }, h('label', { for: 'f-mediaSrc' }, 'Image or video'), this.well));
-  }
-
-  setMedia(src, type) {
+  setStyle(patch, coalesceKey = null) {
     const id = this.id;
     this.store.change((deck) => {
       const s = deck.slides.find((x) => x.id === id);
+      if (s) patchStyle(s, patch);
+    }, { key: coalesceKey, detail: { ids: [id], source: 'inspector' } });
+  }
+
+  // A value equal to what the slide shows anyway is stored as nothing, so the slide keeps following its defaults.
+  chooseStyle(key, value, coalesceKey = null) {
+    const s = this.slide;
+    if (!s) return;
+    this.setStyle({ [key]: value === TWEAK_DEFAULTS[key](s) ? null : value }, coalesceKey);
+  }
+
+  buildTweaks() {
+    this.sliders = {};
+    this.choices = {};
+    const rows = [];
+    for (const { key, label, unit } of SLIDERS) {
+      const [min, max] = STYLE_NUMBERS[key];
+      const input = h('input', { type: 'range', id: `f-style-${key}`, min, max, step: 1 });
+      const value = h('output', { class: 'tweak-value', for: `f-style-${key}` });
+      const reset = h('button', {
+        type: 'button', class: 'icon-btn tweak-reset', 'aria-label': `Reset ${label.toLowerCase()} ${key === 'mediaPad' ? 'padding' : 'size'}`,
+        onclick: () => { this.store.breakCoalescing(); this.setStyle({ [key]: null }); },
+      }, icon('reset'));
+      input.addEventListener('input', () => this.chooseStyle(key, Number(input.value), `style:${this.id}:${key}`));
+      input.addEventListener('change', () => this.store.breakCoalescing());
+      const row = h('div', { class: 'tweak-row' }, h('label', { for: `f-style-${key}` }, label), input, value, reset);
+      this.sliders[key] = { input, value, reset, row, unit };
+      rows.push(row);
+    }
+    for (const { key, label, options } of CHOICES) {
+      const group = h('div', { class: 'segmented tweak-choice', role: 'radiogroup', 'aria-label': label, style: `grid-template-columns: repeat(${options.length}, 1fr)` },
+        options.map(([value, text]) => h('button', {
+          type: 'button', role: 'radio', 'data-value': value,
+          onclick: () => { this.store.breakCoalescing(); this.chooseStyle(key, value); },
+        }, text)));
+      group.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || !this.slide) return;
+        e.preventDefault();
+        const values = options.map(([v]) => v);
+        const i = values.indexOf(this.slide.style?.[key] ?? TWEAK_DEFAULTS[key](this.slide));
+        const next = values[(i + (e.key === 'ArrowRight' ? 1 : values.length - 1)) % values.length];
+        this.chooseStyle(key, next);
+        group.querySelector(`[data-value="${next}"]`).focus();
+      });
+      const row = h('div', { class: 'tweak-row' }, h('span', { class: 'label' }, label), group);
+      this.choices[key] = { group, row };
+    }
+    // Rows in reading order: text sizes, alignment, then the composition's split and media.
+    const order = [this.sliders.titleSize, this.sliders.subSize, this.sliders.bodySize, this.choices.align, this.choices.valign,
+      this.sliders.splitRatio, this.choices.mediaFit, this.sliders.mediaPad].map((r) => r.row);
+    this.resetTweaksBtn = h('button', {
+      type: 'button', class: 'link-btn',
+      onclick: () => {
+        const id = this.id;
+        this.store.breakCoalescing();
+        this.store.change((deck) => {
+          const s = deck.slides.find((x) => x.id === id);
+          if (s) resetTweaks(s);
+        }, { detail: { ids: [id], source: 'inspector' } });
+      },
+    }, 'Reset tweaks');
+    return h('section', { class: 'insp-section tweaks', 'aria-label': 'Typography and layout' },
+      h('div', { class: 'field-head' }, h('span', { class: 'label' }, 'Typography & layout'), this.resetTweaksBtn),
+      h('div', { class: 'tweak-rows' }, order));
+  }
+
+  refreshTweaks(s) {
+    const divider = s.kind === 'divider';
+    const textOn = !divider && !textHidden(s);
+    const layout = layoutOf(s);
+    const shown = {
+      titleSize: divider || textOn,
+      subSize: textOn && Boolean(s.sub),
+      bodySize: textOn && Boolean(s.body),
+      align: textOn,
+      valign: textOn,
+      splitRatio: !divider && (layout === 'split-right' || layout === 'split-left'),
+      mediaFit: !divider && Boolean(mediaTypeOf(s) || (layout === 'two-up' && mediaTypeOf(s, '2'))),
+      mediaPad: !divider && Boolean(mediaTypeOf(s) || s.html || (layout === 'two-up' && mediaTypeOf(s, '2'))),
+    };
+    const style = s.style || {};
+    for (const [key, sl] of Object.entries(this.sliders)) {
+      sl.row.hidden = !shown[key];
+      const custom = typeof style[key] === 'number';
+      const v = custom ? style[key] : TWEAK_DEFAULTS[key](s);
+      if (document.activeElement !== sl.input) sl.input.value = String(v);
+      sl.value.textContent = `${Math.round(v * 10) / 10}${sl.unit}`;
+      sl.row.classList.toggle('is-custom', custom);
+      sl.reset.hidden = !custom;
+    }
+    for (const [key, c] of Object.entries(this.choices)) {
+      c.row.hidden = !shown[key];
+      const value = style[key] ?? TWEAK_DEFAULTS[key](s);
+      for (const b of c.group.children) {
+        const on = b.dataset.value === value;
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+      }
+    }
+    this.resetTweaksBtn.hidden = !hasTweaks(s);
+    this.tweaks.hidden = !Object.values(shown).some(Boolean) && !hasTweaks(s);
+  }
+
+  // One media well per slot: '' is the main image or video, '2' the second one for two-up.
+  buildWell(slot) {
+    const w = {};
+    w.fileInput = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/gif,image/webp,image/svg+xml,video/mp4,video/webm,video/quicktime', hidden: true });
+    w.fileInput.addEventListener('change', () => {
+      const f = w.fileInput.files[0];
+      w.fileInput.value = '';
+      if (f) this.onUpload(this.id, f, slot);
+    });
+
+    w.preview = h('div', { class: 'media-preview' });
+    w.srcInput = h('input', { type: 'text', id: `f-mediaSrc${slot}`, placeholder: 'Paste an image or video URL', autocomplete: 'off', spellcheck: 'false' });
+    w.srcError = h('p', { class: 'field-error', role: 'alert', hidden: true });
+    const commitSrc = () => {
+      const v = w.srcInput.value.trim();
+      const s = this.slide;
+      if (!s || v === (s[`mediaSrc${slot}`] || '')) return;
+      if (!validMediaSrc(v)) {
+        w.srcError.textContent = 'Use a web address (https://…) or a path such as /assets/chart.png.';
+        w.srcError.hidden = false;
+        return;
+      }
+      w.srcError.hidden = true;
+      this.setMedia(v, undefined, slot);
+    };
+    w.srcInput.addEventListener('change', commitSrc);
+    w.srcInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commitSrc(); } });
+
+    w.uploadBtn = h('button', { type: 'button', class: 'btn', onclick: () => w.fileInput.click() }, icon('upload'), 'Upload');
+    w.removeBtn = h('button', { type: 'button', class: 'btn quiet', onclick: () => this.setMedia('', undefined, slot) }, 'Remove');
+    w.uploadState = h('p', { class: 'muted hint', 'aria-live': 'polite' });
+
+    w.well = h('div', { class: 'media-well' },
+      w.preview,
+      h('div', { class: 'media-row' }, w.srcInput),
+      h('div', { class: 'media-row' }, w.uploadBtn, w.removeBtn),
+      w.uploadState, w.srcError, w.fileInput);
+
+    // Drop a file anywhere on the well.
+    w.well.addEventListener('dragover', (e) => {
+      if (![...e.dataTransfer.types].includes('Files')) return;
+      e.preventDefault();
+      w.well.classList.add('file-over');
+    });
+    w.well.addEventListener('dragleave', () => w.well.classList.remove('file-over'));
+    w.well.addEventListener('drop', (e) => {
+      e.preventDefault();
+      w.well.classList.remove('file-over');
+      const f = e.dataTransfer.files[0];
+      if (f) this.onUpload(this.id, f, slot);
+    });
+    w.field = h('div', { class: 'field' }, h('label', { for: `f-mediaSrc${slot}` }, slot ? 'Second image or video' : 'Image or video'), w.well);
+    return w;
+  }
+
+  buildMedia() {
+    this.wells = { '': this.buildWell(''), 2: this.buildWell('2') };
+    return h('section', { class: 'insp-section' },
+      this.textField('media', 'Placeholder', { multiline: true, rows: 1, placeholder: 'Describe the visual still to come' }),
+      this.wells[''].field, this.wells[2].field);
+  }
+
+  setMedia(src, type, slot = '') {
+    const id = this.id;
+    const [srcKey, typeKey] = [`mediaSrc${slot}`, `mediaType${slot}`];
+    this.store.change((deck) => {
+      const s = deck.slides.find((x) => x.id === id);
       if (!s) return;
-      if (!src) { delete s.mediaSrc; delete s.mediaType; return; }
-      s.mediaSrc = src;
-      const t = type || (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(src) ? 'video' : MEDIA_TYPES.test(src) ? 'image' : s.mediaType || 'image');
-      s.mediaType = t;
+      if (!src) { delete s[srcKey]; delete s[typeKey]; return; }
+      s[srcKey] = src;
+      const t = type || (/\.(mp4|webm|mov|m4v)(\?|#|$)/i.test(src) ? 'video' : MEDIA_TYPES.test(src) ? 'image' : s[typeKey] || 'image');
+      s[typeKey] = t;
     }, { detail: { ids: [id], source: 'inspector' } });
   }
 
-  setUploadState(text) {
-    this.uploadState.textContent = text || '';
-    this.uploadState.classList.toggle('is-error', /couldn/i.test(text || ''));
+  setUploadState(text, slot = '') {
+    const w = this.wells[slot];
+    w.uploadState.textContent = text || '';
+    w.uploadState.classList.toggle('is-error', /couldn/i.test(text || ''));
+  }
+
+  async matchImage() {
+    const s = this.slide;
+    if (!s || mediaTypeOf(s) !== 'image') return;
+    const { id } = s;
+    const src = s.mediaSrc;
+    this.matchHint.hidden = true;
+    this.matchBtn.disabled = true;
+    try {
+      const colour = await sampleImageEdge(src);
+      // Ignore a result for a slide or image that has since changed.
+      if (this.id === id && this.slide?.mediaSrc === src) this.set('background', colour, { coalesce: false });
+    } catch (err) {
+      if (this.id === id) {
+        this.matchHint.textContent = err.message;
+        this.matchHint.hidden = false;
+      }
+    } finally {
+      this.matchBtn.disabled = false;
+    }
   }
 
   // --- refresh -----------------------------------------------------------------
@@ -264,7 +459,18 @@ export class Inspector {
       b.tabIndex = on ? 0 : -1;
     }
 
+    const layout = layoutOf(s);
+    for (const b of this.layoutGroup.children) {
+      const on = b.dataset.layout === layout;
+      b.setAttribute('aria-checked', String(on));
+      b.tabIndex = on ? 0 : -1;
+    }
+    const textless = TEXTLESS_LAYOUTS.includes(layout);
+    this.hideText.checked = textless || s.hideText === true;
+    this.hideText.disabled = textless;
+
     const divider = s.kind === 'divider';
+    this.layoutField.hidden = divider;
     this.fields.sub.label.textContent = divider ? 'Number' : 'Subtitle';
     this.fields.sub.input.placeholder = divider ? 'Shows the section number when empty' : '';
     this.fields.body.group.hidden = divider;
@@ -278,29 +484,53 @@ export class Inspector {
     }
     if (force) this.setMarkupOpen(Boolean(s.html));
 
+    this.refreshTweaks(s);
+
     // Media
-    if (document.activeElement !== this.srcInput || force) this.srcInput.value = s.mediaSrc || '';
-    if (force) { this.srcError.hidden = true; this.setUploadState(''); }
-    this.removeBtn.hidden = !s.mediaSrc;
-    this.uploadBtn.lastChild.textContent = s.mediaSrc ? 'Replace' : 'Upload';
-    const type = mediaTypeOf(s);
-    const key = `${type}|${s.mediaSrc || ''}`;
-    if (this.preview.dataset.key !== key) {
-      this.preview.dataset.key = key;
-      if (type === 'video') this.preview.replaceChildren(h('video', { src: s.mediaSrc, muted: true, playsinline: true, preload: 'metadata', controls: true }));
-      else if (type === 'image') this.preview.replaceChildren(h('img', { src: s.mediaSrc, alt: '' }));
-      else this.preview.replaceChildren(h('div', { class: 'media-drop' }, icon('image'), h('span', {}, 'Drop an image or video here')));
+    if (force) { this.matchHint.hidden = true; }
+    this.wells[2].field.hidden = layout !== 'two-up';
+    for (const [slot, w] of Object.entries(this.wells)) {
+      const src = s[`mediaSrc${slot}`] || '';
+      if (document.activeElement !== w.srcInput || force) w.srcInput.value = src;
+      if (force) { w.srcError.hidden = true; this.setUploadState('', slot); }
+      w.removeBtn.hidden = !src;
+      w.uploadBtn.lastChild.textContent = src ? 'Replace' : 'Upload';
+      const type = mediaTypeOf(s, slot);
+      const key = `${type}|${src}`;
+      if (w.preview.dataset.key !== key) {
+        w.preview.dataset.key = key;
+        if (type === 'video') w.preview.replaceChildren(h('video', { src, muted: true, playsinline: true, preload: 'metadata', controls: true }));
+        else if (type === 'image') w.preview.replaceChildren(h('img', { src, alt: '' }));
+        else w.preview.replaceChildren(h('div', { class: 'media-drop' }, icon('image'), h('span', {}, 'Drop an image or video here')));
+      }
     }
+    this.matchBtn.hidden = divider || mediaTypeOf(s) !== 'image' || Boolean(s.html);
 
     // Theme role and background
     const role = THEME_ROLES.includes(s.themeRole) ? s.themeRole : '';
     if (this.roleSelect.value !== role) this.roleSelect.value = role;
     this.roleSelect.options[0].textContent = `Auto (${THEME_ROLE_LABELS[defaultRole(s)]})`;
+    this.syncBackground();
+  }
+
+  // Background swatches: the active palette, and which one (or the custom colour) the slide uses. Called on every
+  // refresh and by the editor when the deck's colour scheme changes.
+  syncBackground() {
+    const s = this.slide;
+    if (!s) return;
+    const palette = activeTheme().palette;
+    for (const b of this.bgGroup.querySelectorAll('[data-slot]')) {
+      if (!b.dataset.slot) continue;
+      const colour = palette[b.dataset.slot]?.toLowerCase() || '';
+      b.dataset.value = colour;
+      b.hidden = !colour;
+      b.style.setProperty('--swatch', colour);
+    }
     const raw = (s.background || '').trim().toLowerCase();
     const bg = isLegacyBackground(raw) ? '' : raw;
     let matched = false;
-    for (const b of this.bgGroup.querySelectorAll('[data-value]')) {
-      const on = b.dataset.value === bg;
+    for (const b of this.bgGroup.querySelectorAll('[data-slot]')) {
+      const on = !b.hidden && b.dataset.value === bg;
       matched ||= on;
       b.setAttribute('aria-checked', String(on));
     }

@@ -4,8 +4,9 @@ anchor: function themeOf
 created: 2026-11-26T12:43:37Z
 norm: '1'
 sig: fc068d4821d5e82f
-body_hash: 8f7941f49a853da5
-raw_hash: 0d64eb6863885d12
+body_hash: bff60c5ef1f9cc41
+raw_hash: e4e7876cf4930972
+vouched: 2026-11-27T12:08:18Z
 lines: 39-47
 ---
 

@@ -5,7 +5,9 @@ JavaScript and Python share one source. Colours for custom grounds are computed 
 js/theme-runtime.js, in the editor and in the generated index.html alike.
 """
 import json
+import math
 from pathlib import Path
+import re
 
 DATA_PATH = Path(__file__).resolve().parent / "js" / "theme-data.js"
 
@@ -52,12 +54,14 @@ def mark_spot(slide, role):
     return "free"
 
 
-def theme_of(slide):
+def theme_of(slide, theme=None):
+    """`theme` is a resolved deck theme (resolve_deck_theme); absent, the generated default."""
+    theme = theme or THEME
     role = role_of(slide)
     raw = slide.get("background")
     raw = raw.strip() if isinstance(raw, str) else ""
     custom = bool(raw) and not is_legacy_background(raw)
-    defaults = THEME["roles"][role]
+    defaults = theme["roles"][role]
     spot = mark_spot(slide, role)
     tone = "custom-bg" if custom else ("on-dark" if defaults["dark"] else "on-light")
     return {
@@ -73,3 +77,183 @@ def decor_markup(theme):
     marks = {"margin": THEME["decor"]["margin"], "free": THEME["decor"]["label"]}.get(theme["spot"], "")
     return (f'<div class="theme-decor" aria-hidden="true"><div class="theme-marks">{marks}</div>'
             '<div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>')
+
+
+# ---- Deck colour schemes (deck.theme) ----
+# Mirrors PRESETS, normalizeDeckTheme(), resolveDeckTheme() and themeVars() in js/theme-runtime.js.
+SLOTS = ("paper", "ink", "a1", "a2", "a3")
+
+
+def _pal(paper, ink, a1, a2, a3=None):
+    out = {"paper": paper, "ink": ink, "a1": a1, "a2": a2}
+    if a3:
+        out["a3"] = a3
+    return out
+
+
+PRESETS = {
+    "default": {"name": "Walnut & sage", "palette": None},
+    "clay": {"name": "Clay & sage", "palette": _pal("#ECE2CC", "#2E211B", "#9E4F26", "#9CB9B7", "#C7935B")},
+    "pine": {"name": "Pine & lichen", "palette": _pal("#ECE9DD", "#22271F", "#44513D", "#A8AF8A", "#B98B47")},
+    "aubergine": {"name": "Aubergine & ochre", "palette": _pal("#ECE6E0", "#29252B", "#54465A", "#9E9AA8", "#C29548")},
+    "stone": {"name": "Stone & rust", "palette": _pal("#E6E1D6", "#26231F", "#A4472B", "#B5AD9C")},
+    "oxblood": {"name": "Oxblood & cream", "palette": _pal("#EFE4CF", "#2A1D1B", "#6E2420", "#C9A66B", "#7E9EA3")},
+    "slate": {"name": "Slate & clay", "palette": _pal("#E9E6DF", "#1F2428", "#3F5566", "#B8643F", "#C9B99A")},
+    "olive": {"name": "Mustard & olive", "palette": _pal("#F1E7C9", "#2B2718", "#5E5A2C", "#B8932F", "#8A4B2E")},
+    "walnut": {"name": "Walnut & teal", "palette": _pal("#EDE3D0", "#2B201A", "#673C34", "#5D8E99", "#998731")},
+    "desert": {"name": "Wet clay & pollen", "palette": _pal("#F2EBDD", "#2E2A22", "#894C29", "#E0A85A", "#666A57")},
+}
+STRICT_HEX = re.compile(r"#[0-9a-fA-F]{6}")
+
+
+def is_hex(value):
+    return isinstance(value, str) and STRICT_HEX.fullmatch(value) is not None
+
+
+def is_ground(value):
+    return value in SLOTS or is_hex(value)
+
+
+def norm_hex(value):
+    s = str(value or "").strip().lstrip("#")
+    if re.fullmatch(r"[0-9a-fA-F]{3}", s):
+        s = "".join(c * 2 for c in s)
+    return f"#{s.upper()}" if re.fullmatch(r"[0-9a-fA-F]{6}", s) else None
+
+
+def lum(hex_colour):
+    def channel(i):
+        x = int(hex_colour[i:i + 2], 16) / 255
+        return x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4
+    return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5)
+
+
+def ratio(a, b):
+    x, y = sorted((lum(a), lum(b)), reverse=True)
+    return (x + 0.05) / (y + 0.05)
+
+
+def colours(bg, palette):
+    """The jig's contrast rules, as colours() in js/theme-runtime.js (hex grounds only)."""
+    ground = norm_hex(bg)
+    if not ground:
+        return None
+    fg = sorted([palette["paper"], palette["ink"]], key=lambda c: -ratio(c, ground))[0]
+    accents = [norm_hex(palette[k]) for k in ("a1", "a2", "a3") if palette.get(k)]
+    accents = [c for c in accents if c and c != ground]
+    label = next((c for c in accents if ratio(c, ground) >= 3.5), fg)
+    marks = sorted([c for c in accents if ratio(c, ground) >= 1.5], key=lambda c: -ratio(c, ground)) + [fg]
+    return {"bg": ground, "fg": fg, "label": label, "mark": marks[0], "marks": marks, "dark": lum(ground) < 0.32}
+
+
+def preset_palette(key, base=None):
+    base = base or THEME
+    return (PRESETS.get(key) or {}).get("palette") or base["palette"]
+
+
+def default_grounds(base=None):
+    base = base or THEME
+    spec_roles = base.get("spec", {}).get("roles", {})
+    return {r: spec_roles.get(r, {}).get("ground") or base["roles"][r]["ground"] for r in base["roleOrder"]}
+
+
+def normalize_deck_theme(theme, base=None):
+    """The smallest equivalent deck.theme, or None for the default."""
+    base = base or THEME
+    if not isinstance(theme, dict):
+        return None
+    out = {}
+    preset = theme.get("preset") if isinstance(theme.get("preset"), str) and theme.get("preset") in PRESETS else "default"
+    if preset != "default":
+        out["preset"] = preset
+    source = preset_palette(preset, base)
+    given = theme.get("palette") if isinstance(theme.get("palette"), dict) else {}
+    palette = {k: given[k].upper() for k in SLOTS
+               if is_hex(given.get(k)) and given[k].upper() != (source.get(k) or "").upper()}
+    if palette:
+        out["palette"] = palette
+    fallback = default_grounds(base)
+    given = theme.get("grounds") if isinstance(theme.get("grounds"), dict) else {}
+    grounds = {}
+    for role in base["roleOrder"]:
+        value = given.get(role)
+        if not is_ground(value):
+            continue
+        value = value if value in SLOTS else value.upper()
+        if value != fallback[role]:
+            grounds[role] = value
+    if grounds:
+        out["grounds"] = grounds
+    return out or None
+
+
+def _mix(a, b, t):
+    def channel(i):
+        return math.floor(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t + 0.5)
+    return "#" + "".join(f"{channel(i):02X}" for i in (1, 3, 5))
+
+
+def resolve_deck_theme(deck_theme, base=None):
+    """deck.theme resolved against the generated default, in the shape of THEME (see js/theme-runtime.js)."""
+    base = base or THEME
+    normal = normalize_deck_theme(deck_theme, base)
+    theme = normal or {}
+    preset = theme.get("preset", "default")
+    source = preset_palette(preset, base)
+    palette = {}
+    for k in SLOTS:
+        value = norm_hex(theme.get("palette", {}).get(k) or source.get(k))
+        if value:
+            palette[k] = value
+    grounds = {**default_grounds(base), **theme.get("grounds", {})}
+    spec = base.get("spec", {})
+    shapes = spec.get("shapes", {})
+    primary = (shapes.get("set") or [None])[0]
+    mark_key = shapes.get("look", {}).get(primary, {}).get("colour") or "auto"
+    roles = {}
+    for role in base["roleOrder"]:
+        ground = grounds[role]
+        c = colours(palette.get(ground) or palette["paper"] if ground in SLOTS else ground, palette)
+        mark = (palette[mark_key] if mark_key != "auto" and palette.get(mark_key)
+                and ratio(palette[mark_key], c["bg"]) >= 1.2 else c["marks"][0])
+        roles[role] = {"ground": ground, "bg": c["bg"], "fg": c["fg"], "label": c["label"], "mark": mark,
+                       "dark": c["dark"], "use": base["roles"][role]["use"]}
+    placeholders = {}
+    for key, value in spec.get("placeholders", {}).items():
+        accent = palette.get(value["accent"]) or palette.get("a2") or palette["a1"]
+        placeholders[key] = {"bg": _mix(palette["paper"], accent, value["tint"] / 100),
+                             "edge": _mix(accent, palette["ink"], value["edge"] / 100)}
+    grain = spec.get("grain", {})
+    grain = {"dark": palette.get(grain.get("tint")) or palette["a1"],
+             "light": palette.get(grain.get("lightTint")) or palette["paper"]}
+    return {**base, "preset": preset, "name": PRESETS[preset]["name"], "custom": normal is not None,
+            "palette": palette, "grounds": grounds, "roles": roles, "placeholders": placeholders, "grain": grain}
+
+
+def accent_fill(palette):
+    """The third accent for diagrams: a3, or a1 and a2 mixed on a four-colour palette (accentFill() in JS)."""
+    return palette.get("a3") or _mix(palette["a1"], palette["a2"], 0.45)
+
+
+def on_colour(colour, palette):
+    """Paper or ink, whichever contrasts most with `colour` (onColour() in JS)."""
+    return sorted([palette["paper"], palette["ink"]], key=lambda c: -ratio(c, colour))[0]
+
+
+def theme_vars(theme):
+    """CSS custom properties for a resolved theme, in themeVars() order."""
+    palette = theme["palette"]
+    out = [(f"--theme-{k}", palette[k]) for k in SLOTS if palette.get(k)]
+    a3 = accent_fill(palette)
+    out.append(("--theme-a3-fill", a3))
+    out += [(f"--theme-on-{k}", on_colour(c, palette)) for k, c in (("a1", palette["a1"]), ("a2", palette["a2"]), ("a3", a3))]
+    out.append(("--ink", palette["ink"]))
+    for key in ("visual", "demo"):
+        if key in theme["placeholders"]:
+            out += [(f"--{key}", theme["placeholders"][key]["bg"]), (f"--{key}-edge", theme["placeholders"][key]["edge"])]
+    out += [("--grain-dark", theme["grain"]["dark"]), ("--grain-light", theme["grain"]["light"])]
+    for role in theme["roleOrder"]:
+        c = theme["roles"][role]
+        out += [(f"--role-{role}-bg", c["bg"]), (f"--role-{role}-fg", c["fg"]),
+                (f"--role-{role}-label", c["label"]), (f"--role-{role}-mark", c["mark"])]
+    return out
