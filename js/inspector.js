@@ -64,6 +64,49 @@ const CHOICES = [
 
 const MEDIA_TYPES = /\.(png|jpe?g|gif|webp|svg|mp4|webm|mov|m4v)(\?|#|$)/i;
 
+export const SECTION_STORAGE_KEY = 'lgtm:inspector-sections';
+export const SECTION_DEFAULTS = Object.freeze({
+  content: true,
+  layout: true,
+  tweaks: true,
+  media: true,
+  theme: false,
+  markup: false,
+});
+
+function defaultStorage() {
+  try { return globalThis.localStorage ?? null; } catch { return null; }
+}
+
+export function loadSectionState(storage = defaultStorage()) {
+  const state = { ...SECTION_DEFAULTS };
+  if (!storage) return state;
+  try {
+    const raw = storage.getItem(SECTION_STORAGE_KEY);
+    if (!raw) return state;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return state;
+    for (const key of Object.keys(SECTION_DEFAULTS)) {
+      if (typeof parsed[key] === 'boolean') state[key] = parsed[key];
+    }
+  } catch { /* ignore unreadable or malformed storage */ }
+  return state;
+}
+
+export function saveSectionState(state, storage = defaultStorage()) {
+  if (!storage) return false;
+  try {
+    const out = {};
+    for (const key of Object.keys(SECTION_DEFAULTS)) {
+      out[key] = typeof state?.[key] === 'boolean' ? state[key] : SECTION_DEFAULTS[key];
+    }
+    storage.setItem(SECTION_STORAGE_KEY, JSON.stringify(out));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function validMediaSrc(src) {
   if (!src) return true;
   if (src.startsWith('//')) return false;
@@ -99,6 +142,8 @@ export class Inspector {
     this.onDelete = onDelete;
     this.id = null;
     this.fields = {};
+    this.sections = {};
+    this.sectionState = loadSectionState();
     this.build();
     store.addEventListener('change', (e) => {
       if (!e.detail.ids || e.detail.ids.includes(this.id) || e.detail.reorder) this.refresh();
@@ -148,6 +193,41 @@ export class Inspector {
     return group;
   }
 
+  collapsibleSection(key, title, children, { action = null, className = '', ariaLabel = null } = {}) {
+    const panelId = `insp-section-${key}`;
+    const open = Boolean(this.sectionState[key]);
+    const trigger = h('button', {
+      type: 'button',
+      class: 'disclosure-trigger',
+      'aria-expanded': String(open),
+      'aria-controls': panelId,
+      onclick: () => this.setSectionOpen(key, !this.sectionState[key]),
+    }, icon('chevron'), h('span', { class: 'disclosure-title' }, title));
+    const head = h('div', { class: 'disclosure-head' }, trigger, action);
+    const content = h('div', { class: 'disclosure-content' }, children);
+    const panel = h('div', { id: panelId, class: 'disclosure-panel', inert: !open }, content);
+    const cls = ['insp-section', 'disclosure', open ? 'is-open' : '', className].filter(Boolean).join(' ');
+    const el = h('section', { class: cls, 'data-section': key, 'aria-label': ariaLabel || title }, head, panel);
+    this.sections[key] = { el, trigger, panel, content };
+    return el;
+  }
+
+  setSectionOpen(key, open, { persist = true } = {}) {
+    const next = Boolean(open);
+    this.sectionState[key] = next;
+    const sec = this.sections[key];
+    if (sec) {
+      sec.trigger.setAttribute('aria-expanded', String(next));
+      sec.panel.inert = !next;
+      sec.el.classList.toggle('is-open', next);
+      if (next) {
+        for (const ta of sec.content.querySelectorAll('textarea')) autosize(ta);
+      }
+    }
+    if (key === 'tweaks' && !next) this.mediaBgPicker?.close();
+    if (persist) saveSectionState(this.sectionState);
+  }
+
   build() {
     this.empty = h('div', { class: 'insp-empty' },
       h('div', { class: 'field' },
@@ -159,11 +239,15 @@ export class Inspector {
       this.store.change((d) => { d.title = v; }, { key: 'deck-title', detail: { ids: [] } });
     });
 
-    // Header: position, layout, slide actions.
+    // Header: position and slide actions.
     this.position = h('span', { class: 'insp-position' });
     this.dupBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Duplicate slide', 'data-tip': 'Duplicate  ⌘D', onclick: () => this.onDuplicate(this.id) }, icon('duplicate'));
     this.delBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': 'Delete slide', 'data-tip': 'Delete  ⌫', onclick: () => this.onDelete(this.id) }, icon('trash'));
     const head = h('div', { class: 'insp-head' }, this.position, h('div', { class: 'insp-actions' }, this.dupBtn, this.delBtn));
+
+    // Speaker notes: always visible directly below the slide header.
+    const notes = h('section', { class: 'insp-section notes-section', 'aria-label': 'Speaker notes' },
+      this.textField('notes', 'Speaker notes', { multiline: true, rows: 5, placeholder: 'What you want to say on this slide…' }));
 
     this.kindGroup = h('div', { class: 'segmented', role: 'radiogroup', 'aria-label': 'Kind' },
       KINDS.map((k) => h('button', {
@@ -199,23 +283,19 @@ export class Inspector {
       h('span', { class: 'label' }, 'Composition'), this.layoutGroup,
       h('label', { class: 'check', for: 'f-hideText' }, this.hideText, 'Hide text on slide'));
 
-    const text = h('section', { class: 'insp-section' },
-      h('div', { class: 'field' }, h('span', { class: 'label' }, 'Kind'), this.kindGroup),
-      this.layoutField,
+    this.contentSection = this.collapsibleSection('content', 'Content', [
       this.textField('title', 'Title', { multiline: true, rows: 1, placeholder: 'Newline for a break; *phrase* for lighter emphasis.' }),
       this.textField('sub', 'Subtitle', { multiline: true, rows: 1 }),
-      this.textField('body', 'Body', { multiline: true, rows: 3, placeholder: 'Blank line starts a paragraph. Start a line with “- ” for a bullet.' }));
+      this.textField('body', 'Body', { multiline: true, rows: 3, placeholder: 'Blank line starts a paragraph. Start a line with “- ” for a bullet.' }),
+    ]);
+
+    this.layoutSection = this.collapsibleSection('layout', 'Layout', [
+      h('div', { class: 'field' }, h('span', { class: 'label' }, 'Kind'), this.kindGroup),
+      this.layoutField,
+    ]);
 
     this.tweaks = this.buildTweaks();
     this.media = this.buildMedia();
-
-    this.htmlToggle = h('button', { type: 'button', class: 'disclosure-trigger', 'aria-expanded': 'false', 'aria-controls': 'custom-markup-panel' }, icon('chevron'), 'Custom HTML or SVG');
-    this.htmlPanel = h('div', { id: 'custom-markup-panel', class: 'disclosure-panel', inert: true },
-      h('div', { class: 'disclosure-content' },
-      this.textField('html', 'Markup', { multiline: true, rows: 6, mono: true, placeholder: '<svg viewBox="0 0 1200 500">…</svg>' }),
-      h('p', { class: 'muted hint' }, 'HTML and SVG render in an isolated frame. Styles are supported; scripts cannot run.')));
-    this.htmlToggle.onclick = () => this.setMarkupOpen(this.htmlToggle.getAttribute('aria-expanded') !== 'true');
-    this.htmlDetails = h('section', { class: 'insp-section disclosure' }, this.htmlToggle, this.htmlPanel);
 
     this.bgGroup = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Background' },
       SWATCHES.map((s) => h('button', {
@@ -232,16 +312,24 @@ export class Inspector {
     // Match image: take the ground from the image's edge so it continues past the frame.
     this.matchBtn = h('button', { type: 'button', class: 'link-btn', onclick: () => this.matchImage() }, 'Match image');
     this.matchHint = h('p', { class: 'muted hint', 'aria-live': 'polite', hidden: true });
-    const bg = h('section', { class: 'insp-section' },
+    this.themeSection = this.collapsibleSection('theme', 'Theme & ground', [
       h('div', { class: 'field' }, h('label', { for: 'f-themeRole' }, 'Theme role'), this.roleSelect),
       h('div', { class: 'field' },
         h('div', { class: 'field-head' }, h('span', { class: 'label' }, 'Background'), this.matchBtn),
-        this.bgGroup, this.matchHint));
+        this.bgGroup, this.matchHint),
+    ]);
 
-    const notes = h('section', { class: 'insp-section notes-section' },
-      this.textField('notes', 'Speaker notes', { multiline: true, rows: 5 }));
+    this.htmlDetails = this.collapsibleSection('markup', 'Custom HTML or SVG', [
+      this.textField('html', 'Markup', { multiline: true, rows: 6, mono: true, placeholder: '<svg viewBox="0 0 1200 500">…</svg>' }),
+      h('p', { class: 'muted hint' }, 'HTML and SVG render in an isolated frame. Styles are supported; scripts cannot run.'),
+    ]);
+    this.htmlToggle = this.sections.markup.trigger;
+    this.htmlPanel = this.sections.markup.panel;
 
-    this.form = h('div', { class: 'insp-form' }, head, text, this.tweaks, this.media, this.htmlDetails, bg, notes);
+    const sections = h('div', { class: 'insp-sections' },
+      this.contentSection, this.layoutSection, this.tweaks, this.media, this.themeSection, this.htmlDetails);
+
+    this.form = h('div', { class: 'insp-form' }, head, notes, sections);
     this.root.replaceChildren(this.empty, this.form);
   }
 
@@ -371,8 +459,9 @@ export class Inspector {
       this.sliders.splitRatio, { row: this.mediaBgRow }, this.choices.mediaFit, this.sliders.mediaPad,
     ].map((r) => r.row);
     this.resetTweaksBtn = h('button', {
-      type: 'button', class: 'link-btn',
-      onclick: () => {
+      type: 'button', class: 'link-btn disclosure-action',
+      onclick: (e) => {
+        e.stopPropagation();
         const id = this.id;
         this.mediaBgPicker.close();
         this.store.breakCoalescing();
@@ -382,9 +471,9 @@ export class Inspector {
         }, { detail: { ids: [id], source: 'inspector' } });
       },
     }, 'Reset tweaks');
-    return h('section', { class: 'insp-section tweaks', 'aria-label': 'Typography and layout' },
-      h('div', { class: 'field-head' }, h('span', { class: 'label' }, 'Typography & layout'), this.resetTweaksBtn),
-      h('div', { class: 'tweak-rows' }, order));
+    return this.collapsibleSection('tweaks', 'Typography & layout', [
+      h('div', { class: 'tweak-rows' }, order),
+    ], { action: this.resetTweaksBtn, className: 'tweaks', ariaLabel: 'Typography and layout' });
   }
 
   refreshTweaks(s) {
@@ -525,9 +614,10 @@ export class Inspector {
 
   buildMedia() {
     this.wells = { '': this.buildWell(''), 2: this.buildWell('2') };
-    return h('section', { class: 'insp-section' },
+    return this.collapsibleSection('media', 'Media', [
       this.textField('media', 'Placeholder', { multiline: true, rows: 1, placeholder: 'Describe the visual still to come' }),
-      this.wells[''].field, this.wells[2].field);
+      this.wells[''].field, this.wells[2].field,
+    ]);
   }
 
   setMedia(src, type, slot = '') {
@@ -608,6 +698,7 @@ export class Inspector {
     this.fields.sub.input.placeholder = divider ? 'Shows the section number when empty' : '';
     this.fields.body.group.hidden = divider;
     this.media.hidden = divider;
+    this.htmlDetails.hidden = divider && !s.html;
 
     for (const [name, f] of Object.entries(this.fields)) {
       if (document.activeElement === f.input && !force) continue;
@@ -615,7 +706,6 @@ export class Inspector {
       if (f.input.value !== v) f.input.value = v;
       if (f.input.tagName === 'TEXTAREA') autosize(f.input);
     }
-    if (force) this.setMarkupOpen(Boolean(s.html));
 
     this.refreshTweaks(s);
 
@@ -673,14 +763,13 @@ export class Inspector {
   }
 
   focusTitle() {
+    if (!this.sectionState.content) this.setSectionOpen('content', true);
     const t = this.fields.title.input;
     t.focus();
     t.select();
   }
 
   setMarkupOpen(open) {
-    this.htmlToggle.setAttribute('aria-expanded', String(open));
-    this.htmlPanel.inert = !open;
-    this.htmlDetails.classList.toggle('is-open', open);
+    this.setSectionOpen('markup', open);
   }
 }
