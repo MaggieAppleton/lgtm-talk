@@ -1,7 +1,7 @@
 // The inspector: a docked panel that edits the selected slide's fields.
 // It never re-renders the field being typed into; other fields follow the deck.
 
-import { KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, headingFontOf, isSplitPanel, layoutOf, mediaTypeOf, textHidden } from './slides.js';
+import { ANIMATE_MAX, KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, animateOf, animateRunAt, headingFontOf, isSplitPanel, layoutOf, mediaTypeOf, setMorphFromPrevious, textHidden } from './slides.js';
 import { patchStyle, resetTweaks, hasTweaks } from './tweaks.js';
 import { sampleImageEdge } from './edge-colour.js';
 import { icon } from './icons.js';
@@ -73,6 +73,7 @@ export const SECTION_DEFAULTS = Object.freeze({
   layout: true,
   tweaks: true,
   media: true,
+  transition: true,
   theme: false,
   markup: false,
 });
@@ -322,6 +323,34 @@ export class Inspector {
         this.bgGroup, this.matchHint),
     ]);
 
+    // Smooth transition (Reveal.js auto-animate / Magic Move): link consecutive slides into an evolving sequence.
+    this.morphPrev = h('input', { type: 'checkbox', id: 'f-morphPrev' });
+    this.morphPrev.addEventListener('change', () => this.toggleMorphFromPrevious(this.morphPrev.checked));
+    this.morphBadge = h('span', { class: 'morph-pill', hidden: true });
+    this.animateInput = h('input', {
+      id: 'f-animate', type: 'text', maxlength: String(ANIMATE_MAX),
+      placeholder: 'Group name (optional)', autocomplete: 'off', spellcheck: 'false',
+    });
+    const commitAnimate = () => {
+      const cleaned = this.animateInput.value.trim().replace(/[\x00-\x1f\x7f]/g, '').slice(0, ANIMATE_MAX);
+      if (this.animateInput.value !== cleaned) this.animateInput.value = cleaned;
+      const cur = animateOf(this.slide) || '';
+      if (cleaned === cur) return;
+      this.set('animate', cleaned, { coalesce: false });
+    };
+    this.animateInput.addEventListener('change', commitAnimate);
+    this.animateInput.addEventListener('blur', commitAnimate);
+    this.animateInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { e.preventDefault(); commitAnimate(); this.animateInput.blur(); }
+    });
+    this.transitionSection = this.collapsibleSection('transition', 'Smooth transition', [
+      h('div', { class: 'field' },
+        h('label', { class: 'check', for: 'f-morphPrev' }, this.morphPrev, 'Morph from previous'),
+        h('div', { class: 'morph-group-row' },
+          h('label', { class: 'morph-group-label', for: 'f-animate' }, 'Group'),
+          this.animateInput)),
+    ], { action: this.morphBadge, className: 'morph-section' });
+
     this.htmlDetails = this.collapsibleSection('markup', 'Custom HTML or SVG', [
       this.textField('html', 'Markup', { multiline: true, rows: 6, mono: true, placeholder: '<svg viewBox="0 0 1200 500">…</svg>' }),
       h('p', { class: 'muted hint' }, 'HTML and SVG render in an isolated frame. Styles are supported; scripts cannot run.'),
@@ -330,10 +359,21 @@ export class Inspector {
     this.htmlPanel = this.sections.markup.panel;
 
     const sections = h('div', { class: 'insp-sections' },
-      this.contentSection, this.layoutSection, this.tweaks, this.media, this.themeSection, this.htmlDetails);
+      this.contentSection, this.layoutSection, this.tweaks, this.media, this.transitionSection, this.themeSection, this.htmlDetails);
 
     this.form = h('div', { class: 'insp-form' }, head, notes, sections);
     this.root.replaceChildren(this.empty, this.form);
+  }
+
+  toggleMorphFromPrevious(enabled) {
+    const id = this.id;
+    const idx = this.store.indexOf(id);
+    if (idx <= 0) return;
+    this.store.breakCoalescing();
+    this.store.change((deck) => {
+      const curIdx = deck.slides.findIndex((x) => x.id === id);
+      if (curIdx > 0) setMorphFromPrevious(deck.slides, curIdx, enabled);
+    }, { detail: { ids: [], source: 'inspector' } });
   }
 
   // --- typography and layout tweaks (slide.style) ------------------------------------------------------------
@@ -739,6 +779,23 @@ export class Inspector {
     if (this.roleSelect.value !== role) this.roleSelect.value = role;
     this.roleSelect.options[0].textContent = `Auto (${THEME_ROLE_LABELS[defaultRole(s)]})`;
     this.syncBackground();
+
+    // Smooth transition (Magic Move)
+    const run = animateRunAt(this.store.slides, i);
+    this.morphPrev.checked = Boolean(run?.linkedFromPrev);
+    this.morphPrev.disabled = i <= 0;
+    if (document.activeElement !== this.animateInput || force) {
+      this.animateInput.value = animateOf(s) || '';
+    }
+    if (run && run.length > 1) {
+      this.morphBadge.textContent = `Stage ${run.stage} of ${run.length}`;
+      this.morphBadge.hidden = false;
+    } else if (run) {
+      this.morphBadge.textContent = '1 slide';
+      this.morphBadge.hidden = false;
+    } else {
+      this.morphBadge.hidden = true;
+    }
   }
 
   // Background swatches: the active palette, and which one (or the custom colour) the slide uses. Called on every

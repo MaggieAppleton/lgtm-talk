@@ -17,6 +17,7 @@ TEXT_FIELDS = {"title", "sub", "body", "notes", "media", "mediaSrc", "mediaType"
 # Mirrors LAYOUTS and HEADING_FONTS in js/slides.js. Absent means "stack" and "allo".
 LAYOUTS = {"stack", "split-right", "split-left", "center", "media-only", "media-bleed", "two-up"}
 HEADING_FONTS = {"allo", "lyon", "family"}
+ANIMATE_MAX = 40
 
 # Per-slide fine tuning. Mirrors STYLE_NUMBERS, STYLE_CHOICES and BOX_RANGES in js/slides.js.
 STYLE_NUMBERS = {"titleSize": (28, 160), "subSize": (14, 72), "bodySize": (14, 56), "splitRatio": (25, 75),
@@ -198,6 +199,11 @@ def validate(deck):
             raise ValueError(f"{label} layout must be one of {', '.join(sorted(LAYOUTS))}, or absent for stack.")
         if "hideText" in slide and not isinstance(slide["hideText"], bool):
             raise ValueError(f"{label} hideText must be true or false.")
+        if "animate" in slide:
+            animate = slide["animate"]
+            if (not isinstance(animate, str) or not 1 <= len(animate) <= ANIMATE_MAX
+                    or animate != animate.strip() or any(ord(c) < 32 or ord(c) == 127 for c in animate)):
+                raise ValueError(f"{label} animate must be non-empty text up to {ANIMATE_MAX} characters.")
         validate_tweaks(slide, label)
         for slot in ("", "2"):
             if slide.get(f"mediaType{slot}") and slide[f"mediaType{slot}"] not in {"image", "video"}:

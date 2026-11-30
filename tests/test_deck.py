@@ -198,7 +198,9 @@ class DeckTests(unittest.TestCase):
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTLINE_KEEP = ["class", "data-slide-id", "data-theme-role", "data-title-font", "data-body-font", "data-plain",
-                "src", "alt", "title", "aria-label", "role", "sandbox", "srcdoc", "controls"]
+                "data-auto-animate", "data-auto-animate-id", "data-auto-animate-easing",
+                "data-auto-animate-duration", "data-id", "src", "alt", "title", "aria-label", "role", "sandbox",
+                "srcdoc", "controls"]
 
 
 STYLE_PROPS = re.compile(r"^--(slide-(title-size|sub-size|body-size|split|media-pad|media-bg)|box-(x|y|w|scale))$")
@@ -811,6 +813,83 @@ def face_weights(css, face):
     """Upright weights talk.css declares for the face's family."""
     family = "Lyon Text" if any(name == "Semibold" for _, name in face["weights"]) else "Test Family"
     return {int(w) for w in re.findall(rf'font-family: "{family}";[^}}]*font-weight: (\d+); font-style: normal;', css)}
+
+
+class AnimateTests(unittest.TestCase):
+    def deck(self, slides):
+        return {"version": 2, "title": "T", "slides": slides}
+
+    def test_animate_field_is_validated(self):
+        for good in ["scout", "stage-1", "a" * 40, "Scout vs. ostrich"]:
+            with self.subTest(good=good):
+                validate(self.deck([{"id": "a", "kind": "visual", "title": "A", "notes": "", "animate": good}]))
+        for bad in ["", "   ", " scout", "scout ", "a" * 41, "a\nb", "a\x00b", "a\x7fb", 123, True, None, ["scout"]]:
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    validate(self.deck([{"id": "a", "kind": "visual", "title": "A", "notes": "", "animate": bad}]))
+
+    def test_auto_animate_markup_and_reveal_defaults(self):
+        stage1 = {"id": "s1", "kind": "visual", "title": "Everyone needs a scout", "sub": "Centered subtitle.",
+                  "body": "Body copy.", "notes": "", "layout": "center", "themeRole": "transition", "animate": "scout"}
+        stage2 = {"id": "s2", "kind": "visual", "title": "Everyone needs a scout", "sub": "Centered subtitle.",
+                  "notes": "", "layout": "split-right", "themeRole": "transition", "animate": "scout",
+                  "mediaSrc": "assets/research/scout.jpg", "media": "Book cover"}
+        stage3 = {"id": "s3", "kind": "visual", "title": "Scout, not ostrich", "notes": "", "layout": "two-up",
+                  "themeRole": "transition", "animate": "scout",
+                  "mediaSrc": "assets/research/scout.jpg", "media": "Book cover",
+                  "mediaSrc2": "assets/research/ostrich.jpg", "media2": "Ostrich"}
+        plain = {"id": "p", "kind": "visual", "title": "Plain", "sub": "Sub", "notes": "",
+                 "mediaSrc": "assets/research/scout.jpg"}
+
+        m1 = slide_markup(stage1)
+        self.assertIn('data-auto-animate="" data-auto-animate-id="scout"', m1)
+        self.assertIn('data-auto-animate-easing="cubic-bezier(0.22, 1, 0.36, 1)" data-auto-animate-duration="0.75"', m1)
+        self.assertIn('<div class="theme-decor" data-id="decor"', m1)
+        self.assertIn('<h2 data-id="title">', m1)
+        self.assertIn('<p class="sub" data-id="sub">', m1)
+        self.assertIn('<div class="body" data-field="body" data-plain="true" data-id="body">', m1)
+
+        m2 = slide_markup(stage2)
+        self.assertIn('<img src="assets/research/scout.jpg" alt="Book cover" decoding="async" draggable="false"'
+                      ' data-id="media:assets/research/scout.jpg">', m2)
+        m3 = slide_markup(stage3)
+        self.assertIn('data-id="media:assets/research/scout.jpg"', m3)
+        self.assertIn('data-id="media:assets/research/ostrich.jpg"', m3)
+
+        mp = slide_markup(plain)
+        self.assertNotIn("data-auto-animate", mp)
+        self.assertNotIn("data-id=", mp)
+
+        page = render(self.deck([stage1, stage2, stage3]))
+        self.assertIn("autoAnimateEasing:'cubic-bezier(0.22, 1, 0.36, 1)'", page)
+        self.assertIn("autoAnimateDuration:0.7", page)
+        self.assertIn("autoAnimateUnmatched:true", page)
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_javascript_and_python_render_the_same_auto_animate_markup(self):
+        slides = [
+            {"id": "a1", "kind": "visual", "title": "Everyone needs a scout", "sub": "Subtitle", "body": "Body",
+             "notes": "", "layout": "center", "themeRole": "transition", "animate": "scout"},
+            {"id": "a2", "kind": "visual", "title": "Everyone needs a scout", "sub": "Subtitle", "notes": "",
+             "layout": "split-right", "themeRole": "transition", "animate": "scout",
+             "mediaSrc": "assets/research/scout.jpg", "media": "Book"},
+            {"id": "a3", "kind": "visual", "title": "Scout, not ostrich", "notes": "", "layout": "two-up",
+             "themeRole": "transition", "animate": "scout",
+             "mediaSrc": "assets/research/scout.jpg", "media": "Book",
+             "mediaSrc2": "assets/research/ostrich.jpg", "media2": "Ostrich"},
+            {"id": "av", "kind": "demo", "title": "Clip", "notes": "", "animate": "demo",
+             "mediaSrc": "assets/clip.mp4", "media": "Demo"},
+            {"id": "ad", "kind": "visual", "title": "Cone", "notes": "", "animate": "diag",
+             "mediaSrc": "assets/diagrams/not-a-real-diagram.svg", "media": "Cone"},
+            {"id": "adiv", "kind": "divider", "title": "Part two", "notes": "", "animate": "div"},
+        ]
+        out = subprocess.run(["node", str(ROOT / "tests" / "render-outline.mjs"), json.dumps(slides)],
+                             capture_output=True, text=True, check=True, cwd=ROOT)
+        number = 0
+        for slide, js_outline in zip(slides, json.loads(out.stdout)):
+            number += slide["kind"] == "divider"
+            with self.subTest(slide=slide["id"]):
+                self.assertEqual(outline(slide_markup(slide, number)), js_outline)
 
 
 class HttpTests(unittest.TestCase):

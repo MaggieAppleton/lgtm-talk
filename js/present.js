@@ -39,6 +39,9 @@ async function start() {
     margin: 0.06,
     transition: 'fade',
     transitionSpeed: 'fast',
+    autoAnimateEasing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    autoAnimateDuration: 0.7,
+    autoAnimateUnmatched: true,
     plugins: [RevealNotes],
   });
   await reveal.initialize();

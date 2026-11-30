@@ -180,7 +180,7 @@ button { cursor: pointer; }
 
 .card-label {
   position: absolute; left: 0; bottom: 100%; width: 100%;
-  display: flex; gap: calc(6px / var(--z));
+  display: flex; align-items: center; gap: calc(6px / var(--z));
   padding-bottom: calc(6px / var(--z));
   font: 500 calc(13px / var(--z)) / 1.3 Inter, system-ui, sans-serif;
   color: var(--muted); white-space: nowrap;
@@ -188,6 +188,16 @@ button { cursor: pointer; }
 }
 .card-num { color: var(--faint); font-variant-numeric: tabular-nums; }
 .card-title { overflow: hidden; text-overflow: ellipsis; }
+.card-morph {
+  margin-left: auto; flex-shrink: 0;
+  display: inline-flex; align-items: center; gap: calc(3px / var(--z));
+  padding: calc(1px / var(--z)) calc(6px / var(--z));
+  border-radius: calc(99px / var(--z));
+  background: var(--accent-soft); color: var(--accent);
+  font-size: calc(11px / var(--z)); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.card-morph .icon { width: calc(12px / var(--z)); height: calc(12px / var(--z)); }
+.card-morph .icon svg { width: 100%; height: 100%; }
 .card:hover .card-label, .card.selected .card-label { color: var(--text); }
 .card.selected .card-num { color: var(--accent); }
 .viewport.far .card-label { opacity: 0; }
@@ -567,6 +577,17 @@ button { cursor: pointer; }
 .check { display: flex; align-items: center; gap: 8px; color: var(--text); cursor: pointer; }
 .check input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: inherit; }
 .check:has(input:disabled) { color: var(--faint); cursor: default; }
+
+/* Smooth transition (Magic Move) in the inspector. */
+.morph-pill {
+  padding: 1px 7px; border-radius: 99px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.morph-group-row {
+  display: grid; grid-template-columns: 44px minmax(0, 1fr); align-items: center; gap: 8px;
+}
+.morph-group-label { font-size: 12px; color: var(--muted); }
 .field-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .field-head > .label { color: var(--muted); font-weight: 500; }
 

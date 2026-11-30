@@ -18,6 +18,90 @@ export const LAYOUT_LABELS = {
 // These never show text on the slide, whatever hideText says.
 export const TEXTLESS_LAYOUTS = ['media-only', 'media-bleed'];
 export const HEADING_FONTS = ['allo', 'lyon', 'family'];
+export const ANIMATE_MAX = 40;
+export const AUTO_ANIMATE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
+export const AUTO_ANIMATE_DURATION = '0.75';
+
+// A slide's auto-animate group key, or null. Mirrors animate_of() in build.py and deck.py validate().
+export function animateOf(slide) {
+  const value = slide?.animate;
+  if (typeof value !== 'string' || value.length < 1 || value.length > ANIMATE_MAX) return null;
+  if (value !== value.trim() || /[\x00-\x1f\x7f]/.test(value)) return null;
+  return value;
+}
+
+// Describe the contiguous auto-animate run around `index`, or null when the slide is not animated.
+export function animateRunAt(slides, index) {
+  if (!Array.isArray(slides) || index < 0 || index >= slides.length) return null;
+  const group = animateOf(slides[index]);
+  if (!group) return null;
+  let start = index;
+  while (start > 0 && animateOf(slides[start - 1]) === group) start--;
+  let end = index;
+  while (end + 1 < slides.length && animateOf(slides[end + 1]) === group) end++;
+  return {
+    group,
+    start,
+    end,
+    stage: index - start + 1,
+    length: end - start + 1,
+    linkedFromPrev: index > start,
+    linkedToNext: index < end,
+  };
+}
+
+// Suggest a short, readable, unique group key from a slide's title or id when linking two ungrouped slides.
+export function suggestAnimateGroup(slides, index) {
+  const baseSlide = slides?.[index - 1] || slides?.[index];
+  const raw = (baseSlide?.title || baseSlide?.id || 'seq')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 24) || 'seq';
+  const used = new Set((slides || []).map((s) => animateOf(s)).filter(Boolean));
+  if (!used.has(raw)) return raw;
+  for (let n = 2; n < 100; n++) {
+    const candidate = `${raw.slice(0, ANIMATE_MAX - String(n).length - 1)}-${n}`;
+    if (!used.has(candidate)) return candidate;
+  }
+  return raw;
+}
+
+// Link or unlink slide `index` from the slide immediately before it. Mutates slide `animate` fields in place.
+export function setMorphFromPrevious(slides, index, enabled) {
+  if (!Array.isArray(slides) || index <= 0 || index >= slides.length) return { changed: false, group: null };
+  const prev = slides[index - 1];
+  const curr = slides[index];
+  const prevGroup = animateOf(prev);
+  const currGroup = animateOf(curr);
+
+  if (enabled) {
+    if (prevGroup && prevGroup === currGroup) return { changed: false, group: prevGroup };
+    const group = prevGroup || currGroup || suggestAnimateGroup(slides, index);
+    prev.animate = group;
+    curr.animate = group;
+    if (currGroup && currGroup !== group) {
+      for (let i = index + 1; i < slides.length && animateOf(slides[i]) === currGroup; i++) {
+        slides[i].animate = group;
+      }
+    }
+    return { changed: true, group };
+  }
+
+  if (!prevGroup || prevGroup !== currGroup) return { changed: false, group: currGroup };
+  const nextSame = index + 1 < slides.length && animateOf(slides[index + 1]) === currGroup;
+  const prevPrevSame = index - 2 >= 0 && animateOf(slides[index - 2]) === prevGroup;
+  if (nextSame) {
+    const nextGroup = suggestAnimateGroup(slides, index + 1);
+    for (let i = index; i < slides.length && animateOf(slides[i]) === currGroup; i++) {
+      slides[i].animate = nextGroup;
+    }
+  } else {
+    delete curr.animate;
+  }
+  if (!prevPrevSame) delete prev.animate;
+  return { changed: true, group: animateOf(curr) };
+}
 
 export function layoutOf(slide) {
   if (slide.kind === 'divider') return 'stack';
@@ -396,7 +480,7 @@ function mountDiagram(frame, img, src, label) {
 // One media slot: custom HTML (main slot only; it wins over media), an image or video, or a labelled placeholder.
 // With `always`, an empty slot still renders a placeholder (two-up keeps both halves visible).
 
-function mediaSlot(slide, slot, ctx, always) {
+function mediaSlot(slide, slot, ctx, always, animate = false) {
   if (!slot && slide.html) {
     const custom = document.createElement('div');
     custom.className = 'custom-html';
@@ -413,6 +497,7 @@ function mediaSlot(slide, slot, ctx, always) {
   if (type) {
     const frame = document.createElement('div');
     frame.className = `media-frame ${type}`;
+    const mediaId = animate ? `media:${src}` : null;
     if (type === 'video') {
       const v = document.createElement('video');
       v.src = src;
@@ -421,12 +506,14 @@ function mediaSlot(slide, slot, ctx, always) {
       v.preload = 'metadata';
       if (ctx.mode === 'present') v.controls = true;
       if (label) v.setAttribute('aria-label', label);
+      if (mediaId) v.setAttribute('data-id', mediaId);
       frame.append(v);
     } else {
       const diagram = isDiagramSvg(src);
       if (diagram) {
         frame.classList.add('diagram-svg');
         if (label) { frame.setAttribute('role', 'img'); frame.setAttribute('aria-label', label); }
+        if (mediaId) frame.setAttribute('data-id', mediaId);
       }
       const cached = diagram && diagramCache.get(src)?.svg;
       if (cached) frame.append(inlineDiagram(cached, label));
@@ -436,6 +523,7 @@ function mediaSlot(slide, slot, ctx, always) {
         img.alt = label || '';
         img.decoding = 'async';
         img.draggable = false;
+        if (!diagram && mediaId) img.setAttribute('data-id', mediaId);
         frame.append(img);
         if (diagram) mountDiagram(frame, img, src, label);
       }
@@ -468,6 +556,7 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   const s = document.createElement('section');
   const theme = themeOf(slide, kind);
   const flat = { ...slide, kind };
+  const animate = animateOf(flat);
   s.className = [
     `k-${kind}`,
     kind === 'divider' && 'divider',
@@ -479,16 +568,26 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   s.dataset.themeRole = theme.role;
   s.dataset.backgroundColor = theme.background;
   for (const [attr, value] of styleAttrs(flat)) s.setAttribute(attr, value);
+  if (animate) {
+    s.setAttribute('data-auto-animate', '');
+    s.setAttribute('data-auto-animate-id', animate);
+    s.setAttribute('data-auto-animate-easing', AUTO_ANIMATE_EASING);
+    s.setAttribute('data-auto-animate-duration', AUTO_ANIMATE_DURATION);
+  }
   if (theme.custom) s.style.setProperty('--slide-bg', theme.background);
   for (const [prop, value] of styleVars(flat)) s.style.setProperty(prop, value);
   // Same trusted, generated markup as build.py: background, marks and grain, under the text.
-  s.insertAdjacentHTML('afterbegin', decorMarkup(theme));
+  const decor = animate
+    ? decorMarkup(theme).replace('<div class="theme-decor"', '<div class="theme-decor" data-id="decor"')
+    : decorMarkup(theme);
+  s.insertAdjacentHTML('afterbegin', decor);
   runtime.applyCustom(s, activeTheme());
 
-  const el = (tag, cls, field, text, parent = s) => {
+  const el = (tag, cls, field, text, parent = s, dataId = null) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
     if (field) n.dataset.field = field;
+    if (dataId) n.setAttribute('data-id', dataId);
     if (text != null) {
       if (field === 'title') renderHeading(n, text);
       else if (field === 'sub' && kind !== 'divider') renderSubtitle(n, text, theme.markShape);
@@ -501,23 +600,27 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   if (kind === 'divider') {
     // A divider's subtitle is its kicker (the migrated deck stores the section
     // number there); with no subtitle it shows its position among dividers.
-    applyBox(el('p', 'num', slide.sub ? 'sub' : null, slide.sub || String(ctx.number ?? '')), flat, 'sub');
-    applyBox(el('h2', null, 'title', slide.title || ''), flat, 'title');
+    applyBox(el('p', 'num', slide.sub ? 'sub' : null, slide.sub || String(ctx.number ?? ''), s, animate ? 'sub' : null), flat, 'sub');
+    applyBox(el('h2', null, 'title', slide.title || '', s, animate ? 'title' : null), flat, 'title');
   } else {
     // Text sits in one wrapper so split and centred compositions can place it as a block.
     const copy = el('div', textHidden(flat) ? 'slide-copy is-hidden' : 'slide-copy');
-    applyBox(el(kind === 'title' ? 'h1' : 'h2', null, 'title', slide.title || '', copy), flat, 'title');
-    if (slide.sub) applyBox(el('p', 'sub', 'sub', slide.sub, copy), flat, 'sub');
+    applyBox(el(kind === 'title' ? 'h1' : 'h2', null, 'title', slide.title || '', copy, animate ? 'title' : null), flat, 'title');
+    if (slide.sub) applyBox(el('p', 'sub', 'sub', slide.sub, copy, animate ? 'sub' : null), flat, 'sub');
     if (slide.body) {
       const b = renderBody(slide.body);
       b.dataset.field = 'body';
+      if (animate) b.setAttribute('data-id', 'body');
       copy.append(applyBox(b, flat, 'body'));
     }
     if (layoutOf(flat) === 'two-up') {
       const pair = el('div', 'media-pair');
-      pair.append(applyBox(mediaSlot(flat, '', ctx, true), flat, 'media'), applyBox(mediaSlot(flat, '2', ctx, true), flat, 'media2'));
+      pair.append(
+        applyBox(mediaSlot(flat, '', ctx, true, Boolean(animate)), flat, 'media'),
+        applyBox(mediaSlot(flat, '2', ctx, true, Boolean(animate)), flat, 'media2'),
+      );
     } else {
-      const one = applyBox(mediaSlot(flat, '', ctx, false), flat, 'media');
+      const one = applyBox(mediaSlot(flat, '', ctx, false, Boolean(animate)), flat, 'media');
       if (one) s.append(one);
     }
   }

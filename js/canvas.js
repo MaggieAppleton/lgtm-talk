@@ -2,8 +2,9 @@
 // pannable, zoomable plane. Slides are rendered at their real 1280×720 size in
 // world space; the camera scales the whole world.
 
-import { renderSection, renderHeading, renderSubtitle, dividerNumbers, backgroundOf, boxOf, SLIDE_W as W, SLIDE_H as H } from './slides.js';
+import { renderSection, renderHeading, renderSubtitle, dividerNumbers, backgroundOf, boxOf, animateRunAt, SLIDE_W as W, SLIDE_H as H } from './slides.js';
 import { settleMarks, themeOf } from './theme.js';
+import { icon } from './icons.js';
 import { snapMove, resizeText, scaleFromDrag, screenToSlide, patchBox, TEXT_BOXES, NUDGE, NUDGE_BIG } from './tweaks.js';
 
 const GAP_X = 160;
@@ -119,10 +120,12 @@ export class Canvas extends EventTarget {
       live.add(slide.id);
       let card = this.cards.get(slide.id);
       if (!card) card = this.createCard(slide.id);
-      const key = JSON.stringify(slide) + '|' + nums.get(slide.id) + '|' + i;
+      const run = animateRunAt(slides, i);
+      const runKey = run ? `${run.group}:${run.stage}/${run.length}` : '';
+      const key = JSON.stringify(slide) + '|' + nums.get(slide.id) + '|' + i + '|' + runKey;
       if (card.key !== key && slide.id !== skipId) {
         card.key = key;
-        this.paint(card, slide, i, slides.length, nums.get(slide.id));
+        this.paint(card, slide, i, slides.length, nums.get(slide.id), run);
       }
     });
     for (const [id, card] of this.cards) {
@@ -156,7 +159,7 @@ export class Canvas extends EventTarget {
     return card;
   }
 
-  paint(card, slide, index, total, number) {
+  paint(card, slide, index, total, number, run = null) {
     const section = renderSection(slide, { mode: 'canvas', number });
     const reveal = document.createElement('div');
     reveal.className = 'reveal';
@@ -176,7 +179,16 @@ export class Canvas extends EventTarget {
     const title = document.createElement('span');
     title.className = 'card-title';
     title.textContent = slide.title || 'Untitled';
-    card.label.replaceChildren(num, title);
+    const labelParts = [num, title];
+    if (run && run.length > 1) {
+      const badge = document.createElement('span');
+      badge.className = `card-morph${run.linkedFromPrev ? ' is-linked' : ''}`;
+      badge.title = `Smooth transition (${run.group}): stage ${run.stage} of ${run.length}`;
+      badge.append(icon('morph'), `${run.stage}/${run.length}`);
+      labelParts.push(badge);
+    }
+    card.label.replaceChildren(...labelParts);
+    card.el.classList.toggle('is-morph-linked', Boolean(run && run.linkedFromPrev));
     card.el.setAttribute('aria-label', `Slide ${index + 1} of ${total}: ${slide.title || 'Untitled'}`);
     if (slide.id === this.focusedId) this.makeEditable(card);
   }

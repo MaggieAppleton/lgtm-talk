@@ -5,8 +5,8 @@ import math
 from pathlib import Path
 import re
 
-from deck import (BOX_RANGES, HEADING_STYLE_RANGES, STYLE_CHOICES, STYLE_NUMBERS, heading_value_ok, in_range,
-                  migrate, validate)
+from deck import (ANIMATE_MAX, BOX_RANGES, HEADING_STYLE_RANGES, STYLE_CHOICES, STYLE_NUMBERS, heading_value_ok,
+                  in_range, migrate, validate)
 from theme import (decor_markup, inline_mark_markup, inline_mark_shape_of, is_hex, normalize_deck_theme,
                    resolve_deck_theme, theme_of, theme_vars)
 
@@ -33,7 +33,7 @@ def subtitle_markup(text, mark_shape):
     return star.join(e(piece) for piece in text.split("✦"))
 
 
-def body_markup(text, slide=None):
+def body_markup(text, slide=None, animate=False):
     blocks = []
     for block in re.split(r"\n\s*\n", text.replace("\r", "")):
         lines = [line for line in block.split("\n") if line.strip()]
@@ -46,14 +46,26 @@ def body_markup(text, slide=None):
             blocks.append("<p>" + "<br>".join(e(line) for line in lines) + "</p>")
     plain = str(not bool(re.search(r"^\s*[-*]\s+", text, re.MULTILINE))).lower()
     classes, style = box_attrs(slide or {}, "body")
-    return (f'<div class="{" ".join(["body", *classes])}" data-field="body" data-plain="{plain}"{style}>'
+    data_id = ' data-id="body"' if animate else ""
+    return (f'<div class="{" ".join(["body", *classes])}" data-field="body" data-plain="{plain}"{data_id}{style}>'
             + "".join(blocks) + "</div>")
 
 
 LAYOUTS = ("stack", "split-right", "split-left", "center", "media-only", "media-bleed", "two-up")
 TEXTLESS_LAYOUTS = ("media-only", "media-bleed")
 HEADING_FONTS = ("allo", "lyon", "family")
+AUTO_ANIMATE_EASING = "cubic-bezier(0.22, 1, 0.36, 1)"
+AUTO_ANIMATE_DURATION = "0.75"
 CUSTOM_DOCUMENT = '<style>html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif;}*{box-sizing:border-box;}</style>'
+
+
+def animate_of(slide):
+    """A slide's auto-animate group key, or None. Mirrors animateOf() in js/slides.js."""
+    value = slide.get("animate")
+    if (not isinstance(value, str) or not 1 <= len(value) <= ANIMATE_MAX
+            or value != value.strip() or any(ord(c) < 32 or ord(c) == 127 for c in value)):
+        return None
+    return value
 
 
 # layout_of, text_hidden, has_media, layout_classes and media_type_of mirror js/slides.js (tested for parity).
@@ -215,12 +227,13 @@ def box_attrs(slide, key):
     return box_classes(slide, key), (f' style="{declarations(pairs)}"' if pairs else "")
 
 
-def with_box(tag, base, slide, key):
-    """An opening tag with the element's base classes plus its box classes and style."""
+def with_box(tag, base, slide, key, data_id=None):
+    """An opening tag with the element's base classes plus its box classes, optional data-id, and style."""
     classes, style = box_attrs(slide, key)
     names = " ".join([*base, *classes])
     class_attr = f' class="{names}"' if names else ""
-    return f"<{tag}{class_attr}{style}>"
+    id_attr = f' data-id="{e(data_id)}"' if data_id else ""
+    return f"<{tag}{class_attr}{id_attr}{style}>"
 
 
 DIAGRAM_SVG = re.compile(r"assets/diagrams/[a-z0-9-]+\.svg")
@@ -246,7 +259,7 @@ def inline_diagram(src, label=""):
     return "<svg" + extra + text[4:]
 
 
-def media_slot_markup(slide, slot="", always=False):
+def media_slot_markup(slide, slot="", always=False, animate=False):
     """One media slot, as mediaSlot() in js/slides.js renders it for the presenter."""
     key = f"media{slot}"
     if not slot and slide.get("html"):
@@ -257,20 +270,24 @@ def media_slot_markup(slide, slot="", always=False):
     label = slide.get(f"media{slot}") or ""
     media_type = media_type_of(slide, slot)
     if media_type:
-        source = e(slide[f"mediaSrc{slot}"])
+        raw_src = slide[f"mediaSrc{slot}"]
+        source = e(raw_src)
+        media_id = f"media:{raw_src}" if animate else None
+        media_id_attr = f' data-id="{e(media_id)}"' if media_id else ""
         if media_type == "video":
             aria = f' aria-label="{e(label)}"' if label else ""
             return (with_box("div", ["media-frame", "video"], slide, key)
-                    + f'<video src="{source}" controls playsinline preload="metadata"{aria}></video></div>')
-        img = f'<img src="{source}" alt="{e(label)}" decoding="async" draggable="false">'
-        if not is_diagram_svg(slide[f"mediaSrc{slot}"]):
+                    + f'<video src="{source}" controls playsinline preload="metadata"{aria}{media_id_attr}></video></div>')
+        if not is_diagram_svg(raw_src):
+            img = f'<img src="{source}" alt="{e(label)}" decoding="async" draggable="false"{media_id_attr}>'
             return with_box("div", ["media-frame", "image"], slide, key) + img + "</div>"
         # A curated diagram: inlined so its var(--diag-*) colours follow the deck theme (as mediaSlot() in
         # js/slides.js does once it has fetched it). A missing or unusable file stays an <img>.
-        opening = with_box("div", ["media-frame", "image", "diagram-svg"], slide, key)
+        img = f'<img src="{source}" alt="{e(label)}" decoding="async" draggable="false">'
+        opening = with_box("div", ["media-frame", "image", "diagram-svg"], slide, key, data_id=media_id)
         if label:
             opening = opening[:-1] + f' role="img" aria-label="{e(label)}">'
-        return opening + (inline_diagram(slide[f"mediaSrc{slot}"], label) or img) + "</div>"
+        return opening + (inline_diagram(raw_src, label) or img) + "</div>"
     if not label and not always:
         return ""
     demo = slide["kind"] == "demo"
@@ -284,24 +301,32 @@ def slide_markup(slide, number=None, deck_theme=None):
     """`deck_theme` is a resolved deck colour scheme (theme.resolve_deck_theme); absent, the approved default."""
     kind = slide["kind"]
     theme = theme_of(slide, deck_theme)
-    parts = [decor_markup(theme)]
+    animate = animate_of(slide)
+    decor = decor_markup(theme)
+    if animate:
+        decor = decor.replace('<div class="theme-decor"', '<div class="theme-decor" data-id="decor"', 1)
+    parts = [decor]
     if kind == "divider":
-        parts.append(with_box("p", ["num"], slide, "sub") + f'{e(slide.get("sub") or str(number or ""))}</p>')
-        parts.append(with_box("h2", [], slide, "title") + f'{heading_markup(slide["title"])}</h2>')
+        parts.append(with_box("p", ["num"], slide, "sub", data_id="sub" if animate else None)
+                     + f'{e(slide.get("sub") or str(number or ""))}</p>')
+        parts.append(with_box("h2", [], slide, "title", data_id="title" if animate else None)
+                     + f'{heading_markup(slide["title"])}</h2>')
     else:
         tag = "h1" if kind == "title" else "h2"
-        copy = [with_box(tag, [], slide, "title") + f'{heading_markup(slide["title"])}</{tag}>']
+        copy = [with_box(tag, [], slide, "title", data_id="title" if animate else None)
+                + f'{heading_markup(slide["title"])}</{tag}>']
         if slide.get("sub"):
-            copy.append(with_box("p", ["sub"], slide, "sub") + f'{subtitle_markup(slide["sub"], theme["markShape"])}</p>')
+            copy.append(with_box("p", ["sub"], slide, "sub", data_id="sub" if animate else None)
+                        + f'{subtitle_markup(slide["sub"], theme["markShape"])}</p>')
         if slide.get("body"):
-            copy.append(body_markup(slide["body"], slide))
+            copy.append(body_markup(slide["body"], slide, animate=bool(animate)))
         copy_class = "slide-copy is-hidden" if text_hidden(slide) else "slide-copy"
         parts.append(f'<div class="{copy_class}">' + "".join(copy) + "</div>")
         if layout_of(slide) == "two-up":
-            parts.append('<div class="media-pair">' + media_slot_markup(slide, "", True)
-                         + media_slot_markup(slide, "2", True) + "</div>")
+            parts.append('<div class="media-pair">' + media_slot_markup(slide, "", True, animate=bool(animate))
+                         + media_slot_markup(slide, "2", True, animate=bool(animate)) + "</div>")
         else:
-            one = media_slot_markup(slide)
+            one = media_slot_markup(slide, animate=bool(animate))
             if one:
                 parts.append(one)
     parts.append(f'<aside class="notes">{e(slide["notes"])}</aside>')
@@ -314,7 +339,10 @@ def slide_markup(slide, number=None, deck_theme=None):
     inline_colour = theme["custom"] and re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})", theme["background"])
     pairs = ([("--slide-bg", theme["background"])] if inline_colour else []) + style_vars(slide)
     style = f' style="{declarations(pairs)}"' if pairs else ""
-    data_attrs = "".join(f' {name}="{value}"' for name, value in style_attrs(slide))
+    animate_attrs = (f' data-auto-animate="" data-auto-animate-id="{e(animate)}"'
+                     f' data-auto-animate-easing="{AUTO_ANIMATE_EASING}"'
+                     f' data-auto-animate-duration="{AUTO_ANIMATE_DURATION}"') if animate else ""
+    data_attrs = "".join(f' {name}="{value}"' for name, value in style_attrs(slide)) + animate_attrs
     return (f'<section class="{" ".join(classes)}" data-slide-id="{e(slide["id"])}" data-theme-role="{theme["role"]}"'
             f' data-background-color="{e(theme["background"])}"{data_attrs}{style}>' + "\n".join(parts) + "</section>")
 
@@ -375,7 +403,7 @@ def render(source):
 // Custom grounds get their text, label and mark colours from the same runtime as the editor.
 const sections=[...document.querySelectorAll('.slides > section')];
 {theme_script}
-const deck = new Reveal({{hash:true,slideNumber:'c/t',width:1280,height:720,margin:0.06,transition:'fade',transitionSpeed:'fast',plugins:[RevealNotes]}});
+const deck = new Reveal({{hash:true,slideNumber:'c/t',width:1280,height:720,margin:0.06,transition:'fade',transitionSpeed:'fast',autoAnimateEasing:'cubic-bezier(0.22, 1, 0.36, 1)',autoAnimateDuration:0.7,autoAnimateUnmatched:true,plugins:[RevealNotes]}});
 deck.initialize().then(()=>{{
   // Keep marks clear of text, as in the editor; again once fonts (and any per-slide overrides) have loaded.
   const clear=()=>sections.forEach(s=>DeckThemeRuntime.clearMarks(s));

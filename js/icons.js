@@ -16,6 +16,7 @@ const PATHS = {
   edit: '<path d="M10.5 3 13 5.5 6 12.5H3.5V10z"/>',
   tune: '<path d="M2.5 5h6M11.5 5h2M2.5 11h2M7.5 11h6"/><circle cx="10" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/>',
   reset: '<path d="M4 5.5A4.5 4.5 0 1 1 3.5 9"/><path d="M3.5 2.5v3h3"/>',
+  morph: '<rect x="2" y="4.5" width="5" height="7" rx="1"/><rect x="9" y="4.5" width="5" height="7" rx="1"/><path d="M7 8h2"/>',
 };
 
 export function icon(name) {
