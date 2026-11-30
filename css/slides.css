@@ -15,7 +15,7 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
    colours follow the deck: palette slots, role grounds, custom grounds, light or dark. Each SVG keeps its own
    aspect ratio and fits its frame like an image. Opened on their own, the SVGs use their Walnut fallbacks. */
 .reveal .media-frame.diagram-svg > svg { display: block; width: 100%; height: 100%; max-width: 100%; max-height: 100%; margin: 0; overflow: visible; }
-.reveal section.layout-media-bleed .media-frame.diagram-svg > svg { max-width: none; max-height: none; }
+.reveal section:is(.layout-media-bleed, .layout-media-overlay) .media-frame.diagram-svg > svg { max-width: none; max-height: none; }
 
 .reveal .custom-html { flex: 1 1 auto; min-height: 0; position: relative; display: flex; align-items: center; justify-content: center; }
 .reveal .custom-html > svg:only-child,
@@ -71,6 +71,13 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal section.layout-media-bleed > :is(.media, .media-frame, .custom-html) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 0; box-sizing: border-box; }
 .reveal section.layout-media-bleed > .media { border-width: 0; }
 .reveal section.layout-media-bleed .media-frame :is(img, video) { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 0; }
+
+/* Overlay: edge-to-edge media behind live slide copy. */
+.reveal .slides section.layout-media-overlay { padding: 64px 80px; justify-content: flex-start; gap: 0; }
+.reveal section.layout-media-overlay > :is(.media, .media-frame, .custom-html) { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: 0; box-sizing: border-box; z-index: 0; }
+.reveal section.layout-media-overlay > .media { border-width: 0; }
+.reveal section.layout-media-overlay .media-frame :is(img, video) { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 0; }
+.reveal section.layout-media-overlay > .slide-copy:not(.is-hidden) { position: relative; z-index: 2; }
 
 /* Two-up: an optional compact header, then two media side by side. */
 .reveal .slides section.layout-two-up { justify-content: flex-start; }

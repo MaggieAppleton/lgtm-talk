@@ -5,9 +5,17 @@ import assert from 'node:assert/strict';
 import {
   SECTION_STORAGE_KEY,
   SECTION_DEFAULTS,
+  TWEAK_DEFAULTS,
   loadSectionState,
   saveSectionState,
 } from '../js/inspector.js';
+import {
+  LAYOUTS,
+  LAYOUT_LABELS,
+  TEXTLESS_LAYOUTS,
+  textHidden,
+  layoutClasses,
+} from '../js/slides.js';
 
 function memoryStorage(initial = {}) {
   const map = new Map(Object.entries(initial));
@@ -64,4 +72,23 @@ test('loadSectionState and saveSectionState survive storage exceptions without t
   };
   assert.deepEqual(loadSectionState(throwing), SECTION_DEFAULTS);
   assert.equal(saveSectionState(SECTION_DEFAULTS, throwing), false);
+});
+
+test('media-overlay layout preserves visible text and defaults to cover + top alignment', () => {
+  assert.equal(LAYOUTS.indexOf('media-overlay'), LAYOUTS.indexOf('media-bleed') + 1);
+  assert.equal(LAYOUT_LABELS['media-overlay'], 'Overlay');
+  assert.equal(TEXTLESS_LAYOUTS.includes('media-bleed'), true);
+  assert.equal(TEXTLESS_LAYOUTS.includes('media-overlay'), false);
+
+  const overlaySlide = { kind: 'visual', title: 'Scout', layout: 'media-overlay', mediaSrc: 'assets/a.png' };
+  const bleedSlide = { kind: 'visual', title: 'Bleed', layout: 'media-bleed', mediaSrc: 'assets/a.png' };
+  const stackSlide = { kind: 'visual', title: 'Stack', layout: 'stack', mediaSrc: 'assets/a.png' };
+
+  assert.equal(textHidden(overlaySlide), false);
+  assert.equal(textHidden({ ...overlaySlide, hideText: true }), true);
+  assert.deepEqual(layoutClasses(overlaySlide), ['layout-media-overlay', 'has-media']);
+  assert.equal(TWEAK_DEFAULTS.mediaFit(overlaySlide), 'cover');
+  assert.equal(TWEAK_DEFAULTS.mediaFit(bleedSlide), 'cover');
+  assert.equal(TWEAK_DEFAULTS.mediaFit(stackSlide), 'contain');
+  assert.equal(TWEAK_DEFAULTS.valign(overlaySlide), 'top');
 });

@@ -34,15 +34,15 @@ const cssPx = (name, fallback) => {
   const v = host ? parseFloat(getComputedStyle(host).getPropertyValue(name)) : NaN;
   return Number.isFinite(v) ? v : fallback;
 };
-const TWEAK_DEFAULTS = {
+export const TWEAK_DEFAULTS = {
   titleSize: (s) => (s.kind === 'title' || s.kind === 'divider' ? cssPx('--heading-title-size', 96) : cssPx('--heading-content-size', 60)),
   subSize: (s) => (s.kind === 'title' ? cssPx('--byline-size', 22) : cssPx('--sub-size', 24)),
   bodySize: () => cssPx('--body-size', 24),
   splitRatio: (s) => (isSplitPanel(s) ? 50 : layoutOf(s) === 'split-left' ? 55 : 45),
   mediaPad: (s) => (isSplitPanel(s) ? 48 : 0),
   align: (s) => (layoutOf(s) === 'center' ? 'center' : 'left'),
-  valign: (s) => (layoutOf(s) === 'two-up' || (layoutOf(s) === 'stack' && (s.media || s.mediaSrc || s.html)) ? 'top' : 'center'),
-  mediaFit: (s) => (layoutOf(s) === 'media-bleed' ? 'cover' : 'contain'),
+  valign: (s) => (layoutOf(s) === 'two-up' || layoutOf(s) === 'media-overlay' || (layoutOf(s) === 'stack' && (s.media || s.mediaSrc || s.html)) ? 'top' : 'center'),
+  mediaFit: (s) => (layoutOf(s) === 'media-bleed' || layoutOf(s) === 'media-overlay' ? 'cover' : 'contain'),
   titleFont: () => '',
   bodyFont: () => '',
   markShape: () => '',

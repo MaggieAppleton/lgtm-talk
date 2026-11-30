@@ -578,8 +578,9 @@ button { cursor: pointer; }
 .segmented button:hover { color: var(--text); }
 .segmented button[aria-checked="true"] { background: #fff; color: var(--text); box-shadow: var(--shadow-1); }
 
-/* Composition: seven presets on a 4-column grid. */
-.segmented.layouts { grid-template-columns: repeat(4, 1fr); }
+/* Composition: eight presets on a 4x2 grid. */
+.segmented.layouts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.segmented.layouts button { min-width: 0; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .check { display: flex; align-items: center; gap: 8px; color: var(--text); cursor: pointer; }
 .check input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: inherit; }
 .check:has(input:disabled) { color: var(--faint); cursor: default; }

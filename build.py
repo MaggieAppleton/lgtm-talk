@@ -51,7 +51,7 @@ def body_markup(text, slide=None, animate=False):
             + "".join(blocks) + "</div>")
 
 
-LAYOUTS = ("stack", "split-right", "split-left", "center", "media-only", "media-bleed", "two-up")
+LAYOUTS = ("stack", "split-right", "split-left", "center", "media-only", "media-bleed", "media-overlay", "two-up")
 TEXTLESS_LAYOUTS = ("media-only", "media-bleed")
 HEADING_FONTS = ("allo", "lyon", "family")
 AUTO_ANIMATE_EASING = "cubic-bezier(0.22, 1, 0.36, 1)"

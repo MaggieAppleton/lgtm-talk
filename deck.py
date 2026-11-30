@@ -15,7 +15,7 @@ KINDS = {"title", "divider", "text", "visual", "demo"}
 TEXT_FIELDS = {"title", "sub", "body", "notes", "media", "mediaSrc", "mediaType", "media2", "mediaSrc2", "mediaType2",
                "background", "html", "themeRole", "layout"}
 # Mirrors LAYOUTS and HEADING_FONTS in js/slides.js. Absent means "stack" and "allo".
-LAYOUTS = {"stack", "split-right", "split-left", "center", "media-only", "media-bleed", "two-up"}
+LAYOUTS = {"stack", "split-right", "split-left", "center", "media-only", "media-bleed", "media-overlay", "two-up"}
 HEADING_FONTS = {"allo", "lyon", "family"}
 ANIMATE_MAX = 40
 

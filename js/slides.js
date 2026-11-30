@@ -10,10 +10,10 @@ export const SLIDE_W = 1280;
 
 // Composition presets. Absent means 'stack'. Dividers always stack. build.py layout_of() and text_hidden() mirror
 // these; tests/test_deck.py compares them.
-export const LAYOUTS = ['stack', 'split-right', 'split-left', 'center', 'media-only', 'media-bleed', 'two-up'];
+export const LAYOUTS = ['stack', 'split-right', 'split-left', 'center', 'media-only', 'media-bleed', 'media-overlay', 'two-up'];
 export const LAYOUT_LABELS = {
   stack: 'Stack', 'split-right': 'Split R', 'split-left': 'Split L', center: 'Center',
-  'media-only': 'Image', 'media-bleed': 'Bleed', 'two-up': 'Two-up',
+  'media-only': 'Image', 'media-bleed': 'Bleed', 'media-overlay': 'Overlay', 'two-up': 'Two-up',
 };
 // These never show text on the slide, whatever hideText says.
 export const TEXTLESS_LAYOUTS = ['media-only', 'media-bleed'];

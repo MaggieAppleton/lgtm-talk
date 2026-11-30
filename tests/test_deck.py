@@ -273,6 +273,10 @@ LAYOUT_SLIDES = [
     {"id": "o", "kind": "visual", "title": "Kept for labels", "notes": "", "layout": "media-only",
      "mediaSrc": "assets/clip.mp4", "media": "A clip"},
     {"id": "b", "kind": "visual", "title": "Bleed", "notes": "", "layout": "media-bleed", "mediaSrc": "https://x.test/p.jpg"},
+    {"id": "ov", "kind": "visual", "title": "Overlay", "sub": "Caption", "notes": "", "layout": "media-overlay",
+     "mediaSrc": "assets/a.png", "media": "Full bleed backdrop"},
+    {"id": "ovh", "kind": "visual", "title": "Hidden overlay", "notes": "", "layout": "media-overlay",
+     "hideText": True, "mediaSrc": "assets/a.png"},
     {"id": "2", "kind": "visual", "title": "Two up", "notes": "", "layout": "two-up", "mediaSrc": "assets/a.png",
      "mediaSrc2": "assets/b.webm", "media2": "Second"},
     {"id": "2e", "kind": "demo", "title": "Two up, empty", "notes": "", "layout": "two-up", "hideText": True},
@@ -316,9 +320,17 @@ class LayoutTests(unittest.TestCase):
         self.assertEqual(layout_classes(by_id["d"]), [])
         self.assertEqual(layout_of(by_id["u"]), "stack")
         self.assertEqual(layout_classes(by_id["o"]), ["layout-media-only", "text-hidden", "has-media"])
+        self.assertEqual(layout_classes(by_id["ov"]), ["layout-media-overlay", "has-media"])
+        self.assertEqual(layout_classes(by_id["ovh"]), ["layout-media-overlay", "text-hidden", "has-media"])
         self.assertEqual(layout_classes(by_id["2e"]), ["layout-two-up", "text-hidden", "has-media"])
         self.assertTrue(text_hidden(by_id["b"]))
+        self.assertFalse(text_hidden(by_id["ov"]))
+        self.assertTrue(text_hidden(by_id["ovh"]))
         self.assertFalse(text_hidden(by_id["d"]))
+        ov_markup = slide_markup(by_id["ov"])
+        self.assertIn('<div class="slide-copy"><h2>Overlay</h2><p class="sub">Caption</p></div>', ov_markup)
+        self.assertIn('<div class="media-frame image"><img src="assets/a.png" alt="Full bleed backdrop"', ov_markup)
+        self.assertIn('<div class="slide-copy is-hidden"><h2>Hidden overlay</h2></div>', slide_markup(by_id["ovh"]))
         markup = slide_markup(by_id["h"])
         self.assertIn('<div class="slide-copy is-hidden"><h2>Hidden</h2><p class="sub">Gone</p></div>', markup)
         self.assertIn('class="custom-html"', markup)
