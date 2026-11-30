@@ -31,6 +31,10 @@ SLIDES = [
     {"id": "w", "kind": "visual", "title": "Upper white", "background": "WHITE"},
     {"id": "slide-1-1", "kind": "title", "title": "Opening", "sub": "Maggie ✦ GitHub Next"},
     {"id": "ov", "kind": "divider", "title": "Override", "style": {"markShape": "print"}},
+    {"id": "sp", "kind": "text", "title": "Slot paper", "background": "paper"},
+    {"id": "si", "kind": "visual", "title": "Slot ink", "background": "ink"},
+    {"id": "sa2", "kind": "text", "title": "Slot a2", "background": "a2"},
+    {"id": "sa3", "kind": "text", "title": "Slot a3", "background": " A3 "},
 ]
 
 
@@ -207,6 +211,41 @@ class DeckThemeTests(unittest.TestCase):
         self.assertIn("on-light", theme_of(SLIDES[2])["classes"])
         # A custom ground is untouched by the scheme.
         self.assertEqual(theme_of(SLIDES[9], pine)["background"], "#F6F3EE")
+        self.assertIsNone(theme_of(SLIDES[9], pine)["slot"])
+        # Palette slot backgrounds resolve dynamically against the active scheme, with missing a3 falling back to a1.
+        for theme_spec, expected_a2, expected_ink, expected_a3 in (
+            (None, THEME["palette"]["a2"], THEME["palette"]["ink"], THEME["palette"]["a3"]),
+            ({"preset": "pine"}, "#A8AF8A", "#22271F", "#B98B47"),
+            ({"preset": "oxblood"}, "#C9A66B", "#2A1D1B", "#7E9EA3"),
+            ({"preset": "walnut", "palettes": {"walnut": {"a2": "#87C3C4"}}}, "#87C3C4", "#2B201A", "#998731"),
+            ({"preset": "stone"}, "#B5AD9C", "#26231F", "#A4472B"),
+        ):
+            resolved = resolve_deck_theme(theme_spec)
+            t_a2 = theme_of({"id": "x", "kind": "text", "background": "a2"}, resolved)
+            t_ink = theme_of({"id": "y", "kind": "visual", "background": "ink"}, resolved)
+            t_a3 = theme_of({"id": "z", "kind": "text", "background": "a3"}, resolved)
+            self.assertEqual((t_a2["slot"], t_a2["background"], t_a2["custom"]), ("a2", expected_a2, True))
+            self.assertEqual((t_ink["slot"], t_ink["background"], t_ink["custom"]), ("ink", expected_ink, True))
+            self.assertEqual((t_a3["slot"], t_a3["background"], t_a3["custom"]), ("a3", expected_a3, True))
+
+    @unittest.skipUnless(shutil.which("node"), "node is not installed")
+    def test_javascript_and_python_resolve_slot_backgrounds_identically_across_schemes(self):
+        slot_slides = [
+            {"id": f"s-{slot}", "kind": "text", "title": slot, "background": slot}
+            for slot in SLOTS
+        ]
+        schemes = [None, {"preset": "pine"}, {"preset": "oxblood"}, {"preset": "stone"},
+                   {"preset": "walnut", "palettes": {"walnut": {"a2": "#87C3C4"}}}]
+        script = ("import {runtime, setActiveTheme, themeOf} from './js/theme.js';"
+                  "const slides = JSON.parse(process.argv[1]); const schemes = JSON.parse(process.argv[2]);"
+                  "console.log(JSON.stringify(schemes.map((th) => {"
+                  "  setActiveTheme(runtime.resolveDeckTheme(th));"
+                  "  return slides.map((s) => themeOf(s));"
+                  "})));")
+        out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(slot_slides), json.dumps(schemes)],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        python = [[theme_of(s, resolve_deck_theme(th)) for s in slot_slides] for th in schemes]
+        self.assertEqual(json.loads(out), python)
 
     def test_diagram_accents_always_exist_and_have_readable_text(self):
         for key in PRESETS:

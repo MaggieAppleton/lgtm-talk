@@ -78,21 +78,33 @@ def inline_mark_markup(shape):
     return (shapes.get(shape) or shapes.get(SHAPES[0]) or {}).get("inline", "")
 
 
+def resolve_slot(slot, theme=None, role="content"):
+    if not isinstance(slot, str) or slot not in SLOTS:
+        return None
+    data = theme or THEME
+    palette = data.get("palette") or {}
+    return palette.get(slot) or palette.get("a1") or (data.get("roles") or {}).get(role, {}).get("bg") or palette.get("paper")
+
+
 def theme_of(slide, theme=None):
     """`theme` is a resolved deck theme (resolve_deck_theme); absent, the generated default."""
     theme = theme or THEME
     role = role_of(slide)
     raw = slide.get("background")
     raw = raw.strip() if isinstance(raw, str) else ""
-    custom = bool(raw) and not is_legacy_background(raw)
+    lower = raw.lower()
+    slot = lower if lower in SLOTS else None
+    custom = bool(slot) or (bool(raw) and not is_legacy_background(raw))
     defaults = theme["roles"][role]
+    background = (resolve_slot(slot, theme, role) or defaults["bg"]) if slot else (raw if custom else defaults["bg"])
     spot = mark_spot(slide, role)
     mark_shape = mark_shape_of(slide)
     tone = "custom-bg" if custom else ("on-dark" if defaults["dark"] else "on-light")
     return {
         "role": role,
         "custom": custom,
-        "background": raw if custom else defaults["bg"],
+        "slot": slot,
+        "background": background,
         "spot": spot,
         "markShape": mark_shape,
         "classes": ["theme", f"role-{role}", f"mark-{spot}", f"mark-shape-{mark_shape}", tone],
@@ -109,6 +121,7 @@ def decor_markup(theme):
 # ---- Deck colour schemes (deck.theme) ----
 # Mirrors PRESETS, normalizeDeckTheme(), resolveDeckTheme() and themeVars() in js/theme-runtime.js.
 SLOTS = ("paper", "ink", "a1", "a2", "a3")
+PALETTE_SLOTS = SLOTS
 
 
 def _pal(paper, ink, a1, a2, a3=None):

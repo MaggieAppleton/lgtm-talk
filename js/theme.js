@@ -6,6 +6,7 @@ import './theme-runtime.js';
 
 export const THEME = globalThis.DECK_THEME;
 export const runtime = globalThis.DeckThemeRuntime;
+export const PALETTE_SLOTS = runtime.SLOTS;
 export const THEME_ROLES = THEME.roleOrder;
 export const THEME_ROLE_LABELS = { title: 'Title', section: 'Section', content: 'Content', diagram: 'Diagram', transition: 'Transition' };
 export const THEME_SHAPES = THEME.shapeOrder || ['sawtooth'];
@@ -20,6 +21,10 @@ export function setActiveTheme(resolved) { active = resolved || THEME; }
 // The old defaults (white, deep teal) were stored on some slides; they now mean "use the role's ground".
 export function isLegacyBackground(value) {
   return THEME.legacyBackgrounds.includes(String(value || '').trim().toLowerCase());
+}
+
+export function isPaletteSlot(value) {
+  return typeof value === 'string' && PALETTE_SLOTS.includes(value.trim().toLowerCase());
 }
 
 export function defaultRole(slide, kind = slide.kind) {
@@ -63,17 +68,20 @@ export function inlineMarkMarkup(shape) {
   return THEME.decor.shapes?.[shape]?.inline || THEME.decor.shapes?.[THEME_SHAPES[0]]?.inline || '';
 }
 
-// Pure: no DOM. `background` is the slide's own colour when it has a custom one, otherwise the role's ground.
-// A custom colour that isn't valid CSS is fixed up at render time by runtime.applyCustom().
+// Pure: no DOM. `background` is the slide's own colour when it has a custom one (or resolved palette slot),
+// otherwise the role's ground. A custom colour that isn't valid CSS is fixed up at render time by runtime.applyCustom().
 export function themeOf(slide, kind = slide.kind) {
   const role = roleOf(slide, kind);
   const raw = typeof slide.background === 'string' ? slide.background.trim() : '';
-  const custom = Boolean(raw) && !isLegacyBackground(raw);
+  const lower = raw.toLowerCase();
+  const slot = PALETTE_SLOTS.includes(lower) ? lower : null;
+  const custom = Boolean(slot) || (Boolean(raw) && !isLegacyBackground(raw));
   const r = active.roles[role];
+  const background = slot ? (runtime.resolveSlot(slot, active, role) || r.bg) : (custom ? raw : r.bg);
   const spot = markSpot(slide, kind, role);
   const markShape = markShapeOf(slide);
   const classes = ['theme', `role-${role}`, `mark-${spot}`, `mark-shape-${markShape}`, custom ? 'custom-bg' : r.dark ? 'on-dark' : 'on-light'];
-  return { role, custom, background: custom ? raw : r.bg, spot, markShape, classes };
+  return { role, custom, slot, background, spot, markShape, classes };
 }
 
 export function decorMarkup(theme) {

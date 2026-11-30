@@ -103,15 +103,21 @@ test('per-slide titleFont and bodyFont validate, clear and prune cleanly', () =>
   assert.equal(hasTweaks(s), false);
 });
 
-test('mediaBg validates hex, normalises lowercase, clears and resets cleanly', () => {
+test('mediaBg validates hex and palette slots, normalises lowercase, clears and resets cleanly', () => {
   const s = { id: '3', kind: 'visual', title: 'Split', layout: 'split-right', mediaSrc: 'assets/a.png', notes: '' };
   patchStyle(s, { mediaBg: '#FFFFFF', splitRatio: 50 });
   assert.deepEqual(s.style, { mediaBg: '#ffffff', splitRatio: 50 });
   assert.equal(hasTweaks(s), true);
-  // Invalid hex values are ignored.
+  // Palette slot tokens are accepted and normalised to lowercase.
+  for (const slot of ['paper', 'ink', 'a1', 'a2', 'a3', 'A2']) {
+    patchStyle(s, { mediaBg: slot });
+    assert.equal(s.style.mediaBg, slot.toLowerCase());
+  }
+  // Invalid hex or unknown slot values are ignored.
   patchStyle(s, { mediaBg: '#fff' });
   patchStyle(s, { mediaBg: 'white' });
-  assert.deepEqual(s.style, { mediaBg: '#ffffff', splitRatio: 50 });
+  patchStyle(s, { mediaBg: 'a4' });
+  assert.deepEqual(s.style, { mediaBg: 'a2', splitRatio: 50 });
   // Empty string or null clears mediaBg; resetTweaks clears everything.
   patchStyle(s, { mediaBg: '' });
   assert.deepEqual(s.style, { splitRatio: 50 });

@@ -46,13 +46,22 @@
     return { bg: ground, fg, label, mark: marks[0], marks, dark: lum(ground) < 0.32 };
   }
 
+  function resolveSlot(slot, data = root.DECK_THEME, roleKey = 'content') {
+    if (typeof slot !== 'string' || !SLOTS.includes(slot)) return null;
+    const p = data?.palette || {};
+    return p[slot] || p.a1 || data?.roles?.[roleKey]?.bg || p.paper || null;
+  }
+
   // ---- Custom backgrounds ----
-  // Role defaults are static classes and CSS. A custom ground gets its colours here, in every view, so the
-  // generated deck and the editor use one algorithm. An unusable colour falls back to the role's ground.
+  // Role defaults are static classes and CSS. A custom ground (or a palette slot token on data-background-slot)
+  // gets its colours here, in every view, so the generated deck and the editor use one algorithm. An unusable
+  // colour falls back to the role's ground.
   function applyCustom(section, data = root.DECK_THEME) {
     if (!section.classList.contains('custom-bg')) return;
-    const raw = section.dataset.backgroundColor;
-    const valid = typeof CSS === 'undefined' ? Boolean(hexOf(raw)) : CSS.supports('color', raw);
+    const rawSlot = (section.dataset.backgroundSlot || '').trim().toLowerCase();
+    const slot = SLOTS.includes(rawSlot) ? rawSlot : null;
+    const raw = slot ? resolveSlot(slot, data, section.dataset.themeRole) : section.dataset.backgroundColor;
+    const valid = Boolean(raw) && (typeof CSS === 'undefined' ? Boolean(hexOf(raw)) : CSS.supports('color', raw));
     const c = valid && colours(raw, data.palette);
     section.classList.remove('custom-bg', 'on-dark', 'on-light');
     for (const v of ['--slide-bg', '--slide-fg', '--slide-label', '--slide-mark']) section.style.removeProperty(v);
@@ -62,6 +71,7 @@
       section.classList.add(role.dark ? 'on-dark' : 'on-light');
       return;
     }
+    if (slot) section.dataset.backgroundColor = c.bg;
     section.classList.add('custom-bg', c.dark ? 'on-dark' : 'on-light');
     section.style.setProperty('--slide-bg', raw);
     section.style.setProperty('--slide-fg', c.fg);
@@ -290,7 +300,7 @@
   }
 
   root.DeckThemeRuntime = {
-    normHex, hexOf, lum, ratio, isDark, colours, applyCustom, clearMarks,
+    normHex, hexOf, lum, ratio, isDark, colours, resolveSlot, applyCustom, clearMarks,
     SLOTS, SLOT_LABELS, PRESETS, RHYTHMS, presetPalette, schemePalette, rhythmGrounds, normalizeDeckTheme, resolveDeckTheme, themeVars, applyDeckTheme,
   };
 })(globalThis);

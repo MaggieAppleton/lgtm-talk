@@ -118,8 +118,8 @@ def validate_tweaks(slide, label):
                 if not isinstance(value, str) or value not in STYLE_CHOICES[key]:
                     raise ValueError(f"{label} style {key} must be one of {', '.join(sorted(STYLE_CHOICES[key]))}.")
             elif key in STYLE_HEX:
-                if not is_hex(value):
-                    raise ValueError(f"{label} style {key} must be a #RRGGBB colour.")
+                if not is_ground(value):
+                    raise ValueError(f"{label} style {key} must be one of {', '.join(THEME_SLOTS)} or a #RRGGBB colour.")
             else:
                 raise ValueError(f"{label} style has an unknown setting: {str(key)[:40]}.")
     if "boxes" in slide:

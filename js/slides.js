@@ -2,7 +2,7 @@
 // presentation all build their <section> from renderSection(), so every
 // preview matches what the audience sees. Theme roles, grounds, grain and marks come from js/theme.js.
 
-import { themeOf, decorMarkup, runtime, activeTheme, settleMarks, THEME_SHAPES, inlineMarkShapeOf, inlineMarkMarkup } from './theme.js';
+import { themeOf, decorMarkup, runtime, activeTheme, settleMarks, PALETTE_SLOTS, THEME_SHAPES, inlineMarkShapeOf, inlineMarkMarkup } from './theme.js';
 
 export const KINDS = ['title', 'divider', 'text', 'visual', 'demo'];
 export const KIND_LABELS = { title: 'Title', divider: 'Divider', text: 'Text', visual: 'Visual', demo: 'Demo' };
@@ -287,7 +287,14 @@ const SPLITS = ['split-right', 'split-left'];
 const STRICT_HEX = /^#[0-9a-f]{6}$/i;
 
 export const isHexColor = (v) => typeof v === 'string' && STRICT_HEX.test(v);
-export const isSplitPanel = (slide) => Boolean(slide && slide.kind !== 'divider' && SPLITS.includes(layoutOf(slide)) && isHexColor(slide.style?.mediaBg));
+export const isMediaBg = (v) => isHexColor(v) || (typeof v === 'string' && PALETTE_SLOTS.includes(v.toLowerCase()));
+export const mediaBgCss = (v) => {
+  const lower = v.toLowerCase();
+  if (lower === 'a3') return 'var(--theme-a3-fill, var(--theme-a3))';
+  if (PALETTE_SLOTS.includes(lower)) return `var(--theme-${lower})`;
+  return lower;
+};
+export const isSplitPanel = (slide) => Boolean(slide && slide.kind !== 'divider' && SPLITS.includes(layoutOf(slide)) && isMediaBg(slide.style?.mediaBg));
 
 export const inRange = (v, [lo, hi]) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 
@@ -308,7 +315,7 @@ export function styleVars(slide) {
   num('bodySize', '--slide-body-size', 'px');
   if (SPLITS.includes(layoutOf(slide))) {
     num('splitRatio', '--slide-split', '%');
-    if (isHexColor(st.mediaBg)) out.push(['--slide-media-bg', st.mediaBg.toLowerCase()]);
+    if (isMediaBg(st.mediaBg)) out.push(['--slide-media-bg', mediaBgCss(st.mediaBg)]);
   }
   if (hasMedia(slide)) num('mediaPad', '--slide-media-pad', 'px');
   return out;
@@ -567,6 +574,7 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   s.dataset.slideId = slide.id;
   s.dataset.themeRole = theme.role;
   s.dataset.backgroundColor = theme.background;
+  if (theme.slot) s.dataset.backgroundSlot = theme.slot;
   for (const [attr, value] of styleAttrs(flat)) s.setAttribute(attr, value);
   if (animate) {
     s.setAttribute('data-auto-animate', '');

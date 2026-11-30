@@ -1,7 +1,7 @@
 // Theme runtime: the jig's contrast algorithm and custom grounds. Run: node --test tests/*.test.mjs
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { THEME, runtime, themeOf, isLegacyBackground } from '../js/theme.js';
+import { THEME, runtime, themeOf, isLegacyBackground, setActiveTheme, PALETTE_SLOTS } from '../js/theme.js';
 
 const P = THEME.palette;
 
@@ -61,4 +61,30 @@ test('applyCustom colours a valid custom ground and falls back to the role for a
   const plain = section(['theme', 'role-content', 'on-light'], THEME.roles.content.bg, 'content');
   runtime.applyCustom(plain);
   assert.deepEqual([...plain.classList], ['theme', 'role-content', 'on-light']);
+});
+
+test('palette slot tokens resolve dynamically via themeOf and applyCustom', () => {
+  assert.deepEqual(PALETTE_SLOTS, ['paper', 'ink', 'a1', 'a2', 'a3']);
+  try {
+    setActiveTheme(runtime.resolveDeckTheme({ preset: 'oxblood' }));
+    const a2 = themeOf({ kind: 'text', background: 'a2' });
+    assert.equal(a2.slot, 'a2');
+    assert.equal(a2.custom, true);
+    assert.equal(a2.background, '#C9A66B');
+
+    // Missing a3 on Stone & rust falls back to a1.
+    setActiveTheme(runtime.resolveDeckTheme({ preset: 'stone' }));
+    const a3 = themeOf({ kind: 'text', background: 'a3' });
+    assert.equal(a3.slot, 'a3');
+    assert.equal(a3.background, '#A4472B');
+
+    const s = section(['theme', 'role-content', 'custom-bg'], '#9cb9b7', 'content');
+    s.dataset.backgroundSlot = 'a2';
+    runtime.applyCustom(s, runtime.resolveDeckTheme({ preset: 'oxblood' }));
+    assert.equal(s.dataset.backgroundColor, '#C9A66B');
+    assert.equal(s.props.get('--slide-bg'), '#C9A66B');
+    assert.ok(s.classList.has('on-light'));
+  } finally {
+    setActiveTheme(null);
+  }
 });

@@ -5,7 +5,7 @@ import { ANIMATE_MAX, KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOU
 import { patchStyle, resetTweaks, hasTweaks } from './tweaks.js';
 import { sampleImageEdge } from './edge-colour.js';
 import { icon } from './icons.js';
-import { THEME_ROLES, THEME_ROLE_LABELS, THEME_SHAPES, THEME_SHAPE_LABELS, activeTheme, defaultRole, isLegacyBackground } from './theme.js';
+import { PALETTE_SLOTS, THEME_ROLES, THEME_ROLE_LABELS, THEME_SHAPES, THEME_SHAPE_LABELS, activeTheme, defaultRole, isLegacyBackground, themeOf } from './theme.js';
 import { ColourPicker } from './colour-picker.js';
 
 // Default follows the theme role. The old white and teal values still stored on some slides also read as Default.
@@ -303,8 +303,8 @@ export class Inspector {
 
     this.bgGroup = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Background' },
       SWATCHES.map((s) => h('button', {
-        type: 'button', role: 'radio', class: 'swatch', 'data-slot': s.slot, 'data-value': '', 'aria-label': s.label, 'data-tip': s.label,
-        onclick: (e) => this.set('background', e.currentTarget.dataset.value, { coalesce: false }),
+        type: 'button', role: 'radio', class: 'swatch', 'data-slot': s.slot, 'data-value': s.slot, 'aria-label': s.label, 'data-tip': s.label,
+        onclick: (e) => this.set('background', e.currentTarget.dataset.slot, { coalesce: false }),
       })),
       this.bgCustom = h('input', { type: 'color', class: 'swatch custom', 'aria-label': 'Custom background', 'data-tip': 'Custom' }));
     this.bgCustom.addEventListener('input', () => this.set('background', this.bgCustom.value));
@@ -467,12 +467,13 @@ export class Inspector {
       'aria-expanded': 'false', 'data-tip': 'Custom',
       onclick: () => {
         if (this.mediaBgPicker.isOpen) { this.mediaBgPicker.close(); return; }
-        const cur = (this.slide?.style?.mediaBg || '').toLowerCase();
+        const cur = (this.slide?.style?.mediaBg || '').trim().toLowerCase();
+        const hex = this.resolveMediaBgHex(cur);
         this.mediaBgCustom.setAttribute('aria-expanded', 'true');
         this.mediaBgPicker.open({
           id: 'mediaBg',
           label: 'Media half',
-          hex: cur || '#ffffff',
+          hex,
           canReset: Boolean(cur),
           anchor: this.mediaBgCustom,
           panel: this.root,
@@ -482,7 +483,7 @@ export class Inspector {
     this.mediaBgGroup = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Media half' },
       MEDIA_BG_SWATCHES.map((s) => h('button', {
         type: 'button', role: 'radio', class: 'swatch',
-        'data-slot': s.slot, 'data-value': s.value || '',
+        'data-slot': s.slot, 'data-value': s.value ?? s.slot,
         'aria-label': s.label, 'data-tip': s.label,
         style: s.value ? `--swatch:${s.value}` : null,
         onclick: (e) => {
@@ -566,7 +567,15 @@ export class Inspector {
     this.tweaks.hidden = !Object.values(shown).some(Boolean) && !hasTweaks(s);
   }
 
-  // Media half swatches: None, White, active palette slots, and Custom (ColourPicker).
+  resolveMediaBgHex(cur) {
+    if (PALETTE_SLOTS.includes(cur)) {
+      const palette = activeTheme().palette;
+      return (palette[cur] || palette.a1 || palette.paper || '#ffffff').toLowerCase();
+    }
+    return /^#[0-9a-f]{6}$/.test(cur) ? cur : '#ffffff';
+  }
+
+  // Media half swatches: None, White, active palette slots (stored as slot tokens), and Custom (ColourPicker).
   syncMediaBg() {
     const s = this.slide;
     if (!s || !this.mediaBgGroup) return;
@@ -575,22 +584,26 @@ export class Inspector {
       const slot = b.dataset.slot;
       if (!slot || slot === 'white') continue;
       const colour = palette[slot]?.toLowerCase() || '';
-      b.dataset.value = colour;
+      b.dataset.value = slot;
+      b.dataset.hex = colour;
       b.hidden = !colour;
       b.style.setProperty('--swatch', colour);
     }
     const cur = (s.style?.mediaBg || '').trim().toLowerCase();
+    const isSlot = PALETTE_SLOTS.includes(cur);
     let matched = false;
     for (const b of this.mediaBgGroup.querySelectorAll('[data-slot]')) {
-      const on = !b.hidden && !matched && b.dataset.value === cur;
+      const on = !b.hidden && !matched && (isSlot
+        ? b.dataset.value === cur
+        : (b.dataset.value === cur || (Boolean(b.dataset.hex) && b.dataset.hex === cur)));
       matched ||= on;
       b.setAttribute('aria-checked', String(on));
     }
-    const isCustom = !matched && Boolean(cur);
+    const isCustom = !matched && Boolean(cur) && !isSlot;
     this.mediaBgCustom.setAttribute('aria-checked', String(isCustom));
     if (isCustom) this.mediaBgCustom.style.setProperty('--swatch', cur);
     else this.mediaBgCustom.style.removeProperty('--swatch');
-    if (this.mediaBgPicker.isOpen) this.mediaBgPicker.sync({ hex: cur || '#ffffff', canReset: Boolean(cur) });
+    if (this.mediaBgPicker.isOpen) this.mediaBgPicker.sync({ hex: this.resolveMediaBgHex(cur), canReset: Boolean(cur) });
   }
 
   // Keep the Deck option's tooltip in step with the deck's current heading typeface.
@@ -798,8 +811,8 @@ export class Inspector {
     }
   }
 
-  // Background swatches: the active palette, and which one (or the custom colour) the slide uses. Called on every
-  // refresh and by the editor when the deck's colour scheme changes.
+  // Background swatches: the active palette (stored as slot tokens), and which one (or the custom colour) the slide
+  // uses. Matches both slot tokens and legacy hex colours. Called on every refresh and on colour-scheme changes.
   syncBackground() {
     const s = this.slide;
     if (!s) return;
@@ -807,20 +820,25 @@ export class Inspector {
     for (const b of this.bgGroup.querySelectorAll('[data-slot]')) {
       if (!b.dataset.slot) continue;
       const colour = palette[b.dataset.slot]?.toLowerCase() || '';
-      b.dataset.value = colour;
+      b.dataset.value = b.dataset.slot;
+      b.dataset.hex = colour;
       b.hidden = !colour;
       b.style.setProperty('--swatch', colour);
     }
     const raw = (s.background || '').trim().toLowerCase();
     const bg = isLegacyBackground(raw) ? '' : raw;
+    const isSlot = PALETTE_SLOTS.includes(bg);
     let matched = false;
     for (const b of this.bgGroup.querySelectorAll('[data-slot]')) {
-      const on = !b.hidden && b.dataset.value === bg;
+      const on = !b.hidden && !matched && (isSlot
+        ? b.dataset.slot === bg
+        : (b.dataset.slot === '' ? bg === '' : Boolean(b.dataset.hex) && b.dataset.hex === bg));
       matched ||= on;
       b.setAttribute('aria-checked', String(on));
     }
-    this.bgCustom.setAttribute('aria-checked', String(!matched && Boolean(bg)));
-    if (/^#[0-9a-f]{6}$/.test(bg)) this.bgCustom.value = bg;
+    this.bgCustom.setAttribute('aria-checked', String(!matched && Boolean(bg) && !isSlot));
+    const pickerHex = /^#[0-9a-f]{6}$/.test(bg) ? bg : isSlot ? (themeOf(s).background || '').toLowerCase() : '';
+    if (/^#[0-9a-f]{6}$/.test(pickerHex)) this.bgCustom.value = pickerHex;
     this.syncMediaBg();
   }
 

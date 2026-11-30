@@ -197,10 +197,10 @@ class DeckTests(unittest.TestCase):
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTLINE_KEEP = ["class", "data-slide-id", "data-theme-role", "data-title-font", "data-body-font", "data-plain",
-                "data-auto-animate", "data-auto-animate-id", "data-auto-animate-easing",
-                "data-auto-animate-duration", "data-id", "src", "alt", "title", "aria-label", "role", "sandbox",
-                "srcdoc", "controls"]
+OUTLINE_KEEP = ["class", "data-slide-id", "data-theme-role", "data-background-slot", "data-title-font",
+                "data-body-font", "data-plain", "data-auto-animate", "data-auto-animate-id",
+                "data-auto-animate-easing", "data-auto-animate-duration", "data-id", "src", "alt", "title",
+                "aria-label", "role", "sandbox", "srcdoc", "controls"]
 
 
 STYLE_PROPS = re.compile(r"^--(slide-(title-size|sub-size|body-size|split|media-pad|media-bg)|box-(x|y|w|scale))$")
@@ -482,6 +482,12 @@ TWEAK_SLIDES = [
     {"id": "tl", "kind": "visual", "title": "Split left panel", "notes": "",
      "layout": "split-left", "mediaSrc": "assets/a.png",
      "style": {"mediaBg": "#112233", "mediaPad": 32}},
+    {"id": "tslot", "kind": "visual", "title": "Split slot panel", "notes": "",
+     "layout": "split-right", "mediaSrc": "assets/a.png",
+     "style": {"mediaBg": "a2"}},
+    {"id": "ta3", "kind": "visual", "title": "Split a3 panel", "notes": "",
+     "layout": "split-left", "mediaSrc": "assets/a.png",
+     "style": {"mediaBg": "a3"}},
     {"id": "tn", "kind": "visual", "title": "Stack ignores mediaBg", "notes": "",
      "mediaSrc": "assets/a.png", "style": {"mediaBg": "#ffffff"}},
 ]
@@ -610,7 +616,8 @@ class TweakTests(unittest.TestCase):
             ("style", {"titleFont": "helvetica"}), ("style", {"titleFont": ""}), ("style", {"titleFont": 1}),
             ("style", {"titleFont": ["allo"]}), ("style", {"bodyFont": "Lyon"}), ("style", {"bodyFont": None}),
             ("style", {"mediaBg": "#fff"}), ("style", {"mediaBg": "white"}), ("style", {"mediaBg": "ffffff"}),
-            ("style", {"mediaBg": "rgb(255,255,255)"}), ("style", {"mediaBg": 123}), ("style", {"mediaBg": None}),
+            ("style", {"mediaBg": "rgb(255,255,255)"}), ("style", {"mediaBg": "a4"}), ("style", {"mediaBg": "Paper"}),
+            ("style", {"mediaBg": 123}), ("style", {"mediaBg": None}),
             ("style", {"colour": "red"}), ("boxes", []), ("boxes", {"notes": {}}), ("boxes", {"title": 3}),
             ("boxes", {"title": {"z": 1}}), ("boxes", {"title": {"x": 1281}}), ("boxes", {"title": {"y": -721}}),
             ("boxes", {"body": {"w": 119}}), ("boxes", {"media": {"scale": 0.2}}), ("boxes", {"media": {"scale": 2.6}}),
@@ -647,6 +654,12 @@ class TweakTests(unittest.TestCase):
         left_panel = slide_markup(by_id["tl"])
         self.assertIn("layout-split-left has-media has-media-bg theme", left_panel)
         self.assertIn("--slide-media-bg: #112233; --slide-media-pad: 32px;", left_panel)
+        slot_panel = slide_markup(by_id["tslot"])
+        self.assertIn("layout-split-right has-media has-media-bg theme", slot_panel)
+        self.assertIn("--slide-media-bg: var(--theme-a2);", slot_panel)
+        a3_panel = slide_markup(by_id["ta3"])
+        self.assertIn("layout-split-left has-media has-media-bg theme", a3_panel)
+        self.assertIn("--slide-media-bg: var(--theme-a3-fill, var(--theme-a3));", a3_panel)
         non_split = slide_markup(by_id["tn"])
         self.assertNotIn("has-media-bg", non_split)
         self.assertNotIn("--slide-media-bg", non_split)
@@ -675,7 +688,36 @@ class TweakTests(unittest.TestCase):
         # A custom ground's colour comes first, then the tweaks.
         custom = slide_markup(dict(by_id["th"], background="#123456"))
         self.assertIn('style="--slide-bg: #123456; --slide-media-pad: 64.3px;"', custom)
+        self.assertNotIn("data-background-slot", custom)
         self.assertIn('<div class="custom-html has-box" style="--box-scale: 2.5;">', custom)
+
+    def test_palette_slots_validate_and_export_across_deck_themes(self):
+        deck = self.deck()
+        for slot in ("paper", "ink", "a1", "a2", "a3"):
+            deck["slides"][0]["background"] = slot
+            deck["slides"][1]["style"] = {"mediaBg": slot}
+            validate(deck)
+        slides = [
+            {"id": "s-a2", "kind": "text", "title": "Changes", "notes": "", "background": "a2"},
+            {"id": "s-ink", "kind": "visual", "title": "Chart", "notes": "", "background": "ink"},
+            {"id": "s-a3", "kind": "text", "title": "Accent 3", "notes": "", "background": "a3"},
+            {"id": "s-split", "kind": "visual", "title": "Split", "notes": "", "layout": "split-right",
+             "mediaSrc": "assets/a.png", "style": {"mediaBg": "paper"}},
+        ]
+        pine_page = render({"version": 2, "title": "Pine", "theme": {"preset": "pine"}, "slides": slides})
+        self.assertIn('data-slide-id="s-a2" data-theme-role="content" data-background-color="#A8AF8A"'
+                      ' data-background-slot="a2" style="--slide-bg: #A8AF8A;"', pine_page)
+        self.assertIn('data-slide-id="s-ink" data-theme-role="diagram" data-background-color="#22271F"'
+                      ' data-background-slot="ink" style="--slide-bg: #22271F;"', pine_page)
+        self.assertIn('data-slide-id="s-a3" data-theme-role="content" data-background-color="#B98B47"'
+                      ' data-background-slot="a3" style="--slide-bg: #B98B47;"', pine_page)
+        self.assertIn('--slide-media-bg: var(--theme-paper);', pine_page)
+        # On a 4-colour palette without a3 (stone), slot a3 falls back to a1 (#A4472B).
+        stone_page = render({"version": 2, "title": "Stone", "theme": {"preset": "stone"}, "slides": slides})
+        self.assertIn('data-slide-id="s-a3" data-theme-role="content" data-background-color="#A4472B"'
+                      ' data-background-slot="a3" style="--slide-bg: #A4472B;"', stone_page)
+        self.assertIn('data-slide-id="s-a2" data-theme-role="content" data-background-color="#B5AD9C"'
+                      ' data-background-slot="a2" style="--slide-bg: #B5AD9C;"', stone_page)
 
     def test_unvalidated_strings_never_reach_css(self):
         slide = {"id": "x", "kind": "text", "title": "T", "notes": "",

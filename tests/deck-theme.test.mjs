@@ -162,3 +162,41 @@ test('applyDeckTheme recolours a live view in place, and removing the theme rest
   assert.ok(content.classList.has('on-light') && !content.classList.has('on-dark'));
   assert.equal(custom.props.get('--slide-label'), THEME.palette.a1);
 });
+
+test('applyDeckTheme dynamically resolves data-background-slot slides across scheme switches and edits', () => {
+  const slotA2 = node(['theme', 'role-content', 'custom-bg', 'on-light'], { themeRole: 'content', backgroundColor: THEME.palette.a2, backgroundSlot: 'a2' });
+  const slotInk = node(['theme', 'role-diagram', 'custom-bg', 'on-dark'], { themeRole: 'diagram', backgroundColor: THEME.palette.ink, backgroundSlot: 'ink' });
+  const slotA3 = node(['theme', 'role-content', 'custom-bg', 'on-light'], { themeRole: 'content', backgroundColor: THEME.palette.a3, backgroundSlot: 'a3' });
+  const literal = node(['theme', 'role-diagram', 'custom-bg', 'on-light'], { themeRole: 'diagram', backgroundColor: '#ecedf1' });
+  const root = { ...node([]), querySelectorAll: () => [slotA2, slotInk, slotA3, literal], matches: () => false };
+
+  // Switch to Pine & lichen: slot backgrounds update to Pine's palette while literal hex stays fixed.
+  applyDeckTheme(root, { preset: 'pine' });
+  assert.equal(slotA2.dataset.backgroundColor, '#A8AF8A');
+  assert.equal(slotA2.props.get('--slide-bg'), '#A8AF8A');
+  assert.ok(slotA2.classList.has('custom-bg') && slotA2.classList.has('on-light'));
+  assert.equal(slotInk.dataset.backgroundColor, '#22271F');
+  assert.equal(slotInk.props.get('--slide-bg'), '#22271F');
+  assert.ok(slotInk.classList.has('on-dark') && !slotInk.classList.has('on-light'));
+  assert.equal(slotA3.dataset.backgroundColor, '#B98B47');
+  assert.equal(literal.dataset.backgroundColor, '#ecedf1');
+  assert.equal(literal.props.get('--slide-bg'), '#ecedf1');
+
+  // Switch to Stone & rust (no a3): slotA3 falls back gracefully to a1 (#A4472B, dark).
+  applyDeckTheme(root, { preset: 'stone' });
+  assert.equal(slotA3.dataset.backgroundColor, '#A4472B');
+  assert.equal(slotA3.props.get('--slide-bg'), '#A4472B');
+  assert.ok(slotA3.classList.has('on-dark'));
+
+  // Editing a2 to a dark colour flips on-light -> on-dark and updates text contrast live.
+  applyDeckTheme(root, { preset: 'pine', palettes: { pine: { a2: '#1A2420' } } });
+  assert.equal(slotA2.dataset.backgroundColor, '#1A2420');
+  assert.equal(slotA2.props.get('--slide-fg'), '#ECE9DD');
+  assert.ok(slotA2.classList.has('on-dark') && !slotA2.classList.has('on-light'));
+
+  // Returning to default restores Walnut & sage slot colours, including a3.
+  applyDeckTheme(root, null);
+  assert.equal(slotA2.dataset.backgroundColor, THEME.palette.a2);
+  assert.ok(slotA2.classList.has('on-light'));
+  assert.equal(slotA3.dataset.backgroundColor, THEME.palette.a3);
+});

@@ -7,7 +7,7 @@ import re
 
 from deck import (ANIMATE_MAX, BOX_RANGES, HEADING_STYLE_RANGES, STYLE_CHOICES, STYLE_NUMBERS, heading_value_ok,
                   in_range, migrate, validate)
-from theme import (decor_markup, inline_mark_markup, inline_mark_shape_of, is_hex, normalize_deck_theme,
+from theme import (SLOTS, decor_markup, inline_mark_markup, inline_mark_shape_of, is_hex, normalize_deck_theme,
                    resolve_deck_theme, theme_of, theme_vars)
 
 ROOT = Path(__file__).resolve().parent
@@ -138,6 +138,19 @@ def heading_style_vars(deck):
     return out
 
 
+def is_media_bg(value):
+    return is_hex(value) or (isinstance(value, str) and value.lower() in SLOTS)
+
+
+def media_bg_css(value):
+    lower = value.lower()
+    if lower == "a3":
+        return "var(--theme-a3-fill, var(--theme-a3))"
+    if lower in SLOTS:
+        return f"var(--theme-{lower})"
+    return lower
+
+
 def style_vars(slide):
     style = slide.get("style") if isinstance(slide.get("style"), dict) else {}
     out = []
@@ -153,8 +166,8 @@ def style_vars(slide):
     number("bodySize", "--slide-body-size", "px")
     if layout_of(slide) in ("split-right", "split-left"):
         number("splitRatio", "--slide-split", "%")
-        if is_hex(style.get("mediaBg")):
-            out.append(("--slide-media-bg", style["mediaBg"].lower()))
+        if is_media_bg(style.get("mediaBg")):
+            out.append(("--slide-media-bg", media_bg_css(style["mediaBg"])))
     if has_media(slide):
         number("mediaPad", "--slide-media-pad", "px")
     return out
@@ -170,7 +183,7 @@ def style_classes(slide):
             continue
         if style.get(key) in STYLE_CHOICES[key]:
             out.append(f"{prefix}-{style[key]}")
-    if layout_of(slide) in ("split-right", "split-left") and is_hex(style.get("mediaBg")):
+    if layout_of(slide) in ("split-right", "split-left") and is_media_bg(style.get("mediaBg")):
         out.append("has-media-bg")
     return out
 
@@ -342,9 +355,10 @@ def slide_markup(slide, number=None, deck_theme=None):
     animate_attrs = (f' data-auto-animate="" data-auto-animate-id="{e(animate)}"'
                      f' data-auto-animate-easing="{AUTO_ANIMATE_EASING}"'
                      f' data-auto-animate-duration="{AUTO_ANIMATE_DURATION}"') if animate else ""
+    slot_attr = f' data-background-slot="{theme["slot"]}"' if theme.get("slot") else ""
     data_attrs = "".join(f' {name}="{value}"' for name, value in style_attrs(slide)) + animate_attrs
     return (f'<section class="{" ".join(classes)}" data-slide-id="{e(slide["id"])}" data-theme-role="{theme["role"]}"'
-            f' data-background-color="{e(theme["background"])}"{data_attrs}{style}>' + "\n".join(parts) + "</section>")
+            f' data-background-color="{e(theme["background"])}"{slot_attr}{data_attrs}{style}>' + "\n".join(parts) + "</section>")
 
 
 def deck_theme_parts(deck):
