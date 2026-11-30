@@ -20,6 +20,7 @@ def _load():
 
 THEME = _load()
 ROLES = tuple(THEME["roleOrder"])
+SHAPES = tuple(THEME.get("shapeOrder") or ("sawtooth",))
 LEGACY_BACKGROUNDS = frozenset(THEME["legacyBackgrounds"])
 
 
@@ -54,6 +55,29 @@ def mark_spot(slide, role):
     return "free"
 
 
+def mark_shape_of(slide):
+    """Deterministically pick a jig star shape by slide id unless slide.style.markShape overrides it."""
+    style = slide.get("style")
+    custom = style.get("markShape") if isinstance(style, dict) else None
+    if custom in SHAPES:
+        return custom
+    total = sum(ord(ch) for ch in str(slide.get("id") or ""))
+    return SHAPES[total % len(SHAPES)]
+
+
+def inline_mark_shape_of(shape):
+    """Inline star shape for ✦ in subtitles: always distinct from the slide's corner/label mark."""
+    if len(SHAPES) < 2:
+        return SHAPES[0]
+    index = SHAPES.index(shape) if shape in SHAPES else 0
+    return SHAPES[(index + len(SHAPES) - 1) % len(SHAPES)]
+
+
+def inline_mark_markup(shape):
+    shapes = THEME["decor"].get("shapes") or {}
+    return (shapes.get(shape) or shapes.get(SHAPES[0]) or {}).get("inline", "")
+
+
 def theme_of(slide, theme=None):
     """`theme` is a resolved deck theme (resolve_deck_theme); absent, the generated default."""
     theme = theme or THEME
@@ -63,18 +87,21 @@ def theme_of(slide, theme=None):
     custom = bool(raw) and not is_legacy_background(raw)
     defaults = theme["roles"][role]
     spot = mark_spot(slide, role)
+    mark_shape = mark_shape_of(slide)
     tone = "custom-bg" if custom else ("on-dark" if defaults["dark"] else "on-light")
     return {
         "role": role,
         "custom": custom,
         "background": raw if custom else defaults["bg"],
         "spot": spot,
-        "classes": ["theme", f"role-{role}", f"mark-{spot}", tone],
+        "markShape": mark_shape,
+        "classes": ["theme", f"role-{role}", f"mark-{spot}", f"mark-shape-{mark_shape}", tone],
     }
 
 
 def decor_markup(theme):
-    marks = {"margin": THEME["decor"]["margin"], "free": THEME["decor"]["label"]}.get(theme["spot"], "")
+    shapes = (THEME["decor"].get("shapes") or {}).get(theme.get("markShape")) or THEME["decor"]
+    marks = {"margin": shapes["margin"], "free": shapes["label"]}.get(theme["spot"], "")
     return (f'<div class="theme-decor" aria-hidden="true"><div class="theme-marks">{marks}</div>'
             '<div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>')
 

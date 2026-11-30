@@ -173,8 +173,8 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
 .reveal .heading-em { font-weight: var(--heading-em-weight); font-style: var(--heading-em-style); }
 
 .reveal .sub { font-family: var(--font-body); font-size: var(--slide-sub-size, var(--body-size)); font-weight: var(--body-weight); line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes); color: var(--muted); margin: 0; max-width: 44ch; }
-/* The title slide's author and team line: quieter than a subtitle. */
-.reveal section.k-title .sub { font-size: var(--slide-sub-size, var(--byline-size)); font-weight: var(--byline-weight, 380); opacity: 0.86; }
+/* The title slide's author and team line: quieter than a subtitle, allowed across the title measure. */
+.reveal section.k-title .sub { font-size: var(--slide-sub-size, var(--byline-size)); font-weight: var(--byline-weight, 380); opacity: 0.86; max-width: var(--heading-measure); }
 
 .reveal .media { flex: 1; min-height: 0; border: 3px dashed var(--visual-edge); background: var(--visual); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: var(--theme-ink); padding: 24px; }
 .reveal .media, .reveal .media .tag { font-family: var(--font-body); font-size: var(--label-size); font-weight: var(--label-weight); font-optical-sizing: auto; font-variation-settings: var(--label-axes); }

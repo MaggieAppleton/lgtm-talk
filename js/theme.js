@@ -8,6 +8,8 @@ export const THEME = globalThis.DECK_THEME;
 export const runtime = globalThis.DeckThemeRuntime;
 export const THEME_ROLES = THEME.roleOrder;
 export const THEME_ROLE_LABELS = { title: 'Title', section: 'Section', content: 'Content', diagram: 'Diagram', transition: 'Transition' };
+export const THEME_SHAPES = THEME.shapeOrder || ['sawtooth'];
+export const THEME_SHAPE_LABELS = { sawtooth: 'Sawtooth', asterisk: 'Asterisk', print: 'Print' };
 
 // The deck's resolved colour scheme (runtime.resolveDeckTheme(deck.theme)); the approved default until a view sets
 // one. Every slide rendered after setActiveTheme() takes its grounds and contrast classes from it.
@@ -40,6 +42,27 @@ function markSpot(slide, kind, role) {
   return 'free';
 }
 
+// Deterministically distribute the jig's star shapes across slides by id, unless slide.style.markShape picks one.
+// Mirrors mark_shape_of() in theme.py; sum of code points cycles consecutive numbered ids and lands slide-1-1 on sawtooth.
+export function markShapeOf(slide) {
+  const custom = slide?.style && typeof slide.style === 'object' ? slide.style.markShape : null;
+  if (THEME_SHAPES.includes(custom)) return custom;
+  let sum = 0;
+  for (const ch of String(slide?.id || '')) sum += ch.codePointAt(0);
+  return THEME_SHAPES[sum % THEME_SHAPES.length];
+}
+
+// Inline star shape for ✦ in subtitles: always a different star from the slide's corner/label mark.
+export function inlineMarkShapeOf(shape) {
+  const i = THEME_SHAPES.indexOf(shape);
+  if (THEME_SHAPES.length < 2) return THEME_SHAPES[0];
+  return THEME_SHAPES[((i < 0 ? 0 : i) + THEME_SHAPES.length - 1) % THEME_SHAPES.length];
+}
+
+export function inlineMarkMarkup(shape) {
+  return THEME.decor.shapes?.[shape]?.inline || THEME.decor.shapes?.[THEME_SHAPES[0]]?.inline || '';
+}
+
 // Pure: no DOM. `background` is the slide's own colour when it has a custom one, otherwise the role's ground.
 // A custom colour that isn't valid CSS is fixed up at render time by runtime.applyCustom().
 export function themeOf(slide, kind = slide.kind) {
@@ -48,12 +71,14 @@ export function themeOf(slide, kind = slide.kind) {
   const custom = Boolean(raw) && !isLegacyBackground(raw);
   const r = active.roles[role];
   const spot = markSpot(slide, kind, role);
-  const classes = ['theme', `role-${role}`, `mark-${spot}`, custom ? 'custom-bg' : r.dark ? 'on-dark' : 'on-light'];
-  return { role, custom, background: custom ? raw : r.bg, spot, classes };
+  const markShape = markShapeOf(slide);
+  const classes = ['theme', `role-${role}`, `mark-${spot}`, `mark-shape-${markShape}`, custom ? 'custom-bg' : r.dark ? 'on-dark' : 'on-light'];
+  return { role, custom, background: custom ? raw : r.bg, spot, markShape, classes };
 }
 
 export function decorMarkup(theme) {
-  const mark = theme.spot === 'margin' ? THEME.decor.margin : theme.spot === 'free' ? THEME.decor.label : '';
+  const shapes = THEME.decor.shapes?.[theme.markShape] || THEME.decor;
+  const mark = theme.spot === 'margin' ? shapes.margin : theme.spot === 'free' ? shapes.label : '';
   return `<div class="theme-decor" aria-hidden="true"><div class="theme-marks">${mark}</div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>`;
 }
 

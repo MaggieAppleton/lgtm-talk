@@ -2,7 +2,7 @@
 // presentation all build their <section> from renderSection(), so every
 // preview matches what the audience sees. Theme roles, grounds, grain and marks come from js/theme.js.
 
-import { themeOf, decorMarkup, runtime, activeTheme, settleMarks } from './theme.js';
+import { themeOf, decorMarkup, runtime, activeTheme, settleMarks, THEME_SHAPES, inlineMarkShapeOf, inlineMarkMarkup } from './theme.js';
 
 export const KINDS = ['title', 'divider', 'text', 'visual', 'demo'];
 export const KIND_LABELS = { title: 'Title', divider: 'Divider', text: 'Text', visual: 'Visual', demo: 'Demo' };
@@ -130,6 +130,30 @@ export function renderHeading(node, text) {
   node.replaceChildren(...parts);
 }
 
+// Subtitles stay plain text; any ✦ renders as a crisp inline jig star distinct from the slide's own mark.
+export function renderSubtitle(node, text, markShape) {
+  const source = String(text || '');
+  if (!source.includes('✦')) {
+    node.textContent = source;
+    return;
+  }
+  const shape = inlineMarkShapeOf(markShape);
+  const svg = inlineMarkMarkup(shape);
+  const parts = [];
+  const pieces = source.split('✦');
+  pieces.forEach((piece, i) => {
+    if (i) {
+      const star = document.createElement('span');
+      star.className = `inline-mark inline-mark-${shape}`;
+      star.setAttribute('aria-hidden', 'true');
+      star.insertAdjacentHTML('afterbegin', svg);
+      parts.push(star);
+    }
+    if (piece) parts.push(piece);
+  });
+  node.replaceChildren(...parts);
+}
+
 // Section numbers for dividers: the nth divider in deck order is section n.
 export function dividerNumbers(slides) {
   const nums = new Map();
@@ -170,6 +194,7 @@ export const STYLE_CHOICES = {
   mediaFit: ['contain', 'cover'],
   titleFont: HEADING_FONTS,
   bodyFont: HEADING_FONTS,
+  markShape: THEME_SHAPES,
 };
 export const STYLE_HEX = ['mediaBg'];
 export const BOX_KEYS = ['title', 'sub', 'body', 'media', 'media2'];
@@ -466,6 +491,7 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
     if (field) n.dataset.field = field;
     if (text != null) {
       if (field === 'title') renderHeading(n, text);
+      else if (field === 'sub' && kind !== 'divider') renderSubtitle(n, text, theme.markShape);
       else n.textContent = text;
     }
     parent.append(n);

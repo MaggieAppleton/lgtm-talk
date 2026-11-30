@@ -5,7 +5,7 @@ import { KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUM
 import { patchStyle, resetTweaks, hasTweaks } from './tweaks.js';
 import { sampleImageEdge } from './edge-colour.js';
 import { icon } from './icons.js';
-import { THEME_ROLES, THEME_ROLE_LABELS, activeTheme, defaultRole, isLegacyBackground } from './theme.js';
+import { THEME_ROLES, THEME_ROLE_LABELS, THEME_SHAPES, THEME_SHAPE_LABELS, activeTheme, defaultRole, isLegacyBackground } from './theme.js';
 import { ColourPicker } from './colour-picker.js';
 
 // Default follows the theme role. The old white and teal values still stored on some slides also read as Default.
@@ -44,6 +44,7 @@ const TWEAK_DEFAULTS = {
   mediaFit: (s) => (layoutOf(s) === 'media-bleed' ? 'cover' : 'contain'),
   titleFont: () => '',
   bodyFont: () => '',
+  markShape: () => '',
 };
 const SLIDERS = [
   { key: 'titleSize', label: 'Title', unit: 'px' },
@@ -54,12 +55,14 @@ const SLIDERS = [
 ];
 const FONT_LABELS = { allo: 'Allo', lyon: 'Lyon', family: 'Family' };
 const FONT_OPTIONS = [['', 'Deck'], ['allo', 'Allo'], ['lyon', 'Lyon'], ['family', 'Family']];
+const SHAPE_OPTIONS = [['', 'Auto'], ...THEME_SHAPES.map((s) => [s, THEME_SHAPE_LABELS[s] || s])];
 const CHOICES = [
   { key: 'titleFont', label: 'Title font', options: FONT_OPTIONS, font: true },
   { key: 'bodyFont', label: 'Body font', options: FONT_OPTIONS, font: true },
   { key: 'align', label: 'Align', options: [['left', 'Left'], ['center', 'Center'], ['right', 'Right']] },
   { key: 'valign', label: 'Vertical', options: [['top', 'Top'], ['center', 'Middle'], ['bottom', 'Bottom']] },
   { key: 'mediaFit', label: 'Fit', options: [['contain', 'Contain'], ['cover', 'Cover']] },
+  { key: 'markShape', label: 'Star mark', options: SHAPE_OPTIONS, toggle: true },
 ];
 
 const MEDIA_TYPES = /\.(png|jpe?g|gif|webp|svg|mp4|webm|mov|m4v)(\?|#|$)/i;
@@ -368,7 +371,7 @@ export class Inspector {
       this.sliders[key] = { input, value, reset, row, unit };
       rows.push(row);
     }
-    for (const { key, label, options, font } of CHOICES) {
+    for (const { key, label, options, font, toggle } of CHOICES) {
       const group = h('div', {
         class: `segmented tweak-choice${font ? ' tweak-font' : ''}`,
         role: 'radiogroup',
@@ -380,7 +383,7 @@ export class Inspector {
           onclick: () => {
             this.store.breakCoalescing();
             const current = this.slide?.style?.[key] ?? TWEAK_DEFAULTS[key](this.slide);
-            const next = font && value && current === value ? '' : value;
+            const next = (font || toggle) && value && current === value ? '' : value;
             if (next === current) return;
             this.chooseStyle(key, next);
           },
@@ -451,12 +454,13 @@ export class Inspector {
       this.mediaBgCustom);
     this.mediaBgRow = h('div', { class: 'tweak-row' }, h('span', { class: 'label' }, 'Media half'), this.mediaBgGroup);
 
-    // Rows in reading order: per-slide typefaces, text sizes, alignment, then the composition's split and media.
+    // Rows in reading order: per-slide typefaces, text sizes, alignment, then the composition's split, media and star.
     const order = [
       this.choices.titleFont, this.choices.bodyFont,
       this.sliders.titleSize, this.sliders.subSize, this.sliders.bodySize,
       this.choices.align, this.choices.valign,
       this.sliders.splitRatio, { row: this.mediaBgRow }, this.choices.mediaFit, this.sliders.mediaPad,
+      this.choices.markShape,
     ].map((r) => r.row);
     this.resetTweaksBtn = h('button', {
       type: 'button', class: 'link-btn disclosure-action',
@@ -493,6 +497,7 @@ export class Inspector {
       mediaBg: isSplit,
       mediaFit: !divider && Boolean(mediaTypeOf(s) || (layout === 'two-up' && mediaTypeOf(s, '2'))),
       mediaPad: !divider && Boolean(mediaTypeOf(s) || s.html || (layout === 'two-up' && mediaTypeOf(s, '2'))),
+      markShape: true,
     };
     const style = s.style || {};
     for (const [key, sl] of Object.entries(this.sliders)) {

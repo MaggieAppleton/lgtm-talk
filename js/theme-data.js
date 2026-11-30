@@ -150,6 +150,11 @@ globalThis.DECK_THEME = {
     "diagram",
     "transition"
   ],
+  "shapeOrder": [
+    "sawtooth",
+    "asterisk",
+    "print"
+  ],
   "roles": {
     "title": {
       "ground": "ink",
@@ -208,6 +213,23 @@ globalThis.DECK_THEME = {
   },
   "decor": {
     "margin": "<svg class=\"theme-mark is-margin\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z\" fill-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
-    "label": "<svg class=\"theme-mark is-label\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z\" fill-rule=\"evenodd\" fill=\"currentColor\"/></svg>"
+    "label": "<svg class=\"theme-mark is-label\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z\" fill-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
+    "shapes": {
+      "sawtooth": {
+        "margin": "<svg class=\"theme-mark is-margin\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z\" fill-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
+        "label": "<svg class=\"theme-mark is-label\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z\" fill-rule=\"evenodd\" fill=\"currentColor\"/></svg>",
+        "inline": "<svg class=\"inline-mark-svg is-shape-sawtooth\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z\" fill-rule=\"evenodd\" fill=\"currentColor\"/></svg>"
+      },
+      "asterisk": {
+        "margin": "<svg class=\"theme-mark is-margin\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.019,-0.812L0.041,-0.811L0.061,-0.137L0.609,-0.609L0.65,-0.565L0.138,-0.058L0.919,-0.074L0.921,-0.014L0.143,0.047L0.752,0.571L0.715,0.618L0.07,0.133L0.093,0.818L0.033,0.822L-0.052,0.141L-0.567,0.609L-0.609,0.567L-0.138,0.06L-0.873,0.061L-0.875,0.001L-0.139,-0.057L-0.576,-0.573L-0.532,-0.614L-0.054,-0.14Z\" fill-rule=\"evenodd\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"0.07\" stroke-linejoin=\"round\"/></svg>",
+        "label": "<svg class=\"theme-mark is-label\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.019,-0.812L0.041,-0.811L0.061,-0.137L0.609,-0.609L0.65,-0.565L0.138,-0.058L0.919,-0.074L0.921,-0.014L0.143,0.047L0.752,0.571L0.715,0.618L0.07,0.133L0.093,0.818L0.033,0.822L-0.052,0.141L-0.567,0.609L-0.609,0.567L-0.138,0.06L-0.873,0.061L-0.875,0.001L-0.139,-0.057L-0.576,-0.573L-0.532,-0.614L-0.054,-0.14Z\" fill-rule=\"evenodd\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"0.07\" stroke-linejoin=\"round\"/></svg>",
+        "inline": "<svg class=\"inline-mark-svg is-shape-asterisk\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.019,-0.812L0.041,-0.811L0.061,-0.137L0.609,-0.609L0.65,-0.565L0.138,-0.058L0.919,-0.074L0.921,-0.014L0.143,0.047L0.752,0.571L0.715,0.618L0.07,0.133L0.093,0.818L0.033,0.822L-0.052,0.141L-0.567,0.609L-0.609,0.567L-0.138,0.06L-0.873,0.061L-0.875,0.001L-0.139,-0.057L-0.576,-0.573L-0.532,-0.614L-0.054,-0.14Z\" fill-rule=\"evenodd\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"0.07\" stroke-linejoin=\"round\"/></svg>"
+      },
+      "print": {
+        "margin": "<svg class=\"theme-mark is-margin\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.152,-0.889L0.127,-0.893L0.176,-0.291L0.72,-0.519L0.846,-0.27L0.339,0.024L0.788,0.376L0.629,0.606L0.155,0.303L0.124,0.848L-0.155,0.843L-0.166,0.297L-0.713,0.62L-0.863,0.385L-0.34,0.007L-0.859,-0.337L-0.719,-0.578L-0.172,-0.293Z\" fill-rule=\"evenodd\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"0.1\" stroke-linejoin=\"round\"/></svg>",
+        "label": "<svg class=\"theme-mark is-label\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.152,-0.889L0.127,-0.893L0.176,-0.291L0.72,-0.519L0.846,-0.27L0.339,0.024L0.788,0.376L0.629,0.606L0.155,0.303L0.124,0.848L-0.155,0.843L-0.166,0.297L-0.713,0.62L-0.863,0.385L-0.34,0.007L-0.859,-0.337L-0.719,-0.578L-0.172,-0.293Z\" fill-rule=\"evenodd\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"0.1\" stroke-linejoin=\"round\"/></svg>",
+        "inline": "<svg class=\"inline-mark-svg is-shape-print\" viewBox=\"-1 -1 2 2\" aria-hidden=\"true\"><path d=\"M-0.152,-0.889L0.127,-0.893L0.176,-0.291L0.72,-0.519L0.846,-0.27L0.339,0.024L0.788,0.376L0.629,0.606L0.155,0.303L0.124,0.848L-0.155,0.843L-0.166,0.297L-0.713,0.62L-0.863,0.385L-0.34,0.007L-0.859,-0.337L-0.719,-0.578L-0.172,-0.293Z\" fill-rule=\"evenodd\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"0.1\" stroke-linejoin=\"round\"/></svg>"
+      }
+    }
   }
 };

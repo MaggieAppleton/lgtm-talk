@@ -12,8 +12,9 @@ sys.path.insert(0, str(ROOT))
 
 from build import slide_markup
 from deck import validate
-from theme import (PRESETS, SLOTS, THEME, _mix, decor_markup, normalize_deck_theme, on_colour, ratio, resolve_deck_theme,
-                   scheme_palette, theme_of, theme_vars)
+from theme import (PRESETS, SHAPES, SLOTS, THEME, _mix, decor_markup, inline_mark_markup, inline_mark_shape_of,
+                   mark_shape_of, normalize_deck_theme, on_colour, ratio, resolve_deck_theme, scheme_palette,
+                   theme_of, theme_vars)
 
 SLIDES = [
     {"id": "t", "kind": "title", "title": "Talk", "sub": "Maggie", "background": "#ffffff"},
@@ -28,6 +29,8 @@ SLIDES = [
     {"id": "c1", "kind": "text", "title": "Custom", "background": " #F6F3EE "},
     {"id": "c2", "kind": "title", "title": "Bad colour", "background": "not-a-colour"},
     {"id": "w", "kind": "visual", "title": "Upper white", "background": "WHITE"},
+    {"id": "slide-1-1", "kind": "title", "title": "Opening", "sub": "Maggie ✦ GitHub Next"},
+    {"id": "ov", "kind": "divider", "title": "Override", "style": {"markShape": "print"}},
 ]
 
 
@@ -107,6 +110,14 @@ class ThemeTests(unittest.TestCase):
             self.assertIn(f".reveal section.role-{role} {{ --slide-bg: {data['bg']}; --slide-fg: {data['fg']}; "
                           f"--slide-label: {data['label']}; --slide-mark: {data['mark']}; }}", css)
         self.assertIn("width: 73.92px", css)          # 112px at 1920 x 2/3 x 99%
+        self.assertIn("width: 112px", css)            # asterisk: 112px at 1920 x 2/3 x 150%
+        self.assertIn("width: 108.2667px", css)       # print: 112px at 1920 x 2/3 x 145%
+        for shape in spec["shapes"]["set"]:
+            self.assertIn(f".reveal section.mark-shape-{shape} .theme-mark.is-margin", css)
+            self.assertIn(f".reveal section.mark-shape-{shape}.mark-sub .sub::before", css)
+            self.assertIn(shape, THEME["decor"]["shapes"])
+            for variant in ("margin", "label", "inline"):
+                self.assertIn("<svg", THEME["decor"]["shapes"][shape][variant])
         self.assertIn("mask-size: 170.6667px", css)   # 256px tile at 1920 x 2/3
         self.assertIn("opacity: 0.3; mix-blend-mode: soft-light", css)
         self.assertIn("opacity: 0.108; mix-blend-mode: normal", css)
@@ -116,14 +127,46 @@ class ThemeTests(unittest.TestCase):
             self.assertEqual((int.from_bytes(head[16:20]), int.from_bytes(head[20:24])), (256, 256))
         self.assertNotIn("#0f3b3a", re.sub(r"legacyBackgrounds[^\]]*\]", "", json.dumps(THEME)).lower())
 
+    def test_all_three_star_shapes_distribute_deterministically_and_support_overrides(self):
+        self.assertEqual(SHAPES, ("sawtooth", "asterisk", "print"))
+        self.assertEqual(mark_shape_of({"id": "slide-1-1"}), "sawtooth")
+        # Consecutive numbered slides and section dividers cycle through all three jig shapes.
+        seq = [mark_shape_of({"id": f"slide-1-{n}"}) for n in range(1, 7)]
+        self.assertEqual(seq, ["sawtooth", "asterisk", "print", "sawtooth", "asterisk", "print"])
+        self.assertEqual({mark_shape_of({"id": f"section-{n}"}) for n in (2, 3, 4)}, set(SHAPES))
+        # Explicit slide.style.markShape overrides the deterministic pick (and validates cleanly).
+        self.assertEqual(mark_shape_of({"id": "slide-1-1", "style": {"markShape": "asterisk"}}), "asterisk")
+        self.assertEqual(theme_of({"id": "slide-1-1", "kind": "divider", "style": {"markShape": "print"}})["markShape"], "print")
+        # Inline star shape always differs from the slide's own mark shape.
+        for shape in SHAPES:
+            inline_shape = inline_mark_shape_of(shape)
+            self.assertIn(inline_shape, SHAPES)
+            self.assertNotEqual(inline_shape, shape)
+            self.assertIn(f'is-shape-{inline_shape}', inline_mark_markup(inline_shape))
+        # Validation accepts the 3 shapes and rejects unknown values.
+        deck = {"version": 2, "title": "T", "slides": [{"id": "a", "kind": "text", "title": "A", "notes": ""}]}
+        for shape in SHAPES:
+            deck["slides"][0]["style"] = {"markShape": shape}
+            validate(deck)
+        for bad in ("star", "", 3, "Sawtooth"):
+            deck["slides"][0]["style"] = {"markShape": bad}
+            with self.assertRaises(ValueError):
+                validate(deck)
+
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_javascript_and_python_give_the_same_theme_and_markup(self):
-        script = ("import {themeOf, decorMarkup} from './js/theme.js';"
+        script = ("import {themeOf, decorMarkup, inlineMarkShapeOf, inlineMarkMarkup} from './js/theme.js';"
                   "const slides = JSON.parse(process.argv[1]);"
-                  "console.log(JSON.stringify(slides.map((s) => { const t = themeOf(s); return {...t, decor: decorMarkup(t)}; })));")
+                  "console.log(JSON.stringify(slides.map((s) => {"
+                  "  const t = themeOf(s); const is = inlineMarkShapeOf(t.markShape);"
+                  "  return {...t, decor: decorMarkup(t), inlineShape: is, inlineMarkup: inlineMarkMarkup(is)};"
+                  "})));")
         out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(SLIDES)],
                              cwd=ROOT, capture_output=True, text=True, check=True).stdout
-        python = [{**theme_of(s), "decor": decor_markup(theme_of(s))} for s in SLIDES]
+        python = [{**theme_of(s), "decor": decor_markup(theme_of(s)),
+                   "inlineShape": inline_mark_shape_of(theme_of(s)["markShape"]),
+                   "inlineMarkup": inline_mark_markup(inline_mark_shape_of(theme_of(s)["markShape"]))}
+                  for s in SLIDES]
         self.assertEqual(json.loads(out), python)
 
 

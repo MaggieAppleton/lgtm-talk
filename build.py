@@ -7,7 +7,8 @@ import re
 
 from deck import (BOX_RANGES, HEADING_STYLE_RANGES, STYLE_CHOICES, STYLE_NUMBERS, heading_value_ok, in_range,
                   migrate, validate)
-from theme import decor_markup, is_hex, normalize_deck_theme, resolve_deck_theme, theme_of, theme_vars
+from theme import (decor_markup, inline_mark_markup, inline_mark_shape_of, is_hex, normalize_deck_theme,
+                   resolve_deck_theme, theme_of, theme_vars)
 
 ROOT = Path(__file__).resolve().parent
 e = html.escape
@@ -22,6 +23,14 @@ def heading_markup(text):
         cursor = match.end()
     parts.append(e(text[cursor:]))
     return "".join(parts)
+
+
+def subtitle_markup(text, mark_shape):
+    if "✦" not in text:
+        return e(text)
+    shape = inline_mark_shape_of(mark_shape)
+    star = f'<span class="inline-mark inline-mark-{shape}" aria-hidden="true">{inline_mark_markup(shape)}</span>'
+    return star.join(e(piece) for piece in text.split("✦"))
 
 
 def body_markup(text, slide=None):
@@ -283,7 +292,7 @@ def slide_markup(slide, number=None, deck_theme=None):
         tag = "h1" if kind == "title" else "h2"
         copy = [with_box(tag, [], slide, "title") + f'{heading_markup(slide["title"])}</{tag}>']
         if slide.get("sub"):
-            copy.append(with_box("p", ["sub"], slide, "sub") + f'{e(slide["sub"])}</p>')
+            copy.append(with_box("p", ["sub"], slide, "sub") + f'{subtitle_markup(slide["sub"], theme["markShape"])}</p>')
         if slide.get("body"):
             copy.append(body_markup(slide["body"], slide))
         copy_class = "slide-copy is-hidden" if text_hidden(slide) else "slide-copy"

@@ -2,8 +2,8 @@
 // pannable, zoomable plane. Slides are rendered at their real 1280×720 size in
 // world space; the camera scales the whole world.
 
-import { renderSection, renderHeading, dividerNumbers, backgroundOf, boxOf, SLIDE_W as W, SLIDE_H as H } from './slides.js';
-import { settleMarks } from './theme.js';
+import { renderSection, renderHeading, renderSubtitle, dividerNumbers, backgroundOf, boxOf, SLIDE_W as W, SLIDE_H as H } from './slides.js';
+import { settleMarks, themeOf } from './theme.js';
 import { snapMove, resizeText, scaleFromDrag, screenToSlide, patchBox, TEXT_BOXES, NUDGE, NUDGE_BIG } from './tweaks.js';
 
 const GAP_X = 160;
@@ -859,10 +859,10 @@ export class Canvas extends EventTarget {
 
   bindInlineEditing() {
     this.world.addEventListener('focusin', (e) => {
-      const el = e.target.closest?.('[contenteditable][data-field="title"]');
+      const el = e.target.closest?.('[contenteditable][data-field="title"], [contenteditable][data-field="sub"]');
       if (!el) return;
       const slide = this.store.slides.find(s => s.id === el.closest('.card').dataset.id);
-      if (slide) el.textContent = slide.title || '';
+      if (slide) el.textContent = slide[el.dataset.field] || '';
     });
     this.world.addEventListener('input', (e) => {
       const el = e.target.closest('[data-field]');
@@ -888,9 +888,13 @@ export class Canvas extends EventTarget {
     this.world.addEventListener('focusout', (e) => {
       if (!e.target.closest?.('[contenteditable]')) return;
       e.target.removeAttribute('contenteditable');
-      if (e.target.dataset.field === 'title') {
+      const field = e.target.dataset.field;
+      if (field === 'title' || field === 'sub') {
         const slide = this.store.slides.find(s => s.id === e.target.closest('.card').dataset.id);
-        if (slide) renderHeading(e.target, slide.title);
+        if (slide) {
+          if (field === 'title') renderHeading(e.target, slide.title);
+          else if (slide.kind !== 'divider') renderSubtitle(e.target, slide.sub, themeOf(slide).markShape);
+        }
       }
       this.store.breakCoalescing();
       // Normalise what was typed into the canonical rendering.

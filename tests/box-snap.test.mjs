@@ -78,8 +78,10 @@ test('style patches validate choices, clamp numbers and prune; reset clears ever
   patchStyle(s, { titleSize: null, align: '', bodySize: undefined });
   assert.equal(s.style, undefined);
   patchBox(s, 'body', { x: 4 });
-  patchStyle(s, { mediaFit: 'cover', titleFont: 'allo', bodyFont: 'lyon' });
-  assert.deepEqual(s.style, { mediaFit: 'cover', titleFont: 'allo', bodyFont: 'lyon' });
+  patchStyle(s, { mediaFit: 'cover', titleFont: 'allo', bodyFont: 'lyon', markShape: 'print' });
+  assert.deepEqual(s.style, { mediaFit: 'cover', titleFont: 'allo', bodyFont: 'lyon', markShape: 'print' });
+  patchStyle(s, { markShape: 'bogus' });
+  assert.equal(s.style.markShape, 'print');
   resetTweaks(s);
   assert.deepEqual(s, { id: 'a' });
   assert.equal(hasTweaks(s), false);

@@ -138,7 +138,7 @@ class DeckTests(unittest.TestCase):
         slide.update(background="#ffffff", body="Not displayed", media="Not displayed")
         markup = slide_markup(slide, 3)
         # The old white default is a legacy value: the divider takes the section role's ground.
-        self.assertIn('class="k-divider divider theme role-section mark-margin on-dark"', markup)
+        self.assertIn('class="k-divider divider theme role-section mark-margin mark-shape-print on-dark"', markup)
         self.assertIn('<p class="num">3</p>', markup)
         self.assertIn('data-background-color="#673C34"', markup)
         self.assertNotIn('has-media', markup)
@@ -223,7 +223,8 @@ class Outline(HTMLParser):
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
-        if self.skip or "theme-decor" in (attrs.get("class") or "").split():
+        classes = (attrs.get("class") or "").split()
+        if self.skip or "theme-decor" in classes or "inline-mark-svg" in classes:
             if tag not in self.VOID:
                 self.skip += 1
             return
@@ -258,7 +259,8 @@ def outline(markup):
 
 
 LAYOUT_SLIDES = [
-    {"id": "t", "kind": "title", "title": "LGTM *talk*", "sub": "Maggie, GitHub Next", "notes": "", "layout": "center"},
+    {"id": "slide-1-1", "kind": "title", "title": "LGTM *talk*",
+     "sub": "Maggie Appleton ✦ GitHub Next ✦ LGTM Seattle 2026", "notes": "", "layout": "center"},
     {"id": "d", "kind": "divider", "title": "Section", "notes": "", "layout": "two-up", "hideText": True},
     {"id": "s", "kind": "text", "title": "Stacked", "sub": "Sub", "body": "Para\n\n- One\n- Two", "notes": "n"},
     {"id": "r", "kind": "visual", "title": "Split right", "notes": "", "layout": "split-right",
@@ -376,13 +378,28 @@ class LayoutTests(unittest.TestCase):
                       '{"preset":"pine","palettes":{"pine":{"a2":"#C0FFEE"}},"grounds":{"section":"#123456","content":"ink"}});', page)
         self.assertNotIn("DeckThemeRuntime.applyCustom(section)", page)
         # Static grounds and contrast classes follow the scheme.
-        self.assertIn('theme role-content mark-sub on-dark" data-slide-id="s" data-theme-role="content"'
+        self.assertIn('theme role-content mark-sub mark-shape-asterisk on-dark" data-slide-id="s" data-theme-role="content"'
                       ' data-background-color="#22271F"', page)
-        self.assertIn('theme role-title mark-margin on-dark" data-slide-id="t" data-theme-role="title"'
+        self.assertIn('theme role-title mark-margin mark-shape-sawtooth on-dark" data-slide-id="slide-1-1" data-theme-role="title"'
                       ' data-background-color="#22271F"', page)
-        self.assertIn('theme role-section mark-margin on-dark" data-slide-id="d" data-theme-role="section"'
+        self.assertIn('theme role-section mark-margin mark-shape-asterisk on-dark" data-slide-id="d" data-theme-role="section"'
                       ' data-background-color="#123456"', page)
-        self.assertIn('theme role-diagram mark-free on-light" data-slide-id="r"', page)
+        self.assertIn('theme role-diagram mark-free mark-shape-sawtooth on-light" data-slide-id="r"', page)
+
+    def test_inline_subtitle_stars_use_distinct_jig_svg_and_escape_html(self):
+        slide = {"id": "slide-1-1", "kind": "title", "title": "Talk",
+                 "sub": "Maggie ✦ <GitHub Next> ✦ LGTM Seattle 2026", "notes": ""}
+        markup = slide_markup(slide)
+        self.assertIn("mark-shape-sawtooth", markup)
+        self.assertEqual(markup.count('class="inline-mark inline-mark-print" aria-hidden="true"'), 2)
+        self.assertEqual(markup.count('class="inline-mark-svg is-shape-print"'), 2)
+        self.assertIn("&lt;GitHub Next&gt;", markup)
+        # Overriding the slide's corner mark switches the inline star so they never match.
+        override = {**slide, "style": {"markShape": "print"}}
+        override_markup = slide_markup(override)
+        self.assertIn("mark-shape-print", override_markup)
+        self.assertIn('class="inline-mark inline-mark-asterisk" aria-hidden="true"', override_markup)
+        self.assertNotIn("inline-mark-print", override_markup)
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_javascript_and_python_render_the_same_structure_with_a_deck_theme(self):

@@ -9,7 +9,7 @@ import tempfile
 import threading
 from urllib.parse import urlsplit
 
-from theme import PRESETS as THEME_PRESETS, ROLES as THEME_ROLES, SLOTS as THEME_SLOTS, is_ground, is_hex
+from theme import PRESETS as THEME_PRESETS, ROLES as THEME_ROLES, SHAPES as THEME_SHAPES, SLOTS as THEME_SLOTS, is_ground, is_hex
 
 KINDS = {"title", "divider", "text", "visual", "demo"}
 TEXT_FIELDS = {"title", "sub", "body", "notes", "media", "mediaSrc", "mediaType", "media2", "mediaSrc2", "mediaType2",
@@ -27,6 +27,7 @@ STYLE_CHOICES = {
     "mediaFit": {"contain", "cover"},
     "titleFont": HEADING_FONTS,
     "bodyFont": HEADING_FONTS,
+    "markShape": set(THEME_SHAPES),
 }
 STYLE_HEX = {"mediaBg"}
 BOX_KEYS = {"title", "sub", "body", "media", "media2"}
