@@ -49,6 +49,7 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
   /* Type metrics, in unscaled 1280x720 slide coordinates. See docs/typography.md. */
   --font-slide: "Allo", system-ui, sans-serif;
   --font-heading: var(--font-slide);
+  --font-sub: var(--font-slide);
   --font-body: var(--font-slide);
   --slide-pad-x: 88px;
   --slide-pad-top: 56px;
@@ -63,6 +64,11 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
   --heading-axes: "opsz" 32, "ROND" 30;
   --heading-title-size: 96px;    /* title and section slides */
   --heading-content-size: 60px;  /* every other slide, with or without media */
+  --sub-size: 24px;
+  --sub-weight: 400;
+  --sub-leading: 1.38;
+  --sub-tracking: 0;
+  --sub-axes: "opsz" 24, "ROND" 20;
   --body-size: 24px;
   --body-weight: 400;
   --body-leading: 1.38;
@@ -117,14 +123,59 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
   --heading-axes: normal;
 }
 
+/* Deck-level subheading and body font defaults (deck.subFont -> data-deck-sub-font, deck.bodyFont -> data-deck-body-font
+   on .reveal / #app). Kept distinct from per-slide <section data-body-font> so section overrides always win cleanly.
+   Face defaults mirror SUB_FACES and BODY_FACES in js/slides.js. Inline SVG diagrams stay Allo (--font-slide). */
+[data-deck-sub-font="lyon"] {
+  --font-sub: "Lyon Text", Georgia, serif;
+  --sub-weight: 400;
+  --sub-leading: 1.42;
+  --sub-tracking: 0;
+  --sub-axes: normal;
+  --byline-weight: 400;
+}
+
+[data-deck-sub-font="family"] {
+  --font-sub: "Test Family", Georgia, serif;
+  --sub-weight: 400;
+  --sub-leading: 1.42;
+  --sub-tracking: 0;
+  --sub-axes: normal;
+  --byline-weight: 400;
+}
+
+[data-deck-body-font="lyon"] {
+  --font-body: "Lyon Text", Georgia, serif;
+  --body-weight: 400;
+  --body-leading: 1.42;
+  --body-tracking: 0;
+  --body-axes: normal;
+  --label-axes: normal;
+}
+
+[data-deck-body-font="family"] {
+  --font-body: "Test Family", Georgia, serif;
+  --body-weight: 400;
+  --body-leading: 1.42;
+  --body-tracking: 0;
+  --body-axes: normal;
+  --label-axes: normal;
+}
+
 /* Per-slide body font overrides (slide.style.bodyFont -> data-body-font on <section>).
-   Targets slide copy (--font-body) without changing --font-slide, so inline SVG diagrams stay Allo. */
+   Resets both --font-body/--body-* and --font-sub/--sub-* on the section to that face's defaults without
+   changing --font-slide (so inline SVG diagrams stay Allo) or inherited size tokens. */
 [data-body-font="allo"] {
   --font-body: var(--font-slide);
   --body-weight: 400;
   --body-leading: 1.38;
   --body-tracking: 0;
   --body-axes: "opsz" 24, "ROND" 20;
+  --font-sub: var(--font-slide);
+  --sub-weight: 400;
+  --sub-leading: 1.38;
+  --sub-tracking: 0;
+  --sub-axes: "opsz" 24, "ROND" 20;
   --byline-weight: 380;
   --label-axes: "ROND" 20;
 }
@@ -135,6 +186,11 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
   --body-leading: 1.42;
   --body-tracking: 0;
   --body-axes: normal;
+  --font-sub: "Lyon Text", Georgia, serif;
+  --sub-weight: 400;
+  --sub-leading: 1.42;
+  --sub-tracking: 0;
+  --sub-axes: normal;
   --byline-weight: 400;
   --label-axes: normal;
 }
@@ -145,6 +201,11 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
   --body-leading: 1.42;
   --body-tracking: 0;
   --body-axes: normal;
+  --font-sub: "Test Family", Georgia, serif;
+  --sub-weight: 400;
+  --sub-leading: 1.42;
+  --sub-tracking: 0;
+  --sub-axes: normal;
   --byline-weight: 400;
   --label-axes: normal;
 }
@@ -172,7 +233,7 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
 /* *phrase* emphasis: a lighter roman in Allo, the true italic in Lyon. */
 .reveal .heading-em { font-weight: var(--heading-em-weight); font-style: var(--heading-em-style); }
 
-.reveal .sub { font-family: var(--font-body); font-size: var(--slide-sub-size, var(--body-size)); font-weight: var(--body-weight); line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes); color: var(--muted); margin: 0; max-width: 44ch; }
+.reveal .sub { font-family: var(--font-sub); font-size: var(--slide-sub-size, var(--sub-size)); font-weight: var(--sub-weight); line-height: var(--sub-leading); letter-spacing: var(--sub-tracking); font-variation-settings: var(--sub-axes); color: var(--muted); margin: 0; max-width: 44ch; }
 /* The title slide's author and team line: quieter than a subtitle, allowed across the title measure. */
 .reveal section.k-title .sub { font-size: var(--slide-sub-size, var(--byline-size)); font-weight: var(--byline-weight, 380); opacity: 0.86; max-width: var(--heading-measure); }
 

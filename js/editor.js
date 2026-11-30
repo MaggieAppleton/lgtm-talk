@@ -5,7 +5,18 @@ import { Store, newId, readRecovery, reconcileRecovery, clearRecovery, exportJSO
 import { Canvas } from './canvas.js';
 import { Inspector } from './inspector.js';
 import { icon } from './icons.js';
-import { HEADING_FONTS, backgroundOf, headingFontOf, headingStyleOf, headingStyleVars, setHeadingFace } from './slides.js';
+import {
+  HEADING_FONTS,
+  backgroundOf,
+  bodyFontOf,
+  bodyStyleOf,
+  deckTypeVars,
+  headingFontOf,
+  headingStyleOf,
+  setHeadingFace,
+  subFontOf,
+  subStyleOf,
+} from './slides.js';
 import { HeadingTypePanel } from './heading-type.js';
 import { ColourSchemePanel } from './theme-panel.js';
 import { runtime, setActiveTheme, settleMarks } from './theme.js';
@@ -84,25 +95,36 @@ const FACES = { lyon: '"Lyon Text"', family: '"Test Family"' };
 let appliedType = '';
 let settleFrame = 0;
 
-// Heading font and heading style both live on #app: the canvas cards inherit the heading tokens from it, so type
-// changes restyle every slide without repainting any.
+const DECK_TYPE_PROPS = [
+  '--heading-weight', '--heading-content-size', '--heading-tracking', '--heading-content-leading', '--heading-title-leading',
+  '--sub-weight', '--byline-weight', '--sub-size', '--sub-tracking', '--sub-leading',
+  '--body-weight', '--body-size', '--body-tracking', '--body-leading',
+];
+
+// Deck typography (heading, subheading and body faces + styles) lives on #app: the canvas cards inherit the
+// tokens from it, so type changes restyle every slide without repainting any.
 function syncHeadingType() {
-  const font = headingFontOf(store.deck);
-  const vars = headingStyleVars(store.deck);
-  const key = `${font}|${JSON.stringify(vars)}`;
+  const deck = store.deck;
+  const hFont = headingFontOf(deck);
+  const sFont = subFontOf(deck);
+  const bFont = bodyFontOf(deck);
+  const vars = deckTypeVars(deck);
+  const key = `${hFont}|${sFont}|${bFont}|${JSON.stringify(vars)}`;
   typePanel.sync();
   if (key === appliedType) return;
   appliedType = key;
-  if (font === 'allo') delete app.dataset.headingFont;
-  else app.dataset.headingFont = font;
+  if (hFont === 'allo') delete app.dataset.headingFont;
+  else app.dataset.headingFont = hFont;
+  if (sFont === 'allo') delete app.dataset.deckSubFont;
+  else app.dataset.deckSubFont = sFont;
+  if (bFont === 'allo') delete app.dataset.deckBodyFont;
+  else app.dataset.deckBodyFont = bFont;
   for (const b of fontToggle.querySelectorAll('[data-font]')) {
-    const on = b.dataset.font === font;
+    const on = b.dataset.font === hFont;
     b.setAttribute('aria-checked', String(on));
     b.tabIndex = on ? 0 : -1;
   }
-  for (const prop of ['--heading-weight', '--heading-content-size', '--heading-tracking', '--heading-content-leading', '--heading-title-leading']) {
-    app.style.removeProperty(prop);
-  }
+  for (const prop of DECK_TYPE_PROPS) app.style.removeProperty(prop);
   for (const [prop, value] of vars) app.style.setProperty(prop, value);
   inspector.syncHeadingFont();
   // Marks keep clear of text, and the text just changed shape: once per frame while a slider moves, and again
@@ -110,10 +132,18 @@ function syncHeadingType() {
   const settle = () => { for (const card of canvas.cards.values()) if (card.section) settleMarks(card.section); };
   cancelAnimationFrame(settleFrame);
   settleFrame = requestAnimationFrame(settle);
-  const face = FACES[font];
-  if (face && document.fonts) {
-    const weight = headingStyleOf(store.deck).weight ?? 400;
-    Promise.all([document.fonts.load(`${weight} 60px ${face}`), document.fonts.load(`italic ${weight} 60px ${face}`)]).then(settle, () => {});
+  if (document.fonts) {
+    const loads = [];
+    const hFace = FACES[hFont];
+    if (hFace) {
+      const w = headingStyleOf(deck).weight ?? 400;
+      loads.push(document.fonts.load(`${w} 60px ${hFace}`), document.fonts.load(`italic ${w} 60px ${hFace}`));
+    }
+    const sFace = FACES[sFont];
+    if (sFace) loads.push(document.fonts.load(`${subStyleOf(deck).weight ?? 400} 24px ${sFace}`));
+    const bFace = FACES[bFont];
+    if (bFace) loads.push(document.fonts.load(`${bodyStyleOf(deck).weight ?? 400} 24px ${bFace}`));
+    if (loads.length) Promise.all(loads).then(settle, () => {});
   }
 }
 

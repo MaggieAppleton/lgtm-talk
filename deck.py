@@ -33,8 +33,16 @@ STYLE_CHOICES = {
 STYLE_HEX = {"mediaBg"}
 BOX_KEYS = {"title", "sub", "body", "media", "media2"}
 BOX_RANGES = {"x": (-1280, 1280), "y": (-720, 720), "w": (120, 1280), "scale": (0.25, 2.5)}
-# Deck-wide heading tuning. Mirrors HEADING_STYLE_RANGES in js/slides.js; weight must be a whole number.
+# Deck-wide typography tuning. Mirrors HEADING_STYLE_RANGES, SUB_STYLE_RANGES and BODY_STYLE_RANGES in js/slides.js;
+# weight must be a whole number.
 HEADING_STYLE_RANGES = {"weight": (100, 900), "size": (36, 110), "tracking": (-0.06, 0.06), "leading": (0.85, 1.5)}
+SUB_STYLE_RANGES = {"weight": (100, 900), "size": (14, 72), "tracking": (-0.06, 0.08), "leading": (0.95, 1.9)}
+BODY_STYLE_RANGES = {"weight": (100, 900), "size": (14, 56), "tracking": (-0.06, 0.08), "leading": (0.95, 1.9)}
+TYPE_ROLES = (
+    ("headingFont", "headingStyle", HEADING_STYLE_RANGES, "heading"),
+    ("subFont", "subStyle", SUB_STYLE_RANGES, "subheading"),
+    ("bodyFont", "bodyStyle", BODY_STYLE_RANGES, "body"),
+)
 
 
 def in_range(value, bounds):
@@ -43,24 +51,48 @@ def in_range(value, bounds):
             and bounds[0] <= value <= bounds[1])
 
 
+def role_value_ok(ranges, key, value):
+    """A valid deck typography style value: in range, and a whole number for weight (as Number.isInteger in JS)."""
+    return in_range(value, ranges[key]) and (key != "weight" or float(value).is_integer())
+
+
 def heading_value_ok(key, value):
-    """A valid headingStyle value: in range, and a whole number for weight (as Number.isInteger in JavaScript)."""
-    return in_range(value, HEADING_STYLE_RANGES[key]) and (key != "weight" or float(value).is_integer())
+    return role_value_ok(HEADING_STYLE_RANGES, key, value)
+
+
+def sub_value_ok(key, value):
+    return role_value_ok(SUB_STYLE_RANGES, key, value)
+
+
+def body_value_ok(key, value):
+    return role_value_ok(BODY_STYLE_RANGES, key, value)
+
+
+def validate_role_style(deck, field, ranges, label):
+    if field not in deck:
+        return
+    style = deck[field]
+    if not isinstance(style, dict):
+        raise ValueError(f"Deck {label} style must be an object.")
+    for key, value in style.items():
+        if key not in ranges:
+            raise ValueError(f"Deck {label} style has an unknown setting: {str(key)[:40]}.")
+        if not role_value_ok(ranges, key, value):
+            low, high = ranges[key]
+            kind = "a whole number" if key == "weight" else "a number"
+            raise ValueError(f"Deck {label} style {key} must be {kind} from {low} to {high}.")
 
 
 def validate_heading_style(deck):
-    if "headingStyle" not in deck:
-        return
-    style = deck["headingStyle"]
-    if not isinstance(style, dict):
-        raise ValueError("Deck heading style must be an object.")
-    for key, value in style.items():
-        if key not in HEADING_STYLE_RANGES:
-            raise ValueError(f"Deck heading style has an unknown setting: {str(key)[:40]}.")
-        if not heading_value_ok(key, value):
-            low, high = HEADING_STYLE_RANGES[key]
-            kind = "a whole number" if key == "weight" else "a number"
-            raise ValueError(f"Deck heading style {key} must be {kind} from {low} to {high}.")
+    validate_role_style(deck, "headingStyle", HEADING_STYLE_RANGES, "heading")
+
+
+def validate_sub_style(deck):
+    validate_role_style(deck, "subStyle", SUB_STYLE_RANGES, "subheading")
+
+
+def validate_body_style(deck):
+    validate_role_style(deck, "bodyStyle", BODY_STYLE_RANGES, "body")
 
 
 def validate_theme(deck):
@@ -170,9 +202,10 @@ def validate(deck):
         raise ValueError("Deck version must be 2.")
     if not isinstance(deck.get("title"), str):
         raise ValueError("Deck title must be text.")
-    if "headingFont" in deck and deck["headingFont"] not in HEADING_FONTS:
-        raise ValueError("Deck heading font must be allo, lyon or family, or absent for Allo.")
-    validate_heading_style(deck)
+    for font_field, style_field, ranges, label in TYPE_ROLES:
+        if font_field in deck and (not isinstance(deck[font_field], str) or deck[font_field] not in HEADING_FONTS):
+            raise ValueError(f"Deck {label} font must be allo, lyon or family, or absent for Allo.")
+        validate_role_style(deck, style_field, ranges, label)
     validate_theme(deck)
     slides = deck.get("slides")
     if not isinstance(slides, list) or not 1 <= len(slides) <= 1000:

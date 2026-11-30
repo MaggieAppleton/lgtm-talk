@@ -1,7 +1,7 @@
 // The inspector: a docked panel that edits the selected slide's fields.
 // It never re-renders the field being typed into; other fields follow the deck.
 
-import { ANIMATE_MAX, KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, animateOf, animateRunAt, headingFontOf, isSplitPanel, layoutOf, mediaTypeOf, setMorphFromPrevious, textHidden } from './slides.js';
+import { ANIMATE_MAX, KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, animateOf, animateRunAt, bodyFontOf, headingFontOf, isSplitPanel, layoutOf, mediaTypeOf, setMorphFromPrevious, textHidden } from './slides.js';
 import { patchStyle, resetTweaks, hasTweaks } from './tweaks.js';
 import { sampleImageEdge } from './edge-colour.js';
 import { icon } from './icons.js';
@@ -28,14 +28,15 @@ const MEDIA_BG_SWATCHES = [
   { slot: 'a3', label: 'Accent 3' },
 ];
 
-// What each tweak reads as when the slide doesn't set it, from the composition and css/talk.css.
+// What each tweak reads as when the slide doesn't set it, from the composition, #app deck tokens and css/talk.css.
 const cssPx = (name, fallback) => {
-  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  const host = typeof document !== 'undefined' ? (document.getElementById('app') || document.documentElement) : null;
+  const v = host ? parseFloat(getComputedStyle(host).getPropertyValue(name)) : NaN;
   return Number.isFinite(v) ? v : fallback;
 };
 const TWEAK_DEFAULTS = {
   titleSize: (s) => (s.kind === 'title' || s.kind === 'divider' ? cssPx('--heading-title-size', 96) : cssPx('--heading-content-size', 60)),
-  subSize: (s) => (s.kind === 'title' ? cssPx('--byline-size', 22) : cssPx('--body-size', 24)),
+  subSize: (s) => (s.kind === 'title' ? cssPx('--byline-size', 22) : cssPx('--sub-size', 24)),
   bodySize: () => cssPx('--body-size', 24),
   splitRatio: (s) => (isSplitPanel(s) ? 50 : layoutOf(s) === 'split-left' ? 55 : 45),
   mediaPad: (s) => (isSplitPanel(s) ? 48 : 0),
@@ -606,13 +607,24 @@ export class Inspector {
     if (this.mediaBgPicker.isOpen) this.mediaBgPicker.sync({ hex: this.resolveMediaBgHex(cur), canReset: Boolean(cur) });
   }
 
-  // Keep the Deck option's tooltip in step with the deck's current heading typeface.
+  // Keep the Deck option tooltips and untuned size defaults in step with the deck's current typography.
   syncHeadingFont() {
     const deckTitle = FONT_LABELS[headingFontOf(this.store.deck)] || 'Allo';
     const titleDeckBtn = this.choices.titleFont?.group.querySelector('[data-value=""]');
     if (titleDeckBtn) titleDeckBtn.title = `Inherit deck title font (${deckTitle})`;
+    const deckBody = FONT_LABELS[bodyFontOf(this.store.deck)] || 'Allo';
     const bodyDeckBtn = this.choices.bodyFont?.group.querySelector('[data-value=""]');
-    if (bodyDeckBtn) bodyDeckBtn.title = 'Inherit deck body font (Allo)';
+    if (bodyDeckBtn) bodyDeckBtn.title = `Inherit deck body font (${deckBody})`;
+    const s = this.slide;
+    if (!s) return;
+    const style = s.style || {};
+    for (const key of ['titleSize', 'subSize', 'bodySize']) {
+      const sl = this.sliders[key];
+      if (!sl || typeof style[key] === 'number') continue;
+      const v = TWEAK_DEFAULTS[key](s);
+      if (document.activeElement !== sl.input) sl.input.value = String(v);
+      sl.value.textContent = `${Math.round(v * 10) / 10}${sl.unit}`;
+    }
   }
 
   // One media well per slot: '' is the main image or video, '2' the second one for two-up.

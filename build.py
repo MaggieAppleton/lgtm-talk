@@ -5,8 +5,8 @@ import math
 from pathlib import Path
 import re
 
-from deck import (ANIMATE_MAX, BOX_RANGES, HEADING_STYLE_RANGES, STYLE_CHOICES, STYLE_NUMBERS, heading_value_ok,
-                  in_range, migrate, validate)
+from deck import (ANIMATE_MAX, BODY_STYLE_RANGES, BOX_RANGES, HEADING_STYLE_RANGES, STYLE_CHOICES, STYLE_NUMBERS,
+                  SUB_STYLE_RANGES, body_value_ok, heading_value_ok, in_range, migrate, sub_value_ok, validate)
 from theme import (SLOTS, decor_markup, inline_mark_markup, inline_mark_shape_of, is_hex, normalize_deck_theme,
                    resolve_deck_theme, theme_of, theme_vars)
 
@@ -136,6 +136,53 @@ def heading_style_vars(deck):
         leading = css_number(style["leading"], 3)
         out += [("--heading-content-leading", leading), ("--heading-title-leading", leading)]
     return out
+
+
+def sub_style_of(deck):
+    """The valid part of deck.subStyle, keys in a fixed order."""
+    style = deck.get("subStyle") if isinstance(deck.get("subStyle"), dict) else {}
+    return {key: style[key] for key in SUB_STYLE_RANGES if sub_value_ok(key, style.get(key))}
+
+
+def sub_style_vars(deck):
+    """Deck-wide subheading custom properties for .reveal, as subStyleVars() in js/slides.js."""
+    style = sub_style_of(deck)
+    out = []
+    if "weight" in style:
+        weight = css_number(style["weight"], 0)
+        out += [("--sub-weight", weight), ("--byline-weight", weight)]
+    if "size" in style:
+        out.append(("--sub-size", css_number(style["size"]) + "px"))
+    if "tracking" in style:
+        out.append(("--sub-tracking", css_number(style["tracking"], 3) + "em"))
+    if "leading" in style:
+        out.append(("--sub-leading", css_number(style["leading"], 3)))
+    return out
+
+
+def body_style_of(deck):
+    """The valid part of deck.bodyStyle, keys in a fixed order."""
+    style = deck.get("bodyStyle") if isinstance(deck.get("bodyStyle"), dict) else {}
+    return {key: style[key] for key in BODY_STYLE_RANGES if body_value_ok(key, style.get(key))}
+
+
+def body_style_vars(deck):
+    """Deck-wide body custom properties for .reveal, as bodyStyleVars() in js/slides.js."""
+    style = body_style_of(deck)
+    out = []
+    if "weight" in style:
+        out.append(("--body-weight", css_number(style["weight"], 0)))
+    if "size" in style:
+        out.append(("--body-size", css_number(style["size"]) + "px"))
+    if "tracking" in style:
+        out.append(("--body-tracking", css_number(style["tracking"], 3) + "em"))
+    if "leading" in style:
+        out.append(("--body-leading", css_number(style["leading"], 3)))
+    return out
+
+
+def deck_type_vars(deck):
+    return heading_style_vars(deck) + sub_style_vars(deck) + body_style_vars(deck)
 
 
 def is_media_bg(value):
@@ -384,11 +431,17 @@ def render(source):
             number += 1
         sections.append(slide_markup(slide, number, resolved))
     slides = "\n".join(sections)
-    font = deck.get("headingFont")
-    heading_font = f' data-heading-font="{font}"' if font in ("lyon", "family") else ""
-    heading_pairs = heading_style_vars(deck)
-    if heading_pairs:
-        heading_font += f' style="{declarations(heading_pairs)}"'
+    reveal_parts = []
+    if deck.get("headingFont") in ("lyon", "family"):
+        reveal_parts.append(f'data-heading-font="{deck["headingFont"]}"')
+    if deck.get("subFont") in ("lyon", "family"):
+        reveal_parts.append(f'data-deck-sub-font="{deck["subFont"]}"')
+    if deck.get("bodyFont") in ("lyon", "family"):
+        reveal_parts.append(f'data-deck-body-font="{deck["bodyFont"]}"')
+    type_pairs = deck_type_vars(deck)
+    if type_pairs:
+        reveal_parts.append(f'style="{declarations(type_pairs)}"')
+    reveal_attrs = (" " + " ".join(reveal_parts)) if reveal_parts else ""
     return f'''<!DOCTYPE html>
 <html lang="en-GB"{html_attr}>
 <head>
@@ -407,7 +460,7 @@ def render(source):
 </style>
 </head>
 <body>
-<div class="reveal"{heading_font}><div class="slides">{slides}</div></div>
+<div class="reveal"{reveal_attrs}><div class="slides">{slides}</div></div>
 <button id="notes-toggle" type="button" aria-pressed="false">Show notes</button>
 <script src="vendor/reveal/reveal.js"></script>
 <script src="vendor/reveal/plugin/notes/notes.js"></script>
@@ -423,8 +476,9 @@ deck.initialize().then(()=>{{
   const clear=()=>sections.forEach(s=>DeckThemeRuntime.clearMarks(s));
   clear();
   document.fonts&&document.fonts.ready.then(clear);
+  const root=document.querySelector('.reveal');
   const faces={{allo:['650 60px "Allo"','400 24px "Allo"'],lyon:['400 60px "Lyon Text"','italic 400 60px "Lyon Text"','400 24px "Lyon Text"'],family:['400 60px "Test Family"','italic 400 60px "Test Family"','400 24px "Test Family"']}};
-  const used=[...new Set(sections.flatMap(s=>[s.dataset.titleFont,s.dataset.bodyFont]).filter(f=>faces[f]))];
+  const used=[...new Set([root?.dataset.headingFont,root?.dataset.deckSubFont,root?.dataset.deckBodyFont,...sections.flatMap(s=>[s.dataset.titleFont,s.dataset.bodyFont])].filter(f=>faces[f]))];
   if(used.length&&document.fonts&&document.fonts.load){{Promise.all(used.flatMap(f=>faces[f].map(spec=>document.fonts.load(spec)))).then(clear,()=>{{}});}}
 }});
 const btn=document.getElementById('notes-toggle');

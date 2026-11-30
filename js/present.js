@@ -1,7 +1,17 @@
 // Presentation: fetch the saved deck, render each slide with the shared
 // renderer, and hand the sections to Reveal. S opens the speaker view.
 
-import { renderSection, dividerNumbers, headingFontOf, headingStyleVars } from './slides.js';
+import {
+  renderSection,
+  dividerNumbers,
+  headingFontOf,
+  subFontOf,
+  bodyFontOf,
+  headingStyleOf,
+  subStyleOf,
+  bodyStyleOf,
+  deckTypeVars,
+} from './slides.js';
 import { runtime, setActiveTheme, settleMarks } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
@@ -21,10 +31,14 @@ async function start() {
 
   const { deck } = data;
   document.title = deck.title || 'Presenting';
-  const font = headingFontOf(deck);
+  const hFont = headingFontOf(deck);
+  const sFont = subFontOf(deck);
+  const bFont = bodyFontOf(deck);
   const root = document.querySelector('.reveal');
-  if (font !== 'allo') root.dataset.headingFont = font;
-  for (const [prop, value] of headingStyleVars(deck)) root.style.setProperty(prop, value);
+  if (hFont !== 'allo') root.dataset.headingFont = hFont;
+  if (sFont !== 'allo') root.dataset.deckSubFont = sFont;
+  if (bFont !== 'allo') root.dataset.deckBodyFont = bFont;
+  for (const [prop, value] of deckTypeVars(deck)) root.style.setProperty(prop, value);
   // The deck's colour scheme: variables on <html> (the page ground too), then every slide renders with it.
   setActiveTheme(runtime.applyDeckTheme(document.documentElement, deck.theme));
   const nums = dividerNumbers(deck.slides);
@@ -45,7 +59,19 @@ async function start() {
     plugins: [RevealNotes],
   });
   await reveal.initialize();
-  for (const section of holder.children) settleMarks(section);
+  const settleAll = () => { for (const section of holder.children) settleMarks(section); };
+  settleAll();
+  const FACES = { lyon: '"Lyon Text"', family: '"Test Family"' };
+  if (document.fonts) {
+    const loads = [];
+    if (FACES[hFont]) {
+      const w = headingStyleOf(deck).weight ?? 400;
+      loads.push(document.fonts.load(`${w} 60px ${FACES[hFont]}`), document.fonts.load(`italic ${w} 60px ${FACES[hFont]}`));
+    }
+    if (FACES[sFont]) loads.push(document.fonts.load(`${subStyleOf(deck).weight ?? 400} 24px ${FACES[sFont]}`));
+    if (FACES[bFont]) loads.push(document.fonts.load(`${bodyStyleOf(deck).weight ?? 400} 24px ${FACES[bFont]}`));
+    if (loads.length) Promise.all(loads).then(settleAll, () => {});
+  }
 
   // Open on the slide chosen in the editor, unless the URL already says where we are.
   const wanted = params.get('slide');

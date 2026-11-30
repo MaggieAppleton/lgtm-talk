@@ -15,9 +15,10 @@ import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from deck import HEADING_STYLE_RANGES, ConflictError, DeckStore, migrate, validate
-from build import (LAYOUTS, box_vars, css_number, heading_style_vars, inline_diagram, is_diagram_svg, layout_classes,
-                   layout_of, render, slide_markup, style_attrs, style_classes, style_vars, text_hidden)
+from deck import BODY_STYLE_RANGES, HEADING_STYLE_RANGES, SUB_STYLE_RANGES, ConflictError, DeckStore, migrate, validate
+from build import (LAYOUTS, body_style_vars, box_vars, css_number, deck_type_vars, heading_style_vars, inline_diagram,
+                   is_diagram_svg, layout_classes, layout_of, render, slide_markup, style_attrs, style_classes,
+                   style_vars, sub_style_vars, text_hidden)
 from server import SlideServer, asset_name, public_path
 from theme import resolve_deck_theme
 
@@ -767,6 +768,20 @@ HEADING_STYLE_DECKS = [
     {"headingStyle": "bold"},
 ]
 
+DECK_SUB_BODY_CASES = [
+    {},
+    {"subFont": "lyon", "subStyle": {"weight": 600, "size": 28.25, "tracking": 0.015, "leading": 1.5}},
+    {"bodyFont": "family", "bodyStyle": {"weight": 500, "size": 20.5, "tracking": -0.0125, "leading": 1.6}},
+    {
+        "headingFont": "lyon", "headingStyle": {"weight": 700, "size": 64},
+        "subFont": "family", "subStyle": {"weight": 300, "size": 30, "tracking": 0.08, "leading": 1.9},
+        "bodyFont": "lyon", "bodyStyle": {"weight": 400, "size": 14, "tracking": -0.06, "leading": 0.95},
+    },
+    {"subStyle": {"weight": 450.5, "size": 90, "tracking": True, "leading": "1.4", "extra": 1}},
+    {"bodyStyle": {"weight": 99, "size": 60, "tracking": None, "leading": 2.1}},
+    {"subStyle": "italic", "bodyStyle": ["size"]},
+]
+
 
 def css_block(css, selector):
     """Custom properties declared in the first rule for `selector` in talk.css."""
@@ -807,29 +822,96 @@ class HeadingStyleTests(unittest.TestCase):
         self.assertEqual(heading_style_vars({"headingStyle": {"weight": "700;color:red", "size": True, "x": 1}}), [])
         self.assertEqual(heading_style_vars({"headingStyle": ["weight"]}), [])
 
+    def test_sub_and_body_typography_are_validated(self):
+        validate(self.deck(subFont="allo", bodyFont="allo"))
+        validate(self.deck(subFont="lyon", subStyle={"weight": 600, "size": 28.5, "tracking": 0.08, "leading": 1.9}))
+        validate(self.deck(bodyFont="family", bodyStyle={"weight": 500.0, "size": 14, "tracking": -0.06, "leading": 0.95}))
+        validate(self.deck(subStyle={"size": 72}, bodyStyle={"size": 56}))
+        for field in ("subFont", "bodyFont"):
+            for bad in ("comic", "", None, 42, ["lyon"]):
+                with self.subTest(field=field, bad=bad), self.assertRaises(ValueError):
+                    validate(self.deck(**{field: bad}))
+        bad_sub = [
+            "italic", [], None, {"colour": "red"}, {"weight": True}, {"weight": 450.5}, {"weight": 99}, {"weight": 901},
+            {"size": 13.9}, {"size": 72.1}, {"size": float("nan")}, {"size": "24px"}, {"tracking": -0.061},
+            {"tracking": 0.081}, {"leading": 0.94}, {"leading": 1.91}, {"leading": None},
+        ]
+        for value in bad_sub:
+            with self.subTest(subStyle=value), self.assertRaises(ValueError):
+                validate(self.deck(subStyle=value))
+        bad_body = [
+            "normal", [], None, {"colour": "red"}, {"weight": False}, {"weight": 400.2}, {"weight": 99}, {"weight": 901},
+            {"size": 13.9}, {"size": 56.1}, {"size": float("inf")}, {"tracking": -0.07}, {"tracking": 0.09},
+            {"leading": 0.94}, {"leading": 1.91},
+        ]
+        for value in bad_body:
+            with self.subTest(bodyStyle=value), self.assertRaises(ValueError):
+                validate(self.deck(bodyStyle=value))
+
+    def test_reveal_root_emits_deck_sub_and_body_attributes_and_vars(self):
+        self.assertNotIn("data-deck-sub-font", render(self.deck(subFont="allo")))
+        self.assertNotIn("data-deck-body-font", render(self.deck(bodyFont="allo")))
+        page = render(self.deck(
+            subFont="lyon",
+            subStyle={"weight": 600, "size": 28.25, "tracking": 0.015, "leading": 1.5},
+            bodyFont="family",
+            bodyStyle={"weight": 500, "size": 20.5, "tracking": -0.01, "leading": 1.6},
+        ))
+        self.assertIn(
+            '<div class="reveal" data-deck-sub-font="lyon" data-deck-body-font="family" '
+            'style="--sub-weight: 600; --byline-weight: 600; --sub-size: 28.3px; --sub-tracking: 0.015em; '
+            '--sub-leading: 1.5; --body-weight: 500; --body-size: 20.5px; --body-tracking: -0.01em; '
+            '--body-leading: 1.6;"><div class="slides">',
+            page,
+        )
+        # Font preload script reads deck-level fonts as well as per-slide fonts.
+        self.assertIn("root?.dataset.deckSubFont,root?.dataset.deckBodyFont", page)
+        self.assertEqual(sub_style_vars({"subStyle": {"weight": "600;color:red", "size": 999}}), [])
+        self.assertEqual(body_style_vars({"bodyStyle": {"size": 72, "leading": True}}), [])
+
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_javascript_and_python_agree_on_heading_style(self):
-        script = ("import { HEADING_STYLE_RANGES, headingStyleVars } from './js/slides.js';"
-                  "const decks = JSON.parse(process.argv[1]);"
-                  "console.log(JSON.stringify({ ranges: HEADING_STYLE_RANGES, vars: decks.map(headingStyleVars) }));")
-        out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(HEADING_STYLE_DECKS)],
-                             capture_output=True, text=True, check=True, cwd=ROOT)
+        script = (
+            "import { HEADING_STYLE_RANGES, SUB_STYLE_RANGES, BODY_STYLE_RANGES, "
+            "headingStyleVars, subStyleVars, bodyStyleVars, deckTypeVars } from './js/slides.js';"
+            "const [headingDecks, subBodyDecks] = JSON.parse(process.argv[1]);"
+            "console.log(JSON.stringify({"
+            " ranges: { heading: HEADING_STYLE_RANGES, sub: SUB_STYLE_RANGES, body: BODY_STYLE_RANGES },"
+            " headingVars: headingDecks.map(headingStyleVars),"
+            " subVars: subBodyDecks.map(subStyleVars),"
+            " bodyVars: subBodyDecks.map(bodyStyleVars),"
+            " deckVars: subBodyDecks.map(deckTypeVars)"
+            "}));"
+        )
+        out = subprocess.run(
+            ["node", "--input-type=module", "-e", script, json.dumps([HEADING_STYLE_DECKS, DECK_SUB_BODY_CASES])],
+            capture_output=True, text=True, check=True, cwd=ROOT,
+        )
         js = json.loads(out.stdout)
-        self.assertEqual(js["ranges"], {k: list(v) for k, v in HEADING_STYLE_RANGES.items()})
-        self.assertEqual(js["vars"], [[list(pair) for pair in heading_style_vars(d)] for d in HEADING_STYLE_DECKS])
+        self.assertEqual(js["ranges"]["heading"], {k: list(v) for k, v in HEADING_STYLE_RANGES.items()})
+        self.assertEqual(js["ranges"]["sub"], {k: list(v) for k, v in SUB_STYLE_RANGES.items()})
+        self.assertEqual(js["ranges"]["body"], {k: list(v) for k, v in BODY_STYLE_RANGES.items()})
+        self.assertEqual(js["headingVars"], [[list(pair) for pair in heading_style_vars(d)] for d in HEADING_STYLE_DECKS])
+        self.assertEqual(js["subVars"], [[list(pair) for pair in sub_style_vars(d)] for d in DECK_SUB_BODY_CASES])
+        self.assertEqual(js["bodyVars"], [[list(pair) for pair in body_style_vars(d)] for d in DECK_SUB_BODY_CASES])
+        self.assertEqual(js["deckVars"], [[list(pair) for pair in deck_type_vars(d)] for d in DECK_SUB_BODY_CASES])
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_face_defaults_match_talk_css(self):
-        script = "import { HEADING_FACES } from './js/slides.js'; console.log(JSON.stringify(HEADING_FACES));"
-        faces = json.loads(subprocess.run(["node", "--input-type=module", "-e", script],
-                                          capture_output=True, text=True, check=True, cwd=ROOT).stdout)
+        script = (
+            "import { HEADING_FACES, SUB_FACES, BODY_FACES } from './js/slides.js';"
+            "console.log(JSON.stringify({ heading: HEADING_FACES, sub: SUB_FACES, body: BODY_FACES }));"
+        )
+        all_faces = json.loads(subprocess.run(["node", "--input-type=module", "-e", script],
+                                              capture_output=True, text=True, check=True, cwd=ROOT).stdout)
+        faces = all_faces["heading"]
         css = (ROOT / "css" / "talk.css").read_text()
         root = css_block(css, ":root")
         for font, selector in [("allo", ":root"), ("lyon", '[data-heading-font="lyon"]'),
                                ("family", '[data-heading-font="family"]')]:
             tokens = {**root, **css_block(css, selector)}
             face = faces[font]
-            with self.subTest(font=font):
+            with self.subTest(role="heading", font=font):
                 self.assertEqual(float(tokens["--heading-weight"]), face["weight"])
                 self.assertEqual(tokens["--heading-content-size"], f'{face["size"]}px')
                 self.assertEqual(float(tokens["--heading-tracking"].removesuffix("em")), face["tracking"])
@@ -837,7 +919,19 @@ class HeadingStyleTests(unittest.TestCase):
                 if font != "allo":
                     self.assertEqual(tokens["--heading-em-weight"], "var(--heading-weight)")
                     self.assertTrue(all(w in face_weights(css, face) for w, _ in face["weights"]))
-        # Per-slide title font overrides match each face's own defaults; per-slide body font leaves --font-slide alone.
+        for role, attr, prefix in (("sub", "data-deck-sub-font", "--sub"), ("body", "data-deck-body-font", "--body")):
+            for font, selector in [("allo", ":root"), ("lyon", f'[{attr}="lyon"]'), ("family", f'[{attr}="family"]')]:
+                tokens = {**root, **css_block(css, selector)}
+                face = all_faces[role][font]
+                with self.subTest(role=role, font=font):
+                    self.assertEqual(float(tokens[f"{prefix}-weight"]), face["weight"])
+                    self.assertEqual(tokens[f"{prefix}-size"], f'{face["size"]}px')
+                    self.assertEqual(float(tokens[f"{prefix}-tracking"].removesuffix("em")), face["tracking"])
+                    self.assertEqual(float(tokens[f"{prefix}-leading"]), face["leading"])
+                    if font != "allo":
+                        self.assertTrue(all(w in face_weights(css, face) for w, _ in face["weights"]))
+        # Per-slide title font overrides match each face's own defaults; per-slide body font resets both body and
+        # sub tokens to that face's defaults without touching --font-slide.
         allo_override = css_block(css, '[data-title-font="allo"]')
         for token in ("--font-heading", "--heading-weight", "--heading-em-weight", "--heading-em-style",
                       "--heading-title-leading", "--heading-content-leading", "--heading-tracking", "--heading-axes"):
@@ -848,6 +942,11 @@ class HeadingStyleTests(unittest.TestCase):
                                       ("family", '"Test Family", Georgia, serif')]:
             body_override = css_block(css, f'[data-body-font="{font}"]')
             self.assertEqual(body_override["--font-body"], expected_family)
+            self.assertEqual(body_override["--font-sub"], expected_family)
+            self.assertIn("--sub-weight", body_override)
+            self.assertIn("--sub-leading", body_override)
+            self.assertIn("--sub-tracking", body_override)
+            self.assertIn("--sub-axes", body_override)
             self.assertNotIn("--font-slide", body_override)
 
 

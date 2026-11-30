@@ -114,31 +114,63 @@ export function textHidden(slide) {
   return slide.hideText === true || TEXTLESS_LAYOUTS.includes(layoutOf(slide));
 }
 
-export function headingFontOf(deck) {
-  return HEADING_FONTS.includes(deck?.headingFont) ? deck.headingFont : 'allo';
-}
-
-// --- deck heading style: deck.headingStyle ------------------------------------------------------------------
-// Optional deck-wide heading weight, content size (px), tracking (em) and leading. deck.py validates the same
-// ranges; build.py heading_style_vars() mirrors headingStyleVars(). Only validated numbers reach CSS.
+// --- deck typography: headingFont/Style, subFont/Style, bodyFont/Style --------------------------------------
+// Optional deck-wide font face and weight, size (px), tracking (em) and leading per text role. deck.py validates
+// the same ranges; build.py heading_style_vars()/sub_style_vars()/body_style_vars() mirror the CSS emission.
+// Only validated numbers reach CSS.
 export const HEADING_STYLE_RANGES = { weight: [100, 900], size: [36, 110], tracking: [-0.06, 0.06], leading: [0.85, 1.5] };
+export const SUB_STYLE_RANGES = { weight: [100, 900], size: [14, 72], tracking: [-0.06, 0.08], leading: [0.95, 1.9] };
+export const BODY_STYLE_RANGES = { weight: [100, 900], size: [14, 56], tracking: [-0.06, 0.08], leading: [0.95, 1.9] };
 
-// Each face's real weights (null: a variable axis) and the defaults css/talk.css gives it (content size and leading).
+// Each face's real weights (null: a variable axis) and the defaults css/talk.css gives it.
 export const HEADING_FACES = {
   allo: { weights: null, weightRange: [300, 900], weight: 650, size: 60, tracking: -0.012, leading: 1.08 },
   lyon: { weights: [[400, 'Regular'], [600, 'Semibold'], [700, 'Bold'], [900, 'Black']], weight: 400, size: 60, tracking: -0.02, leading: 1.05 },
   family: { weights: [[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [700, 'Bold'], [800, 'Heavy'], [900, 'Black']], weight: 400, size: 60, tracking: -0.02, leading: 1.06 },
 };
 
-const validHeadingValue = (key, v) => inRange(v, HEADING_STYLE_RANGES[key]) && (key !== 'weight' || Number.isInteger(v));
+export const SUB_FACES = {
+  allo: { weights: null, weightRange: [200, 900], weight: 400, size: 24, tracking: 0, leading: 1.38 },
+  lyon: { weights: [[400, 'Regular'], [600, 'Semibold'], [700, 'Bold'], [900, 'Black']], weight: 400, size: 24, tracking: 0, leading: 1.42 },
+  family: { weights: [[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [700, 'Bold'], [800, 'Heavy'], [900, 'Black']], weight: 400, size: 24, tracking: 0, leading: 1.42 },
+};
 
-// The valid part of deck.headingStyle, keys in a fixed order.
-export function headingStyleOf(deck) {
-  const hs = deck?.headingStyle && typeof deck.headingStyle === 'object' ? deck.headingStyle : {};
+export const BODY_FACES = {
+  allo: { weights: null, weightRange: [200, 900], weight: 400, size: 24, tracking: 0, leading: 1.38 },
+  lyon: { weights: [[400, 'Regular'], [600, 'Semibold'], [700, 'Bold'], [900, 'Black']], weight: 400, size: 24, tracking: 0, leading: 1.42 },
+  family: { weights: [[300, 'Light'], [400, 'Regular'], [500, 'Medium'], [700, 'Bold'], [800, 'Heavy'], [900, 'Black']], weight: 400, size: 24, tracking: 0, leading: 1.42 },
+};
+
+export const DECK_TYPE_ROLES = {
+  heading: { fontKey: 'headingFont', styleKey: 'headingStyle', ranges: HEADING_STYLE_RANGES, faces: HEADING_FACES },
+  sub: { fontKey: 'subFont', styleKey: 'subStyle', ranges: SUB_STYLE_RANGES, faces: SUB_FACES },
+  body: { fontKey: 'bodyFont', styleKey: 'bodyStyle', ranges: BODY_STYLE_RANGES, faces: BODY_FACES },
+};
+
+const roleSpec = (role) => DECK_TYPE_ROLES[role] || DECK_TYPE_ROLES.heading;
+const validRoleValue = (ranges, key, v) => inRange(v, ranges[key]) && (key !== 'weight' || Number.isInteger(v));
+
+export function roleFontOf(deck, role) {
+  const { fontKey } = roleSpec(role);
+  return HEADING_FONTS.includes(deck?.[fontKey]) ? deck[fontKey] : 'allo';
+}
+
+export const headingFontOf = (deck) => roleFontOf(deck, 'heading');
+export const subFontOf = (deck) => roleFontOf(deck, 'sub');
+export const bodyFontOf = (deck) => roleFontOf(deck, 'body');
+
+// The valid part of a deck typography style object, keys in a fixed order.
+export function roleStyleOf(deck, role) {
+  const { styleKey, ranges } = roleSpec(role);
+  const st = deck?.[styleKey] && typeof deck[styleKey] === 'object' ? deck[styleKey] : {};
   const out = {};
-  for (const key of Object.keys(HEADING_STYLE_RANGES)) if (validHeadingValue(key, hs[key])) out[key] = hs[key];
+  for (const key of Object.keys(ranges)) if (validRoleValue(ranges, key, st[key])) out[key] = st[key];
   return out;
 }
+
+export const headingStyleOf = (deck) => roleStyleOf(deck, 'heading');
+export const subStyleOf = (deck) => roleStyleOf(deck, 'sub');
+export const bodyStyleOf = (deck) => roleStyleOf(deck, 'body');
 
 // Custom properties for .reveal (or the editor's #app), in a fixed order.
 export function headingStyleVars(deck) {
@@ -154,46 +186,88 @@ export function headingStyleVars(deck) {
   return out;
 }
 
+export function subStyleVars(deck) {
+  const ss = subStyleOf(deck);
+  const out = [];
+  if ('weight' in ss) {
+    const weight = cssNumber(ss.weight, 0);
+    out.push(['--sub-weight', weight], ['--byline-weight', weight]);
+  }
+  if ('size' in ss) out.push(['--sub-size', `${cssNumber(ss.size)}px`]);
+  if ('tracking' in ss) out.push(['--sub-tracking', `${cssNumber(ss.tracking, 3)}em`]);
+  if ('leading' in ss) out.push(['--sub-leading', cssNumber(ss.leading, 3)]);
+  return out;
+}
+
+export function bodyStyleVars(deck) {
+  const bs = bodyStyleOf(deck);
+  const out = [];
+  if ('weight' in bs) out.push(['--body-weight', cssNumber(bs.weight, 0)]);
+  if ('size' in bs) out.push(['--body-size', `${cssNumber(bs.size)}px`]);
+  if ('tracking' in bs) out.push(['--body-tracking', `${cssNumber(bs.tracking, 3)}em`]);
+  if ('leading' in bs) out.push(['--body-leading', cssNumber(bs.leading, 3)]);
+  return out;
+}
+
+export function deckTypeVars(deck) {
+  return [...headingStyleVars(deck), ...subStyleVars(deck), ...bodyStyleVars(deck)];
+}
+
 // The weight a face can actually show: a discrete face takes its nearest real weight (the lighter on a tie);
 // Allo clamps to its axis and rounds to 10.
-export function fitHeadingWeight(font, weight) {
-  const face = HEADING_FACES[font] || HEADING_FACES.allo;
+export function fitRoleWeight(role, font, weight) {
+  const { faces } = roleSpec(role);
+  const face = faces[font] || faces.allo;
   if (!face.weights) return Math.min(face.weightRange[1], Math.max(face.weightRange[0], Math.round(weight / 10) * 10));
   let best = face.weights[0][0];
   for (const [w] of face.weights) if (Math.abs(w - weight) < Math.abs(best - weight)) best = w;
   return best;
 }
 
-// Set or clear headingStyle keys on a deck in place, for `font`. null removes a key, as does a value equal to the
+export const fitHeadingWeight = (font, weight) => fitRoleWeight('heading', font, weight);
+export const fitSubWeight = (font, weight) => fitRoleWeight('sub', font, weight);
+export const fitBodyWeight = (font, weight) => fitRoleWeight('body', font, weight);
+
+// Set or clear a role's style keys on a deck in place, for `font`. null removes a key, as does a value equal to the
 // face's default; numbers are clamped and rounded (weight fitted to the face). An empty object is removed.
-export function patchHeadingStyle(deck, patch, font = headingFontOf(deck)) {
-  const face = HEADING_FACES[font] || HEADING_FACES.allo;
-  const hs = { ...headingStyleOf(deck) };
+export function patchRoleStyle(deck, role, patch, font = roleFontOf(deck, role)) {
+  const { styleKey, ranges, faces } = roleSpec(role);
+  const face = faces[font] || faces.allo;
+  const st = { ...roleStyleOf(deck, role) };
   for (const [key, raw] of Object.entries(patch)) {
-    if (!HEADING_STYLE_RANGES[key]) continue;
+    if (!ranges[key]) continue;
     const value = raw == null || raw === '' ? null : Number(raw);
-    if (value == null || !Number.isFinite(value)) { delete hs[key]; continue; }
-    const [lo, hi] = HEADING_STYLE_RANGES[key];
+    if (value == null || !Number.isFinite(value)) { delete st[key]; continue; }
+    const [lo, hi] = ranges[key];
     const places = { weight: 0, size: 1, tracking: 3, leading: 3 }[key];
     const f = 10 ** places;
     let v = Math.floor(Math.min(hi, Math.max(lo, value)) * f + 0.5) / f + 0;
-    if (key === 'weight') v = fitHeadingWeight(font, v);
-    if (v === face[key]) delete hs[key];
-    else hs[key] = v;
+    if (key === 'weight') v = fitRoleWeight(role, font, v);
+    if (v === face[key]) delete st[key];
+    else st[key] = v;
   }
-  if (Object.keys(hs).length) deck.headingStyle = hs;
-  else delete deck.headingStyle;
+  if (Object.keys(st).length) deck[styleKey] = st;
+  else delete deck[styleKey];
 }
 
-// Switch the deck's heading face, keeping its heading style where the new face can show it: an unavailable
-// weight moves to the nearest real one, and values that match the new face's defaults are dropped.
-export function setHeadingFace(deck, font) {
-  const style = headingStyleOf(deck);
-  if (font === 'allo') delete deck.headingFont;
-  else deck.headingFont = font;
-  delete deck.headingStyle;
-  patchHeadingStyle(deck, style, font);
+export const patchHeadingStyle = (deck, patch, font = headingFontOf(deck)) => patchRoleStyle(deck, 'heading', patch, font);
+export const patchSubStyle = (deck, patch, font = subFontOf(deck)) => patchRoleStyle(deck, 'sub', patch, font);
+export const patchBodyStyle = (deck, patch, font = bodyFontOf(deck)) => patchRoleStyle(deck, 'body', patch, font);
+
+// Switch a role's face, keeping its style where the new face can show it: an unavailable weight moves to the nearest
+// real one, and values that match the new face's defaults are dropped.
+export function setRoleFace(deck, role, font) {
+  const { fontKey, styleKey } = roleSpec(role);
+  const style = roleStyleOf(deck, role);
+  if (font === 'allo') delete deck[fontKey];
+  else deck[fontKey] = font;
+  delete deck[styleKey];
+  patchRoleStyle(deck, role, style, font);
 }
+
+export const setHeadingFace = (deck, font) => setRoleFace(deck, 'heading', font);
+export const setSubFace = (deck, font) => setRoleFace(deck, 'sub', font);
+export const setBodyFace = (deck, font) => setRoleFace(deck, 'body', font);
 export const SLIDE_H = 720;
 
 // Headings stay plain text in the deck. Only matched single asterisks mark
