@@ -140,6 +140,14 @@ export class ColourSchemePanel {
     }, { save: true });
   }
 
+  setSmallMark(choice) {
+    this.picker.close();
+    this.update((t) => {
+      if (!choice || choice === 'a3') delete t.smallMark;
+      else t.smallMark = choice;
+    }, { save: true });
+  }
+
   openSlotPicker(slot) {
     const id = `slot:${slot}`;
     if (this.picker.targetId === id) { this.picker.close({ refocus: true }); return; }
@@ -271,6 +279,19 @@ export class ColourSchemePanel {
       return [role, { el, chips, custom, preview }];
     }));
 
+    this.smallMarkPills = [
+      ['a3', 'Accent 3'],
+      ['match', 'Match big'],
+    ].map(([value, text]) => h('button', {
+      type: 'button', class: 'small-mark-pill', 'data-small-mark': value, 'aria-pressed': 'false',
+      onclick: () => this.setSmallMark(value),
+    }, text));
+    this.smallMarkChips = SLOTS.map((slot) => h('button', {
+      type: 'button', class: 'ground-chip', 'data-slot': slot, 'aria-pressed': 'false',
+      'aria-label': `Small stars in ${SLOT_LABELS[slot]}`, title: SLOT_LABELS[slot],
+      onclick: () => this.setSmallMark(slot),
+    }));
+
     const section = (title, extra, ...body) => h('section', { class: 'scheme-section' },
       extra ? h('div', { class: 'scheme-section-head' }, h('h3', { class: 'scheme-label' }, title), extra)
         : h('h3', { class: 'scheme-label' }, title),
@@ -282,6 +303,10 @@ export class ColourSchemePanel {
       section('Slide grounds', null,
         h('div', { class: 'rhythms', role: 'group', 'aria-label': 'Rhythm' }, this.rhythms),
         h('div', { class: 'ground-rows' }, THEME_ROLES.map((r) => this.rows[r].el))),
+      section('Small stars', null,
+        h('div', { class: 'small-mark-row', role: 'group', 'aria-label': 'Small stars colour' },
+          h('div', { class: 'small-mark-modes' }, ...this.smallMarkPills),
+          h('div', { class: 'small-mark-chips' }, ...this.smallMarkChips))),
     );
   }
 
@@ -341,6 +366,19 @@ export class ColourSchemePanel {
       custom.style.background = isHex ? g : '';
       preview.style.background = c.bg;
       preview.style.color = c.fg;
+    }
+
+    const sm = t.smallMark || 'a3';
+    const a3Fill = runtime.accentFill(p);
+    for (const b of this.smallMarkPills) {
+      b.setAttribute('aria-pressed', String(b.dataset.smallMark === sm));
+    }
+    for (const b of this.smallMarkChips) {
+      const slot = b.dataset.slot;
+      const v = slot === 'a3' ? (p.a3 || a3Fill) : p[slot];
+      b.disabled = !v;
+      b.style.background = v || '';
+      b.setAttribute('aria-pressed', String(slot === sm));
     }
 
     if (this.picker.isOpen) {

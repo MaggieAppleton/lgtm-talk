@@ -177,6 +177,7 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal section.theme .body { color: var(--slide-fg); }
 .reveal section.theme .sub,
 .reveal section.theme .num { color: var(--slide-label); }
+.reveal section.theme .body ul li::marker { color: var(--slide-small-mark, var(--slide-mark)); }
 
 /* Diagram tokens: semantic colours for assets/diagrams/*.svg, from the slide's ground and the deck palette.
    --theme-a3-fill and --theme-on-* come from js/theme-runtime.js themeVars() under a deck.theme; without one the
@@ -224,12 +225,13 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
   right: 0;
   margin-inline: auto;
 }
+.reveal .theme-mark.is-label { color: var(--slide-small-mark, var(--slide-mark)); }
 .reveal .theme-marks .is-cleared { visibility: hidden; }
-/* Inline jig star rendered for ✦ in subtitles: crisp vector scaled to the line, coloured with the slide's mark token. */
+/* Inline jig star rendered for ✦ in subtitles: crisp vector scaled to the line, coloured with the slide's small-mark token. */
 .reveal .inline-mark {
   display: inline-flex; align-items: center; justify-content: center;
   width: 0.92em; height: 0.92em; margin-inline: 0.34em;
-  vertical-align: -0.11em; color: var(--slide-mark, currentColor);
+  vertical-align: -0.11em; color: var(--slide-small-mark, var(--slide-mark));
   pointer-events: none;
 }
 .reveal .inline-mark-svg { display: block; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 50%; }
@@ -238,11 +240,11 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 /* Deck colour scheme (deck.theme). js/theme-runtime.js applyDeckTheme() and build.py put --role-* and grain tints
    on an element marked data-deck-theme (the editor's #app, or <html>); these outrank css/theme.css's defaults.
    A custom ground's inline colours still win. */
-:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-title { --slide-bg: var(--role-title-bg); --slide-fg: var(--role-title-fg); --slide-label: var(--role-title-label); --slide-mark: var(--role-title-mark); }
-:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-section { --slide-bg: var(--role-section-bg); --slide-fg: var(--role-section-fg); --slide-label: var(--role-section-label); --slide-mark: var(--role-section-mark); }
-:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-content { --slide-bg: var(--role-content-bg); --slide-fg: var(--role-content-fg); --slide-label: var(--role-content-label); --slide-mark: var(--role-content-mark); }
-:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-diagram { --slide-bg: var(--role-diagram-bg); --slide-fg: var(--role-diagram-fg); --slide-label: var(--role-diagram-label); --slide-mark: var(--role-diagram-mark); }
-:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-transition { --slide-bg: var(--role-transition-bg); --slide-fg: var(--role-transition-fg); --slide-label: var(--role-transition-label); --slide-mark: var(--role-transition-mark); }
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-title { --slide-bg: var(--role-title-bg); --slide-fg: var(--role-title-fg); --slide-label: var(--role-title-label); --slide-mark: var(--role-title-mark); --slide-small-mark: var(--role-title-small-mark); }
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-section { --slide-bg: var(--role-section-bg); --slide-fg: var(--role-section-fg); --slide-label: var(--role-section-label); --slide-mark: var(--role-section-mark); --slide-small-mark: var(--role-section-small-mark); }
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-content { --slide-bg: var(--role-content-bg); --slide-fg: var(--role-content-fg); --slide-label: var(--role-content-label); --slide-mark: var(--role-content-mark); --slide-small-mark: var(--role-content-small-mark); }
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-diagram { --slide-bg: var(--role-diagram-bg); --slide-fg: var(--role-diagram-fg); --slide-label: var(--role-diagram-label); --slide-mark: var(--role-diagram-mark); --slide-small-mark: var(--role-diagram-small-mark); }
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-transition { --slide-bg: var(--role-transition-bg); --slide-fg: var(--role-transition-fg); --slide-label: var(--role-transition-label); --slide-mark: var(--role-transition-mark); --slide-small-mark: var(--role-transition-small-mark); }
 :is([data-deck-theme] .reveal, .reveal[data-deck-theme]) .theme-grain.is-dark { background: var(--grain-dark); }
 :is([data-deck-theme] .reveal, .reveal[data-deck-theme]) .theme-grain.is-light { background: var(--grain-light); }
 /* Per-tone grain tuning (deck.theme.grain): independent controls for light (.on-light) and dark (.on-dark) slides. */

@@ -12,7 +12,7 @@ from urllib.parse import urlsplit
 from theme import (
     GRAIN_BLENDS, GRAIN_RANGES, GRAIN_SIDES,
     PRESETS as THEME_PRESETS, ROLES as THEME_ROLES, SHAPES as THEME_SHAPES, SLOTS as THEME_SLOTS,
-    is_ground, is_hex,
+    SMALL_MARK_CHOICES, is_ground, is_hex,
 )
 
 KINDS = {"title", "divider", "text", "visual", "demo"}
@@ -34,6 +34,8 @@ STYLE_CHOICES = {
     "titleFont": HEADING_FONTS,
     "bodyFont": HEADING_FONTS,
     "markShape": set(THEME_SHAPES),
+    "smallMarkColor": set(THEME_SLOTS),
+    "labelColor": set(THEME_SLOTS),
 }
 STYLE_HEX = {"mediaBg"}
 BOX_KEYS = {"title", "sub", "body", "media", "media2", "mark"}
@@ -132,10 +134,12 @@ def validate_theme(deck):
     if not isinstance(theme, dict):
         raise ValueError("Deck theme must be an object.")
     for key in theme:
-        if key not in {"preset", "palette", "palettes", "grounds", "grain"}:
+        if key not in {"preset", "palette", "palettes", "grounds", "grain", "smallMark"}:
             raise ValueError(f"Deck theme has an unknown setting: {str(key)[:40]}.")
     if "preset" in theme and (not isinstance(theme["preset"], str) or theme["preset"] not in THEME_PRESETS):
         raise ValueError(f"Deck theme preset must be one of {', '.join(THEME_PRESETS)}.")
+    if "smallMark" in theme and (not isinstance(theme["smallMark"], str) or theme["smallMark"] not in SMALL_MARK_CHOICES):
+        raise ValueError(f"Deck theme smallMark must be one of {', '.join(SMALL_MARK_CHOICES)}.")
     for key, allowed, check, kind in (("palette", THEME_SLOTS, is_hex, "a #RRGGBB colour"),
                                       ("grounds", THEME_ROLES, is_ground,
                                        f"one of {', '.join(THEME_SLOTS)} or a #RRGGBB colour")):

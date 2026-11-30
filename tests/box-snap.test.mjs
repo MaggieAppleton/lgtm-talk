@@ -145,3 +145,19 @@ test('boxes.mark and style.bodyAlign patch, validate, prune and reset cleanly', 
   assert.equal(s.boxes, undefined);
   assert.equal(hasTweaks(s), false);
 });
+
+test('smallMarkColor and labelColor validate palette slots, clear and reset cleanly', () => {
+  const s = { id: '4', kind: 'text', title: 'Idea', sub: 'Sub', notes: '' };
+  patchStyle(s, { smallMarkColor: 'a1', labelColor: 'a3' });
+  assert.deepEqual(s.style, { smallMarkColor: 'a1', labelColor: 'a3' });
+  assert.equal(hasTweaks(s), true);
+  // Invalid values are ignored.
+  patchStyle(s, { smallMarkColor: '#ffffff', labelColor: 'a4' });
+  assert.deepEqual(s.style, { smallMarkColor: 'a1', labelColor: 'a3' });
+  // Null clears individual keys; resetTweaks clears everything.
+  patchStyle(s, { smallMarkColor: null });
+  assert.deepEqual(s.style, { labelColor: 'a3' });
+  resetTweaks(s);
+  assert.equal(s.style, undefined);
+  assert.equal(hasTweaks(s), false);
+});

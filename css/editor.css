@@ -499,6 +499,17 @@ button { cursor: pointer; }
 .ground-chip:disabled { background: repeating-linear-gradient(135deg, transparent 0 3px, var(--line-strong) 3px 4px) !important; cursor: default; }
 .ground-custom { background: conic-gradient(#e0614f, #e5c04c, #57b678, #4f8fe0, #a06ad8, #e0614f); }
 
+.small-mark-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.small-mark-modes { display: flex; gap: 2px; padding: 2px; background: var(--sunk); border-radius: 8px; flex: 1 1 auto; min-width: 0; }
+.small-mark-pill {
+  flex: 1 1 0; height: 24px; padding: 0 6px; border: 0; border-radius: 6px;
+  background: transparent; color: var(--muted); font-size: 12px; font-weight: 500;
+  white-space: nowrap; transition: background-color 150ms var(--press), color 150ms, box-shadow 150ms;
+}
+.small-mark-pill:hover { color: var(--text); }
+.small-mark-pill[aria-pressed="true"] { background: #fff; color: var(--text); box-shadow: var(--shadow-1); }
+.small-mark-chips { display: flex; align-items: center; gap: 6px; flex: none; }
+
 /* Custom full HSV colour picker popover: opens directly to a 2D saturation/brightness square, hue slider,
    live swatch and editable hex field beside the colour scheme panel. */
 .cp-popover {
@@ -640,11 +651,19 @@ button { cursor: pointer; }
 
 /* Typography & layout: compact rows of label, control, value and a reset that appears once a value is set. */
 .tweak-rows { display: flex; flex-direction: column; gap: 6px; }
-.tweak-row { display: grid; grid-template-columns: 68px minmax(0, 1fr) 44px 20px; align-items: center; gap: 8px; min-height: 28px; }
+.tweak-row { display: grid; grid-template-columns: 72px minmax(0, 1fr) 44px 20px; align-items: center; gap: 8px; min-height: 28px; }
 .tweak-row > label, .tweak-row > .label { color: var(--muted); font-weight: 500; white-space: nowrap; }
 .tweak-row > .segmented { grid-column: 2 / -1; min-width: 0; }
 .tweak-row > .swatches { grid-column: 2 / -1; gap: 6px; }
 .tweak-row .swatch { width: 20px; height: 20px; flex: none; }
+.swatch-auto {
+  height: 22px; padding: 0 8px; border: 1px solid var(--line-strong); border-radius: 99px;
+  background: transparent; color: var(--muted); font-size: 11px; font-weight: 500;
+  white-space: nowrap; flex: none; cursor: pointer;
+  transition: background-color 150ms var(--press), color 150ms, border-color 150ms, box-shadow 150ms;
+}
+.swatch-auto:hover { background: var(--sunk); color: var(--text); }
+.swatch-auto[aria-checked="true"] { background: #fff; color: var(--text); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .tweak-choice button { min-width: 0; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tweak-choice.tweak-fit { display: flex; }
 .tweak-choice.tweak-fit button { flex: 1 1 auto; }

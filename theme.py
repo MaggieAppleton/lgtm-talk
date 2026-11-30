@@ -122,6 +122,7 @@ def decor_markup(theme):
 # Mirrors PRESETS, normalizeDeckTheme(), resolveDeckTheme() and themeVars() in js/theme-runtime.js.
 SLOTS = ("paper", "ink", "a1", "a2", "a3")
 PALETTE_SLOTS = SLOTS
+SMALL_MARK_CHOICES = ("match", *SLOTS)
 
 
 def _pal(paper, ink, a1, a2, a3=None):
@@ -173,6 +174,23 @@ def ratio(a, b):
     return (x + 0.05) / (y + 0.05)
 
 
+def _mix(a, b, t):
+    def channel(i):
+        return math.floor(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t + 0.5)
+    return "#" + "".join(f"{channel(i):02X}" for i in (1, 3, 5))
+
+
+def accent_fill(palette):
+    """The third accent for diagrams and small marks: a3, or a1 and a2 mixed on a four-colour palette."""
+    if not palette:
+        return None
+    if palette.get("a3"):
+        return norm_hex(palette["a3"])
+    a1 = norm_hex(palette.get("a1"))
+    a2 = norm_hex(palette.get("a2"))
+    return _mix(a1, a2, 0.45) if a1 and a2 else None
+
+
 def colours(bg, palette):
     """The jig's contrast rules, as colours() in js/theme-runtime.js (hex grounds only)."""
     ground = norm_hex(bg)
@@ -183,7 +201,17 @@ def colours(bg, palette):
     accents = [c for c in accents if c and c != ground]
     label = next((c for c in accents if ratio(c, ground) >= 3.5), fg)
     marks = sorted([c for c in accents if ratio(c, ground) >= 1.5], key=lambda c: -ratio(c, ground)) + [fg]
-    return {"bg": ground, "fg": fg, "label": label, "mark": marks[0], "marks": marks, "dark": lum(ground) < 0.32}
+    a3 = accent_fill(palette)
+    small_mark = a3 if a3 and a3 != ground and ratio(a3, ground) >= 1.5 else marks[0]
+    return {"bg": ground, "fg": fg, "label": label, "mark": marks[0], "smallMark": small_mark,
+            "marks": marks, "dark": lum(ground) < 0.32}
+
+
+def _pick_small_mark(choice, c, mark, palette):
+    if choice == "match":
+        return mark
+    slot = accent_fill(palette) if not choice or choice == "a3" else norm_hex(palette.get(choice))
+    return slot if slot and slot != c["bg"] and ratio(slot, c["bg"]) >= 1.5 else mark
 
 
 def preset_palette(key, base=None):
@@ -345,6 +373,9 @@ def normalize_deck_theme(theme, base=None):
     grain = normalize_grain(theme.get("grain"), base)
     if grain:
         out["grain"] = grain
+    sm = theme.get("smallMark")
+    if isinstance(sm, str) and sm in SMALL_MARK_CHOICES and sm != "a3":
+        out["smallMark"] = sm
     return out or None
 
 
@@ -363,12 +394,6 @@ def scheme_palette(key, deck_theme=None, base=None):
     return palette
 
 
-def _mix(a, b, t):
-    def channel(i):
-        return math.floor(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t + 0.5)
-    return "#" + "".join(f"{channel(i):02X}" for i in (1, 3, 5))
-
-
 def resolve_deck_theme(deck_theme, base=None):
     """deck.theme resolved against the generated default, in the shape of THEME (see js/theme-runtime.js)."""
     base = base or THEME
@@ -383,6 +408,7 @@ def resolve_deck_theme(deck_theme, base=None):
         if value:
             palette[k] = value
     grounds = {**default_grounds(base), **theme.get("grounds", {})}
+    small_mark_choice = theme.get("smallMark", "a3")
     spec = base.get("spec", {})
     shapes = spec.get("shapes", {})
     primary = (shapes.get("set") or [None])[0]
@@ -393,8 +419,9 @@ def resolve_deck_theme(deck_theme, base=None):
         c = colours(palette.get(ground) or palette["paper"] if ground in SLOTS else ground, palette)
         mark = (palette[mark_key] if mark_key != "auto" and palette.get(mark_key)
                 and ratio(palette[mark_key], c["bg"]) >= 1.2 else c["marks"][0])
+        small_mark = _pick_small_mark(small_mark_choice, c, mark, palette)
         roles[role] = {"ground": ground, "bg": c["bg"], "fg": c["fg"], "label": c["label"], "mark": mark,
-                       "dark": c["dark"], "use": base["roles"][role]["use"]}
+                       "smallMark": small_mark, "dark": c["dark"], "use": base["roles"][role]["use"]}
     placeholders = {}
     for key, value in spec.get("placeholders", {}).items():
         accent = palette.get(value["accent"]) or palette.get("a2") or palette["a1"]
@@ -404,15 +431,11 @@ def resolve_deck_theme(deck_theme, base=None):
     grain = {"dark": palette.get(grain.get("tint")) or palette["a1"],
              "light": palette.get(grain.get("lightTint")) or palette["paper"]}
     grain_tuning = resolve_grain(theme.get("grain"), palette, base)
-    custom = preset != "default" or bool(active_edited) or bool(theme.get("grounds")) or bool(theme.get("grain"))
+    custom = (preset != "default" or bool(active_edited) or bool(theme.get("grounds"))
+              or bool(theme.get("grain")) or bool(theme.get("smallMark")))
     return {**base, "preset": preset, "name": PRESETS[preset]["name"], "custom": custom,
-            "palette": palette, "grounds": grounds, "roles": roles, "placeholders": placeholders, "grain": grain,
-            "grainTuning": grain_tuning}
-
-
-def accent_fill(palette):
-    """The third accent for diagrams: a3, or a1 and a2 mixed on a four-colour palette (accentFill() in JS)."""
-    return palette.get("a3") or _mix(palette["a1"], palette["a2"], 0.45)
+            "smallMark": small_mark_choice, "palette": palette, "grounds": grounds, "roles": roles,
+            "placeholders": placeholders, "grain": grain, "grainTuning": grain_tuning}
 
 
 def on_colour(colour, palette):
@@ -437,5 +460,6 @@ def theme_vars(theme):
     for role in theme["roleOrder"]:
         c = theme["roles"][role]
         out += [(f"--role-{role}-bg", c["bg"]), (f"--role-{role}-fg", c["fg"]),
-                (f"--role-{role}-label", c["label"]), (f"--role-{role}-mark", c["mark"])]
+                (f"--role-{role}-label", c["label"]), (f"--role-{role}-mark", c["mark"]),
+                (f"--role-{role}-small-mark", c["smallMark"])]
     return out

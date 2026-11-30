@@ -162,6 +162,7 @@ globalThis.DECK_THEME = {
       "fg": "#EFEAE1",
       "label": "#ABD3CB",
       "mark": "#ABD3CB",
+      "smallMark": "#E0A85A",
       "dark": true,
       "use": "layout"
     },
@@ -171,6 +172,7 @@ globalThis.DECK_THEME = {
       "fg": "#EFEAE1",
       "label": "#ABD3CB",
       "mark": "#ABD3CB",
+      "smallMark": "#E0A85A",
       "dark": true,
       "use": "layout"
     },
@@ -180,6 +182,7 @@ globalThis.DECK_THEME = {
       "fg": "#2B201A",
       "label": "#673C34",
       "mark": "#673C34",
+      "smallMark": "#E0A85A",
       "dark": false,
       "use": "label"
     },
@@ -189,6 +192,7 @@ globalThis.DECK_THEME = {
       "fg": "#2B201A",
       "label": "#673C34",
       "mark": "#673C34",
+      "smallMark": "#E0A85A",
       "dark": false,
       "use": "label"
     },
@@ -198,6 +202,7 @@ globalThis.DECK_THEME = {
       "fg": "#2B201A",
       "label": "#673C34",
       "mark": "#673C34",
+      "smallMark": "#673C34",
       "dark": false,
       "use": "layout"
     }

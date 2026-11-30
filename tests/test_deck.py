@@ -205,12 +205,17 @@ OUTLINE_KEEP = ["class", "data-slide-id", "data-theme-role", "data-background-sl
 
 
 STYLE_PROPS = re.compile(r"^--(slide-(title-size|sub-size|body-size|split|media-pad|media-bg)|box-(x|y|w|scale))$")
+SLOT_COLOUR_PROPS = re.compile(r"^--slide-(small-mark|label)$")
 
 
 def style_outline(value):
     """Inline declarations from slide.style and slide.boxes, in order, as render-outline.mjs prints them."""
     pairs = [part.split(":", 1) for part in (value or "").split(";") if ":" in part]
-    return " ".join(f"{k.strip()}: {v.strip()};" for k, v in pairs if STYLE_PROPS.match(k.strip()))
+    return " ".join(
+        f"{k.strip()}: {v.strip()};"
+        for k, v in pairs
+        if STYLE_PROPS.match(k.strip()) or (SLOT_COLOUR_PROPS.match(k.strip()) and v.strip().startswith("var(--theme-"))
+    )
 
 
 class Outline(HTMLParser):
@@ -353,7 +358,9 @@ class LayoutTests(unittest.TestCase):
                 {"palettes": {"walnut": {"a2": "#87C3C4"}, "pine": {"paper": "#fbfaf7"}}},
                 {"grounds": {"title": "a3", "content": "#112233"}},
                 {"preset": "stone", "palette": {"ink": "#000000"}, "grounds": {"section": "paper"}},
-                {"preset": "walnut", "palettes": {"walnut": {"a2": "#87C3C4"}}, "grounds": {"section": "paper"}}]
+                {"preset": "walnut", "palettes": {"walnut": {"a2": "#87C3C4"}}, "grounds": {"section": "paper"}},
+                {"smallMark": "a3"}, {"smallMark": "match"}, {"smallMark": "paper"}, {"smallMark": "ink"},
+                {"smallMark": "a1"}, {"smallMark": "a2"}]
         for theme in good:
             validate(self.deck(theme=theme))
         bad = [[], "pine", {"preset": "teal"}, {"preset": 3}, {"rhythm": "dark"}, {"palette": []},
@@ -362,7 +369,9 @@ class LayoutTests(unittest.TestCase):
                {"palettes": {"pine": []}}, {"palettes": {"pine": {"a4": "#000000"}}},
                {"palettes": {"pine": {"a1": "red"}}}, {"palettes": {"pine": {"a1": "#fff"}}},
                {"grounds": {"title": "accent"}}, {"grounds": {"slide": "ink"}},
-               {"grounds": {"content": "#abc"}}, {"grounds": {"content": None}}, {"grounds": "dark"}]
+               {"grounds": {"content": "#abc"}}, {"grounds": {"content": None}}, {"grounds": "dark"},
+               {"smallMark": "auto"}, {"smallMark": "a4"}, {"smallMark": "A3"}, {"smallMark": "#ffffff"},
+               {"smallMark": None}, {"smallMark": 3}]
         for theme in bad:
             with self.subTest(theme=theme), self.assertRaises(ValueError):
                 validate(self.deck(theme=theme))
@@ -375,7 +384,7 @@ class LayoutTests(unittest.TestCase):
         self.assertNotIn("applyDeckTheme", page)
         self.assertIn("for(const section of sections) DeckThemeRuntime.applyCustom(section);", page)
         # A theme that changes nothing renders the identical page (including saved edits on inactive presets).
-        for theme in ({}, {"preset": "default"}, {"grounds": {"title": "ink"}},
+        for theme in ({}, {"preset": "default"}, {"grounds": {"title": "ink"}}, {"smallMark": "a3"},
                       {"preset": "default", "palettes": {"walnut": {"a2": "#87C3C4"}}}):
             self.assertEqual(render(self.deck(theme=theme)), page)
 
@@ -546,6 +555,10 @@ TWEAK_SLIDES = [
      "boxes": {"mark": {"x": 24, "y": -16, "scale": 1.4}}},
     {"id": "tmarg", "kind": "divider", "title": "Moved margin mark", "notes": "",
      "boxes": {"mark": {"x": -40, "y": 18, "scale": 0.8}}},
+    {"id": "tc1", "kind": "text", "title": "Custom small mark & subtitle", "sub": "Sub", "notes": "",
+     "style": {"smallMarkColor": "a1", "labelColor": "a3"}},
+    {"id": "tcd", "kind": "divider", "title": "Styled divider", "notes": "",
+     "style": {"smallMarkColor": "a2", "labelColor": "ink"}},
 ]
 
 
@@ -675,6 +688,10 @@ class TweakTests(unittest.TestCase):
             ("style", {"mediaBg": "#fff"}), ("style", {"mediaBg": "white"}), ("style", {"mediaBg": "ffffff"}),
             ("style", {"mediaBg": "rgb(255,255,255)"}), ("style", {"mediaBg": "a4"}), ("style", {"mediaBg": "Paper"}),
             ("style", {"mediaBg": 123}), ("style", {"mediaBg": None}),
+            ("style", {"smallMarkColor": "a4"}), ("style", {"smallMarkColor": "#ffffff"}),
+            ("style", {"smallMarkColor": "auto"}), ("style", {"smallMarkColor": None}),
+            ("style", {"labelColor": "a4"}), ("style", {"labelColor": "#000000"}),
+            ("style", {"labelColor": "Paper"}), ("style", {"labelColor": 1}),
             ("style", {"colour": "red"}), ("boxes", []), ("boxes", {"notes": {}}), ("boxes", {"title": 3}),
             ("boxes", {"title": {"z": 1}}), ("boxes", {"title": {"x": 1281}}), ("boxes", {"title": {"y": -721}}),
             ("boxes", {"body": {"w": 119}}), ("boxes", {"media": {"scale": 0.2}}), ("boxes", {"media": {"scale": 2.6}}),
@@ -721,6 +738,17 @@ class TweakTests(unittest.TestCase):
         non_split = slide_markup(by_id["tn"])
         self.assertNotIn("has-media-bg", non_split)
         self.assertNotIn("--slide-media-bg", non_split)
+        # Per-slide smallMarkColor and labelColor emit semantic --theme-* CSS vars (including on dividers and custom bgs).
+        tc1 = slide_markup(by_id["tc1"])
+        self.assertIn("--slide-small-mark: var(--theme-a1);", tc1)
+        self.assertIn("--slide-label: var(--theme-a3-fill, var(--theme-a3));", tc1)
+        tc2 = slide_markup({"id": "tc2", "kind": "text", "title": "Slot bg with overrides", "sub": "Sub", "notes": "",
+                            "background": "ink", "style": {"smallMarkColor": "a3", "labelColor": "paper"}})
+        self.assertIn("--slide-small-mark: var(--theme-a3-fill, var(--theme-a3));", tc2)
+        self.assertIn("--slide-label: var(--theme-paper);", tc2)
+        tcd = slide_markup(by_id["tcd"], 3)
+        self.assertIn("--slide-small-mark: var(--theme-a2);", tcd)
+        self.assertIn("--slide-label: var(--theme-ink);", tcd)
         # Dividers only take a title size and title font; their number and title can still be moved.
         divider = slide_markup(by_id["td"], 2)
         self.assertEqual(style_vars(by_id["td"]), [("--slide-title-size", "120px")])
@@ -774,7 +802,7 @@ class TweakTests(unittest.TestCase):
         deck = self.deck()
         for slot in ("paper", "ink", "a1", "a2", "a3"):
             deck["slides"][0]["background"] = slot
-            deck["slides"][1]["style"] = {"mediaBg": slot}
+            deck["slides"][1]["style"] = {"mediaBg": slot, "smallMarkColor": slot, "labelColor": slot}
             validate(deck)
         slides = [
             {"id": "s-a2", "kind": "text", "title": "Changes", "notes": "", "background": "a2"},

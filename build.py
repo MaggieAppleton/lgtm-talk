@@ -189,12 +189,14 @@ def is_media_bg(value):
     return is_hex(value) or (isinstance(value, str) and value.lower() in SLOTS)
 
 
+def slot_css(slot):
+    return "var(--theme-a3-fill, var(--theme-a3))" if slot == "a3" else f"var(--theme-{slot})"
+
+
 def media_bg_css(value):
     lower = value.lower()
-    if lower == "a3":
-        return "var(--theme-a3-fill, var(--theme-a3))"
     if lower in SLOTS:
-        return f"var(--theme-{lower})"
+        return slot_css(lower)
     return lower
 
 
@@ -207,6 +209,10 @@ def style_vars(slide):
             out.append((prop, css_number(style[key]) + unit))
 
     number("titleSize", "--slide-title-size", "px")
+    if style.get("smallMarkColor") in STYLE_CHOICES["smallMarkColor"]:
+        out.append(("--slide-small-mark", slot_css(style["smallMarkColor"])))
+    if style.get("labelColor") in STYLE_CHOICES["labelColor"]:
+        out.append(("--slide-label", slot_css(style["labelColor"])))
     if slide.get("kind") == "divider":
         return out
     number("subSize", "--slide-sub-size", "px")

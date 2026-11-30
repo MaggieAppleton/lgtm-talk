@@ -5,7 +5,7 @@ import { ANIMATE_MAX, KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOU
 import { patchStyle, resetTweaks, hasTweaks } from './tweaks.js';
 import { sampleImageEdge } from './edge-colour.js';
 import { icon } from './icons.js';
-import { PALETTE_SLOTS, THEME_ROLES, THEME_ROLE_LABELS, THEME_SHAPES, THEME_SHAPE_LABELS, activeTheme, defaultRole, isLegacyBackground, themeOf } from './theme.js';
+import { PALETTE_SLOTS, THEME_ROLES, THEME_ROLE_LABELS, THEME_SHAPES, THEME_SHAPE_LABELS, activeTheme, defaultRole, isLegacyBackground, runtime, themeOf } from './theme.js';
 import { ColourPicker } from './colour-picker.js';
 
 // Default follows the theme role. The old white and teal values still stored on some slides also read as Default.
@@ -26,6 +26,17 @@ const MEDIA_BG_SWATCHES = [
   { slot: 'a1', label: 'Accent 1' },
   { slot: 'a2', label: 'Accent 2' },
   { slot: 'a3', label: 'Accent 3' },
+];
+const SLOT_SWATCHES = [
+  { slot: 'paper', label: 'Paper' },
+  { slot: 'ink', label: 'Ink' },
+  { slot: 'a1', label: 'Accent 1' },
+  { slot: 'a2', label: 'Accent 2' },
+  { slot: 'a3', label: 'Accent 3' },
+];
+const COLOUR_TWEAKS = [
+  { key: 'smallMarkColor', label: 'Small stars', autoTip: 'Deck default (Accent 3)' },
+  { key: 'labelColor', label: 'Subtitle', autoTip: 'Role default' },
 ];
 
 // What each tweak reads as when the slide doesn't set it, from the composition, #app deck tokens and css/talk.css.
@@ -498,13 +509,43 @@ export class Inspector {
       this.mediaBgCustom);
     this.mediaBgRow = h('div', { class: 'tweak-row' }, h('span', { class: 'label' }, 'Media half'), this.mediaBgGroup);
 
+    // Per-slide semantic colour slots: Auto follows deck/role defaults; palette swatches survive scheme switches.
+    this.colourTweaks = {};
+    for (const { key, label, autoTip } of COLOUR_TWEAKS) {
+      const autoBtn = h('button', {
+        type: 'button', role: 'radio', class: 'swatch-auto', 'data-slot': '', 'data-value': '',
+        'aria-label': `${label}: Auto`, 'data-tip': autoTip,
+        onclick: () => { this.store.breakCoalescing(); this.setStyle({ [key]: null }); },
+      }, 'Auto');
+      const slotBtns = SLOT_SWATCHES.map((sw) => h('button', {
+        type: 'button', role: 'radio', class: 'swatch',
+        'data-slot': sw.slot, 'data-value': sw.slot,
+        'aria-label': `${label}: ${sw.label}`, 'data-tip': sw.label,
+        onclick: () => { this.store.breakCoalescing(); this.setStyle({ [key]: sw.slot }); },
+      }));
+      const group = h('div', { class: 'swatches slot-swatches', role: 'radiogroup', 'aria-label': label }, autoBtn, ...slotBtns);
+      group.addEventListener('keydown', (e) => {
+        if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || !this.slide) return;
+        e.preventDefault();
+        const values = ['', ...PALETTE_SLOTS];
+        const cur = this.slide.style?.[key] || '';
+        const i = Math.max(0, values.indexOf(cur));
+        const next = values[(i + (e.key === 'ArrowRight' ? 1 : values.length - 1)) % values.length];
+        this.store.breakCoalescing();
+        this.setStyle({ [key]: next || null });
+        group.querySelector(`[data-value="${next}"]`)?.focus();
+      });
+      const row = h('div', { class: 'tweak-row' }, h('span', { class: 'label' }, label), group);
+      this.colourTweaks[key] = { group, row };
+    }
+
     // Rows in reading order: per-slide typefaces, text sizes, alignment, then the composition's split, media and star.
     const order = [
       this.choices.titleFont, this.choices.bodyFont,
       this.sliders.titleSize, this.sliders.subSize, this.sliders.bodySize,
       this.choices.align, this.choices.bodyAlign, this.choices.valign,
       this.sliders.splitRatio, { row: this.mediaBgRow }, this.choices.mediaFit, this.sliders.mediaPad,
-      this.choices.markShape,
+      this.choices.markShape, this.colourTweaks.smallMarkColor, this.colourTweaks.labelColor,
     ].map((r) => r.row);
     this.resetTweaksBtn = h('button', {
       type: 'button', class: 'link-btn disclosure-action',
@@ -543,6 +584,8 @@ export class Inspector {
       mediaFit: !divider && Boolean(mediaTypeOf(s) || (layout === 'two-up' && mediaTypeOf(s, '2'))),
       mediaPad: !divider && Boolean(mediaTypeOf(s) || s.html || (layout === 'two-up' && mediaTypeOf(s, '2'))),
       markShape: true,
+      smallMarkColor: true,
+      labelColor: divider || textOn,
     };
     const style = s.style || {};
     for (const [key, sl] of Object.entries(this.sliders)) {
@@ -563,12 +606,35 @@ export class Inspector {
         b.tabIndex = on ? 0 : -1;
       }
     }
+    for (const [key, ct] of Object.entries(this.colourTweaks)) ct.row.hidden = !shown[key];
     this.mediaBgRow.hidden = !shown.mediaBg;
     if (!shown.mediaBg) this.mediaBgPicker.close();
     this.syncMediaBg();
+    this.syncColourTweaks();
     this.syncHeadingFont();
     this.resetTweaksBtn.hidden = !hasTweaks(s);
     this.tweaks.hidden = !Object.values(shown).some(Boolean) && !hasTweaks(s);
+  }
+
+  syncColourTweaks() {
+    const s = this.slide;
+    if (!s || !this.colourTweaks) return;
+    const palette = activeTheme().palette;
+    const a3Fill = runtime.accentFill(palette)?.toLowerCase() || '';
+    for (const [key, { group }] of Object.entries(this.colourTweaks)) {
+      const cur = PALETTE_SLOTS.includes(s.style?.[key]) ? s.style[key] : '';
+      for (const b of group.children) {
+        const slot = b.dataset.slot;
+        if (slot) {
+          const colour = (slot === 'a3' ? (palette.a3 || a3Fill) : palette[slot])?.toLowerCase() || '';
+          b.hidden = !colour;
+          b.style.setProperty('--swatch', colour);
+        }
+        const on = b.dataset.value === cur;
+        b.setAttribute('aria-checked', String(on));
+        b.tabIndex = on ? 0 : -1;
+      }
+    }
   }
 
   resolveMediaBgHex(cur) {
@@ -856,6 +922,7 @@ export class Inspector {
     const pickerHex = /^#[0-9a-f]{6}$/.test(bg) ? bg : isSlot ? (themeOf(s).background || '').toLowerCase() : '';
     if (/^#[0-9a-f]{6}$/.test(pickerHex)) this.bgCustom.value = pickerHex;
     this.syncMediaBg();
+    this.syncColourTweaks();
   }
 
   focusTitle() {

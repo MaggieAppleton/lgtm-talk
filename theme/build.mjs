@@ -68,7 +68,7 @@ for (const [role, r] of Object.entries(spec.roles)) {
   if (c.fg !== P[r.text] || c.label !== P[r.label]) throw new Error(`${role}: contrast gives text ${c.fg} label ${c.label}, spec says ${r.text} ${r.label}`);
   const markKey = spec.shapes.look[spec.shapes.set[0]].colour;
   const mark = markKey !== 'auto' && P[markKey] && R.ratio(P[markKey], c.bg) >= 1.2 ? P[markKey] : c.marks[0];
-  roles[role] = { ground: r.ground, bg: c.bg, fg: c.fg, label: c.label, mark, dark: c.dark, use: spec.uses[role] };
+  roles[role] = { ground: r.ground, bg: c.bg, fg: c.fg, label: c.label, mark, smallMark: c.smallMark, dark: c.dark, use: spec.uses[role] };
 }
 
 // ---- Marks: all shapes in the selected set, as the jig draws them (seed 1 for the first mark) ----
@@ -147,7 +147,7 @@ ${Object.entries(P).map(([k, v]) => `  --theme-${k}: ${v};`).join('\n')}
   --demo: ${ph.demo.bg};
   --demo-edge: ${ph.demo.edge};
 }
-${Object.entries(roles).map(([r, c]) => `.reveal section.role-${r} { --slide-bg: ${c.bg}; --slide-fg: ${c.fg}; --slide-label: ${c.label}; --slide-mark: ${c.mark}; }`).join('\n')}
+${Object.entries(roles).map(([r, c]) => `.reveal section.role-${r} { --slide-bg: ${c.bg}; --slide-fg: ${c.fg}; --slide-label: ${c.label}; --slide-mark: ${c.mark}; --slide-small-mark: ${c.smallMark}; }`).join('\n')}
 .reveal section.theme { --mark-mask: ${primaryData.mask}; --mark-rot: ${primaryLook.rot}deg; }
 ${shapeVarRules.join('\n')}
 
@@ -161,7 +161,7 @@ ${labelRules.join('\n')}
 .reveal section.mark-tag .media .tag::before {
   content: ""; display: inline-block; width: ${px(primaryData.labelW)}; height: ${px(primaryData.labelW)}; margin-right: ${px(spec.label.gap)};
   vertical-align: calc(0.35em - ${px(primaryData.labelW / 2)}); transform: rotate(${primaryLook.rot}deg); pointer-events: none;
-  background: var(--slide-mark);
+  background: var(--slide-small-mark, var(--slide-mark));
   -webkit-mask: ${primaryData.mask} center / contain no-repeat; mask: ${primaryData.mask} center / contain no-repeat;
 }
 ${pseudoRules.join('\n')}

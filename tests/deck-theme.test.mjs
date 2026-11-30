@@ -124,8 +124,30 @@ test('themeVars lists palette, placeholders, grain and every role', () => {
   assert.equal(vars['--theme-a3-fill'], '#AC755E');
   assert.deepEqual(['a1', 'a2', 'a3'].map((k) => vars[`--theme-on-${k}`]), ['#E6E1D6', '#26231F', '#26231F']);
   assert.equal(vars['--ink'], '#26231F');
-  for (const role of ROLES) for (const k of ['bg', 'fg', 'label', 'mark']) assert.ok(vars[`--role-${role}-${k}`], `${role} ${k}`);
+  for (const role of ROLES) for (const k of ['bg', 'fg', 'label', 'mark', 'small-mark']) assert.ok(vars[`--role-${role}-${k}`], `${role} ${k}`);
   assert.ok(vars['--visual'] && vars['--demo-edge'] && vars['--grain-dark'] && vars['--grain-light']);
+});
+
+test('deck.theme.smallMark defaults to a3, supports match or any slot, and falls back on matching grounds', () => {
+  assert.equal(normalizeDeckTheme({ smallMark: 'a3' }), null);
+  assert.deepEqual(normalizeDeckTheme({ smallMark: 'match' }), { smallMark: 'match' });
+  assert.deepEqual(normalizeDeckTheme({ smallMark: 'a1' }), { smallMark: 'a1' });
+  assert.equal(normalizeDeckTheme({ smallMark: 'bogus' }), null);
+
+  const matched = resolveDeckTheme({ smallMark: 'match' });
+  assert.equal(matched.custom, true);
+  assert.equal(matched.smallMark, 'match');
+  for (const role of ROLES) assert.equal(matched.roles[role].smallMark, matched.roles[role].mark, role);
+
+  // On a ground equal to a3, default a3 smallMark falls back to the contrasting big mark.
+  const onA3 = resolveDeckTheme({ grounds: { content: 'a3' } });
+  assert.equal(onA3.roles.content.smallMark, onA3.roles.content.mark);
+  assert.notEqual(onA3.roles.content.smallMark, THEME.palette.a3);
+
+  // Four-colour Stone & rust derives a3 via accentFill.
+  const stone = resolveDeckTheme({ preset: 'stone' });
+  assert.equal(stone.roles.title.smallMark, '#AC755E');
+  assert.equal(stone.roles.content.smallMark, '#AC755E');
 });
 
 // A stand-in root and sections: enough of classList, dataset, style and querySelectorAll for applyDeckTheme().
@@ -136,7 +158,14 @@ const classes = (list) => Object.assign(new Set(list), {
 });
 const node = (list, dataset = {}) => {
   const props = new Map();
-  return { classList: classes(list), dataset, props, style: { setProperty: (k, v) => props.set(k, v), removeProperty: (k) => props.delete(k) } };
+  return {
+    classList: classes(list), dataset, props,
+    style: {
+      setProperty: (k, v) => props.set(k, v),
+      getPropertyValue: (k) => props.get(k) || '',
+      removeProperty: (k) => props.delete(k),
+    },
+  };
 };
 
 test('applyDeckTheme recolours a live view in place, and removing the theme restores the default', () => {

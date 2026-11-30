@@ -13,6 +13,7 @@ class El {
     this.props = new Map();
     this.style = {
       setProperty: (k, v) => { this.props.set(k, String(v)); },
+      getPropertyValue: (k) => this.props.get(k) || '',
       removeProperty: (k) => { this.props.delete(k); },
     };
     this.dataset = new Proxy({}, {
@@ -48,14 +49,18 @@ const { runtime, setActiveTheme } = await import('../js/theme.js');
 
 // data-field is left out: it marks inline-editable text in the editor and build.py only sets it where needed.
 const KEEP = ['class', 'data-slide-id', 'data-theme-role', 'data-background-slot', 'data-title-font', 'data-body-font', 'data-plain', 'data-auto-animate', 'data-auto-animate-id', 'data-auto-animate-easing', 'data-auto-animate-duration', 'data-id', 'src', 'alt', 'title', 'aria-label', 'role', 'sandbox', 'srcdoc', 'controls'];
-// Inline custom properties from slide.style and slide.boxes. Theme colours are set by the runtime and left out.
+// Inline custom properties from slide.style and slide.boxes. Runtime hex theme colours are left out; per-slide
+// semantic colour overrides (var(--theme-...)) are kept for JS/Python parity.
 const STYLE_PROPS = /^--(slide-(title-size|sub-size|body-size|split|media-pad|media-bg)|box-(x|y|w|scale))$/;
+const SLOT_COLOUR_PROPS = /^--slide-(small-mark|label)$/;
 
 function outline(node) {
   if (typeof node === 'string') return node;
   if (node.raw) return null;
   const attrs = Object.fromEntries(KEEP.filter((k) => node.attrs.has(k)).map((k) => [k, node.attrs.get(k)]));
-  const style = [...node.props].filter(([k]) => STYLE_PROPS.test(k)).map(([k, v]) => `${k}: ${v};`).join(' ');
+  const style = [...node.props]
+    .filter(([k, v]) => STYLE_PROPS.test(k) || (SLOT_COLOUR_PROPS.test(k) && v.startsWith('var(--theme-')))
+    .map(([k, v]) => `${k}: ${v};`).join(' ');
   if (style) attrs.style = style;
   const kids = [];
   for (const child of node.children.map(outline)) {

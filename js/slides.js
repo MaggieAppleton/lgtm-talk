@@ -354,6 +354,8 @@ export const STYLE_CHOICES = {
   titleFont: HEADING_FONTS,
   bodyFont: HEADING_FONTS,
   markShape: THEME_SHAPES,
+  smallMarkColor: PALETTE_SLOTS,
+  labelColor: PALETTE_SLOTS,
 };
 export const STYLE_HEX = ['mediaBg'];
 export const BOX_KEYS = ['title', 'sub', 'body', 'media', 'media2', 'mark'];
@@ -363,10 +365,10 @@ const STRICT_HEX = /^#[0-9a-f]{6}$/i;
 
 export const isHexColor = (v) => typeof v === 'string' && STRICT_HEX.test(v);
 export const isMediaBg = (v) => isHexColor(v) || (typeof v === 'string' && PALETTE_SLOTS.includes(v.toLowerCase()));
+export const slotCss = (slot) => (slot === 'a3' ? 'var(--theme-a3-fill, var(--theme-a3))' : `var(--theme-${slot})`);
 export const mediaBgCss = (v) => {
   const lower = v.toLowerCase();
-  if (lower === 'a3') return 'var(--theme-a3-fill, var(--theme-a3))';
-  if (PALETTE_SLOTS.includes(lower)) return `var(--theme-${lower})`;
+  if (PALETTE_SLOTS.includes(lower)) return slotCss(lower);
   return lower;
 };
 export const isSplitPanel = (slide) => Boolean(slide && slide.kind !== 'divider' && SPLITS.includes(layoutOf(slide)) && isMediaBg(slide.style?.mediaBg));
@@ -379,12 +381,14 @@ export function cssNumber(v, places = 1) {
   return String(Math.floor(v * f + 0.5) / f + 0);
 }
 
-// Section custom properties, in a fixed order. Dividers only take the title size.
+// Section custom properties, in a fixed order. Dividers take title size plus per-slide semantic colour slots.
 export function styleVars(slide) {
   const st = slide.style && typeof slide.style === 'object' ? slide.style : {};
   const out = [];
   const num = (key, prop, unit) => { if (inRange(st[key], STYLE_NUMBERS[key])) out.push([prop, cssNumber(st[key]) + unit]); };
   num('titleSize', '--slide-title-size', 'px');
+  if (STYLE_CHOICES.smallMarkColor.includes(st.smallMarkColor)) out.push(['--slide-small-mark', slotCss(st.smallMarkColor)]);
+  if (STYLE_CHOICES.labelColor.includes(st.labelColor)) out.push(['--slide-label', slotCss(st.labelColor)]);
   if (slide.kind === 'divider') return out;
   num('subSize', '--slide-sub-size', 'px');
   num('bodySize', '--slide-body-size', 'px');

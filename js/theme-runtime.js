@@ -33,9 +33,20 @@
   // The deck's existing dark threshold (on-dark / on-light classes).
   const isDark = (color) => { const hex = hexOf(color); return Boolean(hex) && lum(hex) < 0.32; };
 
+  // Mix two #RRGGBB colours, t of the way from a to b (as theme/build.mjs does for placeholders).
+  const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('').toUpperCase();
+  const accentFill = (p) => {
+    if (!p) return null;
+    if (p.a3) return normHex(p.a3);
+    const a1 = normHex(p.a1);
+    const a2 = normHex(p.a2);
+    return a1 && a2 ? mix(a1, a2, 0.45) : null;
+  };
+
   // The palette jig's ground() algorithm: text is whichever of paper and ink contrasts most; the label is the
   // first accent at 3.5:1 or more (else the text colour); auto marks are accents at 1.5:1 or more, most
-  // contrasting first, then the text colour. Accents equal to the ground are skipped.
+  // contrasting first, then the text colour. Small marks prefer Accent 3 (or the 4-colour mixed fill) when
+  // distinct from the ground at 1.5:1 or more, else fall back to marks[0]. Accents equal to the ground are skipped.
   function colours(bg, palette = root.DECK_THEME?.palette) {
     const ground = hexOf(bg);
     if (!ground || !palette) return null;
@@ -43,7 +54,15 @@
     const acs = ['a1', 'a2', 'a3'].map((k) => palette[k] && normHex(palette[k])).filter((c) => c && c !== ground);
     const label = acs.find((c) => ratio(c, ground) >= 3.5) || fg;
     const marks = [...acs.filter((c) => ratio(c, ground) >= 1.5).sort((a, b) => ratio(b, ground) - ratio(a, ground)), fg];
-    return { bg: ground, fg, label, mark: marks[0], marks, dark: lum(ground) < 0.32 };
+    const a3 = accentFill(palette);
+    const smallMark = a3 && a3 !== ground && ratio(a3, ground) >= 1.5 ? a3 : marks[0];
+    return { bg: ground, fg, label, mark: marks[0], smallMark, marks, dark: lum(ground) < 0.32 };
+  }
+
+  function pickSmallMark(choice, c, mark, palette) {
+    if (choice === 'match') return mark;
+    const slot = !choice || choice === 'a3' ? accentFill(palette) : normHex(palette?.[choice]);
+    return slot && slot !== c.bg && ratio(slot, c.bg) >= 1.5 ? slot : mark;
   }
 
   function resolveSlot(slot, data = root.DECK_THEME, roleKey = 'content') {
@@ -55,7 +74,8 @@
   // ---- Custom backgrounds ----
   // Role defaults are static classes and CSS. A custom ground (or a palette slot token on data-background-slot)
   // gets its colours here, in every view, so the generated deck and the editor use one algorithm. An unusable
-  // colour falls back to the role's ground.
+  // colour falls back to the role's ground. Per-slide var(--theme-...) overrides on --slide-label and
+  // --slide-small-mark (from slide.style.labelColor / smallMarkColor) are preserved.
   function applyCustom(section, data = root.DECK_THEME) {
     if (!section.classList.contains('custom-bg')) return;
     const rawSlot = (section.dataset.backgroundSlot || '').trim().toLowerCase();
@@ -63,8 +83,12 @@
     const raw = slot ? resolveSlot(slot, data, section.dataset.themeRole) : section.dataset.backgroundColor;
     const valid = Boolean(raw) && (typeof CSS === 'undefined' ? Boolean(hexOf(raw)) : CSS.supports('color', raw));
     const c = valid && colours(raw, data.palette);
+    const keepLabel = /^var\(--theme-/.test((section.style.getPropertyValue?.('--slide-label') || '').trim());
+    const keepSmallMark = /^var\(--theme-/.test((section.style.getPropertyValue?.('--slide-small-mark') || '').trim());
     section.classList.remove('custom-bg', 'on-dark', 'on-light');
-    for (const v of ['--slide-bg', '--slide-fg', '--slide-label', '--slide-mark']) section.style.removeProperty(v);
+    for (const v of ['--slide-bg', '--slide-fg', '--slide-mark']) section.style.removeProperty(v);
+    if (!keepLabel) section.style.removeProperty('--slide-label');
+    if (!keepSmallMark) section.style.removeProperty('--slide-small-mark');
     if (!c) {
       const role = data.roles[section.dataset.themeRole] || data.roles.content;
       section.dataset.backgroundColor = role.bg;
@@ -75,8 +99,12 @@
     section.classList.add('custom-bg', c.dark ? 'on-dark' : 'on-light');
     section.style.setProperty('--slide-bg', raw);
     section.style.setProperty('--slide-fg', c.fg);
-    section.style.setProperty('--slide-label', c.label);
+    if (!keepLabel) section.style.setProperty('--slide-label', c.label);
     section.style.setProperty('--slide-mark', c.mark);
+    if (!keepSmallMark) {
+      const smallMark = pickSmallMark(data?.smallMark || 'a3', c, c.mark, data.palette);
+      section.style.setProperty('--slide-small-mark', smallMark);
+    }
   }
 
   // ---- Keep marks clear of text (the jig's clearText) ----
@@ -123,6 +151,7 @@
   // theme.py mirrors PRESETS, normalizeDeckTheme(), resolveDeckTheme(), schemePalette() and themeVars();
   // tests/test_theme.py compares them.
   const SLOTS = ['paper', 'ink', 'a1', 'a2', 'a3'];
+  const SMALL_MARK_CHOICES = ['match', ...SLOTS];
   const SLOT_LABELS = { paper: 'Paper', ink: 'Ink', a1: 'Accent 1', a2: 'Accent 2', a3: 'Accent 3' };
   const pal = (paper, ink, a1, a2, a3) => (a3 ? { paper, ink, a1, a2, a3 } : { paper, ink, a1, a2 });
   // The curated palettes from design/palette-data.js. "default" takes its colours from theme/spec.json.
@@ -281,6 +310,9 @@
     if (Object.keys(grounds).length) out.grounds = grounds;
     const grain = normalizeGrain(theme.grain, base);
     if (grain) out.grain = grain;
+    if (typeof theme.smallMark === 'string' && SMALL_MARK_CHOICES.includes(theme.smallMark) && theme.smallMark !== 'a3') {
+      out.smallMark = theme.smallMark;
+    }
     return Object.keys(out).length ? out : null;
   }
 
@@ -298,14 +330,11 @@
     return palette;
   }
 
-  // Mix two #RRGGBB colours, t of the way from a to b (as theme/build.mjs does for placeholders).
-  const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('').toUpperCase();
-
-  // Resolve deck.theme against the generated default (DECK_THEME): palette, every role's ground, text, label and
-  // mark by the same contrast rules as theme/build.mjs, placeholder tints and grain tints. The result has the
-  // shape of DECK_THEME, so applyCustom(), clearMarks() and themeOf() accept it. A ground naming a slot the palette
-  // lacks (a3 in a four-colour palette) falls back to paper. `custom` is true when the active scheme's rendered
-  // appearance differs from the approved default (saved edits on inactive presets alone leave `custom` false).
+  // Resolve deck.theme against the generated default (DECK_THEME): palette, every role's ground, text, label,
+  // mark and smallMark by the same contrast rules as theme/build.mjs, placeholder tints and grain tints. The result
+  // has the shape of DECK_THEME, so applyCustom(), clearMarks() and themeOf() accept it. A ground naming a slot the
+  // palette lacks (a3 in a four-colour palette) falls back to paper. `custom` is true when the active scheme's
+  // rendered appearance differs from the approved default (saved edits on inactive presets alone leave `custom` false).
   function resolveDeckTheme(deckTheme, base = root.DECK_THEME) {
     const theme = normalizeDeckTheme(deckTheme, base) || {};
     const preset = theme.preset || 'default';
@@ -317,6 +346,7 @@
       if (v) palette[k] = v;
     }
     const grounds = { ...defaultGrounds(base), ...theme.grounds };
+    const smallMarkChoice = theme.smallMark || 'a3';
     const spec = base.spec || {};
     const primary = spec.shapes?.set?.[0];
     const markKey = spec.shapes?.look?.[primary]?.colour || 'auto';
@@ -325,7 +355,8 @@
       const g = grounds[role];
       const c = colours(SLOTS.includes(g) ? palette[g] || palette.paper : g, palette);
       const mark = markKey !== 'auto' && palette[markKey] && ratio(palette[markKey], c.bg) >= 1.2 ? palette[markKey] : c.marks[0];
-      roles[role] = { ground: g, bg: c.bg, fg: c.fg, label: c.label, mark, dark: c.dark, use: base.roles[role].use };
+      const smallMark = pickSmallMark(smallMarkChoice, c, mark, palette);
+      roles[role] = { ground: g, bg: c.bg, fg: c.fg, label: c.label, mark, smallMark, dark: c.dark, use: base.roles[role].use };
     }
     const placeholders = {};
     for (const [k, v] of Object.entries(spec.placeholders || {})) {
@@ -334,9 +365,13 @@
     }
     const grain = { dark: palette[spec.grain?.tint] || palette.a1, light: palette[spec.grain?.lightTint] || palette.paper };
     const grainTuning = resolveGrain(theme.grain, palette, base);
-    const custom = preset !== 'default' || Object.keys(activeEdited).length > 0 || Boolean(theme.grounds && Object.keys(theme.grounds).length > 0) || Boolean(theme.grain);
+    const custom = preset !== 'default'
+      || Object.keys(activeEdited).length > 0
+      || Boolean(theme.grounds && Object.keys(theme.grounds).length > 0)
+      || Boolean(theme.grain)
+      || Boolean(theme.smallMark);
     return {
-      ...base, preset, name: PRESETS[preset].name, custom,
+      ...base, preset, name: PRESETS[preset].name, custom, smallMark: smallMarkChoice,
       palette, grounds, roles, placeholders, grain, grainTuning,
     };
   }
@@ -346,7 +381,6 @@
   // Diagrams (assets/diagrams/*.svg, via css/slides.css --diag-*) also get a third accent that always exists
   // (a four-colour palette mixes one from a1 and a2, so the default palette's a3 never leaks in) and, for each
   // accent, the text colour (paper or ink) that contrasts most with it.
-  const accentFill = (p) => p.a3 || mix(p.a1, p.a2, 0.45);
   const onColour = (c, p) => [p.paper, p.ink].sort((a, b) => ratio(b, c) - ratio(a, c))[0];
   function themeVars(t) {
     const out = SLOTS.filter((k) => t.palette[k]).map((k) => [`--theme-${k}`, t.palette[k]]);
@@ -361,7 +395,13 @@
     if (t.grainTuning) out.push(...grainVars(t.grainTuning));
     for (const r of t.roleOrder) {
       const c = t.roles[r];
-      out.push([`--role-${r}-bg`, c.bg], [`--role-${r}-fg`, c.fg], [`--role-${r}-label`, c.label], [`--role-${r}-mark`, c.mark]);
+      out.push(
+        [`--role-${r}-bg`, c.bg],
+        [`--role-${r}-fg`, c.fg],
+        [`--role-${r}-label`, c.label],
+        [`--role-${r}-mark`, c.mark],
+        [`--role-${r}-small-mark`, c.smallMark],
+      );
     }
     return out;
   }
@@ -392,8 +432,8 @@
   }
 
   root.DeckThemeRuntime = {
-    normHex, hexOf, lum, ratio, isDark, colours, resolveSlot, applyCustom, clearMarks,
-    SLOTS, SLOT_LABELS, PRESETS, RHYTHMS, presetPalette, schemePalette, rhythmGrounds, normalizeDeckTheme, resolveDeckTheme, themeVars, applyDeckTheme,
+    normHex, hexOf, lum, ratio, isDark, accentFill, colours, resolveSlot, applyCustom, clearMarks,
+    SLOTS, SMALL_MARK_CHOICES, SLOT_LABELS, PRESETS, RHYTHMS, presetPalette, schemePalette, rhythmGrounds, normalizeDeckTheme, resolveDeckTheme, themeVars, applyDeckTheme,
     GRAIN_SIDES, GRAIN_BLENDS, GRAIN_TINTS, GRAIN_RANGES, grainDefaults, normalizeGrain, resolveGrain,
   };
 })(globalThis);

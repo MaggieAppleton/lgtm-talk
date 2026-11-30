@@ -112,7 +112,9 @@ class ThemeTests(unittest.TestCase):
         css = (ROOT / "css" / "theme.css").read_text()
         for role, data in THEME["roles"].items():
             self.assertIn(f".reveal section.role-{role} {{ --slide-bg: {data['bg']}; --slide-fg: {data['fg']}; "
-                          f"--slide-label: {data['label']}; --slide-mark: {data['mark']}; }}", css)
+                          f"--slide-label: {data['label']}; --slide-mark: {data['mark']}; "
+                          f"--slide-small-mark: {data['smallMark']}; }}", css)
+        self.assertIn("background: var(--slide-small-mark, var(--slide-mark));", css)
         self.assertIn("width: 73.92px", css)          # 112px at 1920 x 2/3 x 99%
         self.assertIn("width: 112px", css)            # asterisk: 112px at 1920 x 2/3 x 150%
         self.assertIn("width: 108.2667px", css)       # print: 112px at 1920 x 2/3 x 145%
@@ -201,8 +203,11 @@ DECK_THEMES = [
     {"grain": {"light": {"amount": 55, "light": 0, "blend": "multiply", "tint": "ink", "scale": 100}}},
     {"grain": {"light": {"amount": 30, "light": 10.8, "blend": "soft-light", "tint": "a1", "lightTint": "paper", "scale": 100}}},
     {"preset": "stone", "grain": {"light": {"amount": 48, "tint": "a3", "scale": 150}, "dark": {"light": 20, "lightTint": "a2", "blend": "normal", "scale": 75}}},
+    {"smallMark": "a3"}, {"smallMark": "match"}, {"preset": "pine", "smallMark": "a1"},
+    {"preset": "stone", "smallMark": "a3"}, {"preset": "stone", "grounds": {"content": "a2"}, "smallMark": "a2"},
+    {"preset": "oxblood", "grounds": {"content": "a3"}},
     {"preset": "bogus", "palette": {"ink": "red", "zz": "#000000"}, "palettes": {"bogus": {"a1": "#111111"}, "pine": {"a1": "nope"}},
-     "grounds": {"content": "a9", "nope": "ink"},
+     "grounds": {"content": "a9", "nope": "ink"}, "smallMark": "bogus",
      "grain": {"light": {"amount": 150, "light": -5, "blend": "screen", "tint": "bad", "scale": 20}, "extra": {"amount": 50}}},
 ]
 
@@ -333,12 +338,44 @@ class DeckThemeTests(unittest.TestCase):
             for prop in ("scale", "dark-tint", "dark-opacity", "blend", "light-tint", "light-opacity"):
                 self.assertIn(f"--grain-{side}-{prop}", css)
 
+    def test_small_mark_defaults_to_a3_with_contrast_fallback_and_deck_override(self):
+        default = resolve_deck_theme(None)
+        # Roles where a3 (#E0A85A) has >= 1.5:1 contrast use a3; transition (sage #9CB9B7) has ~1.02:1 so falls back.
+        for role in ("title", "section", "content", "diagram"):
+            self.assertEqual(default["roles"][role]["smallMark"], THEME["palette"]["a3"], role)
+        self.assertEqual(default["roles"]["transition"]["smallMark"], default["roles"]["transition"]["mark"])
+        # On a ground equal to a3, smallMark falls back to the contrasting big mark instead of vanishing.
+        on_a3 = resolve_deck_theme({"grounds": {"content": "a3"}})
+        self.assertEqual(on_a3["roles"]["content"]["bg"], THEME["palette"]["a3"])
+        self.assertEqual(on_a3["roles"]["content"]["smallMark"], on_a3["roles"]["content"]["mark"])
+        self.assertNotEqual(on_a3["roles"]["content"]["smallMark"], THEME["palette"]["a3"])
+        # Four-colour Stone & rust derives a3 via accent_fill when contrasting.
+        stone = resolve_deck_theme({"preset": "stone"})
+        self.assertEqual(stone["roles"]["title"]["smallMark"], "#AC755E")
+        self.assertEqual(stone["roles"]["content"]["smallMark"], "#AC755E")
+        # deck.theme.smallMark = 'match' matches each role's big mark; a palette slot overrides it when contrasting.
+        matched = resolve_deck_theme({"smallMark": "match"})
+        self.assertTrue(matched["custom"])
+        self.assertEqual(matched["smallMark"], "match")
+        for role in THEME["roleOrder"]:
+            self.assertEqual(matched["roles"][role]["smallMark"], matched["roles"][role]["mark"], role)
+        as_a1 = resolve_deck_theme({"smallMark": "a1"})
+        self.assertEqual(as_a1["roles"]["content"]["smallMark"], THEME["palette"]["a1"])
+        # Section ground IS a1, so smallMark='a1' falls back to the contrasting big mark there.
+        self.assertEqual(as_a1["roles"]["section"]["smallMark"], as_a1["roles"]["section"]["mark"])
+        self.assertIsNone(normalize_deck_theme({"smallMark": "a3"}))
+        self.assertEqual(normalize_deck_theme({"smallMark": "match"}), {"smallMark": "match"})
+        # theme_vars emits --role-<r>-small-mark for every role.
+        vars_map = dict(theme_vars(matched))
+        for role in THEME["roleOrder"]:
+            self.assertEqual(vars_map[f"--role-{role}-small-mark"], matched["roles"][role]["smallMark"])
+
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_javascript_and_python_resolve_deck_themes_identically(self):
         script = ("import {runtime} from './js/theme.js';"
                   "const cases = JSON.parse(process.argv[1]);"
                   "const pick = (r) => ({preset: r.preset, name: r.name, custom: r.custom, palette: r.palette, grounds: r.grounds,"
-                  " roles: r.roles, placeholders: r.placeholders, grain: r.grain, grainTuning: r.grainTuning});"
+                  " smallMark: r.smallMark, roles: r.roles, placeholders: r.placeholders, grain: r.grain, grainTuning: r.grainTuning});"
                   "console.log(JSON.stringify({presets: runtime.PRESETS, slots: runtime.SLOTS,"
                   " cases: cases.map((t) => { const r = runtime.resolveDeckTheme(t);"
                   " const strips = Object.fromEntries(Object.keys(runtime.PRESETS).map((k) => [k, runtime.schemePalette(k, t)]));"
@@ -348,7 +385,7 @@ class DeckThemeTests(unittest.TestCase):
         js = json.loads(out)
         self.assertEqual(js["presets"], PRESETS)
         self.assertEqual(js["slots"], list(SLOTS))
-        keys = ("preset", "name", "custom", "palette", "grounds", "roles", "placeholders", "grain", "grainTuning")
+        keys = ("preset", "name", "custom", "palette", "grounds", "smallMark", "roles", "placeholders", "grain", "grainTuning")
         for theme, case in zip(DECK_THEMES, js["cases"]):
             with self.subTest(theme=theme):
                 resolved = resolve_deck_theme(theme)
