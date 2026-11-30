@@ -605,7 +605,7 @@ class DiagramTests(unittest.TestCase):
                       '<svg class="diagram-inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"', markup)
         self.assertNotIn("<img", markup)
         self.assertNotIn("<?xml", markup)
-        self.assertIn("var(--diag-a1, #673C34)", markup)
+        self.assertIn("var(--diag-a2, #ABD3CB)", markup)
         upload = slide_markup(DIAGRAM_SLIDES[2])
         self.assertIn('<div class="media-frame image"><img src="assets/upload-1.svg" alt="Upload"', upload)
         self.assertNotIn("<svg", upload.split('class="theme-decor"')[1].split("</div></div>", 1)[1])
