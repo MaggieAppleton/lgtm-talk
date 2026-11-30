@@ -666,7 +666,7 @@ button { cursor: pointer; }
 .swatch-auto[aria-checked="true"] { background: #fff; color: var(--text); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .tweak-choice button { min-width: 0; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tweak-choice.tweak-fit { display: flex; }
-.tweak-choice.tweak-fit button { flex: 1 1 auto; }
+.tweak-choice.tweak-fit button { flex: 1 1 auto; font-size: 11.5px; padding: 0 3px; }
 .tweak-font button[data-value="allo"] { font-family: "Allo", Inter, sans-serif; }
 .tweak-font button[data-value="lyon"] { font-family: "Lyon Text", Georgia, serif; font-weight: 400; }
 .tweak-font button[data-value="family"] { font-family: "Test Family", Georgia, serif; font-weight: 400; }
