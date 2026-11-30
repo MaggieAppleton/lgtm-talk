@@ -109,6 +109,7 @@
     const hit = (a, b, inset) => a.left + inset < b.right + pad && a.right - inset > b.left - pad && a.top + inset < b.bottom + pad && a.bottom - inset > b.top - pad;
     let n = 0;
     for (const m of marks) {
+      if (m.classList.contains('has-box')) continue;
       const r = m.getBoundingClientRect();
       if (text.some((t) => t.width && hit(r, t, r.width * 0.14))) { m.classList.add('is-cleared'); n++; }
     }

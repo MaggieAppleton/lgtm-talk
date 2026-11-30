@@ -225,7 +225,7 @@ def style_classes(slide):
     if slide.get("kind") == "divider" or not isinstance(style, dict):
         return []
     out = []
-    for key, prefix in (("align", "align"), ("valign", "valign"), ("mediaFit", "fit")):
+    for key, prefix in (("align", "align"), ("bodyAlign", "body-align"), ("valign", "valign"), ("mediaFit", "fit")):
         if key == "mediaFit" and not has_media(slide):
             continue
         if style.get(key) in STYLE_CHOICES[key]:
@@ -357,12 +357,24 @@ def media_slot_markup(slide, slot="", always=False, animate=False):
             + f'<span class="tag">{tag}</span><span data-field="media{slot}">{e(label)}</span></div>')
 
 
+def apply_mark_box(decor_html, slide):
+    """Attach box classes and CSS custom properties to .theme-mark when boxes.mark is set."""
+    if not decor_html:
+        return decor_html
+    classes = box_classes(slide, "mark")
+    if not classes:
+        return decor_html
+    cls = " ".join(classes)
+    style = declarations(box_vars(slide, "mark"))
+    return re.sub(r'(<svg\s+class="theme-mark[^"]*)(")', rf'\1 {cls}\2 style="{style}"', decor_html, count=1)
+
+
 def slide_markup(slide, number=None, deck_theme=None):
     """`deck_theme` is a resolved deck colour scheme (theme.resolve_deck_theme); absent, the approved default."""
     kind = slide["kind"]
     theme = theme_of(slide, deck_theme)
     animate = animate_of(slide)
-    decor = decor_markup(theme)
+    decor = apply_mark_box(decor_markup(theme), slide)
     if animate:
         decor = decor.replace('<div class="theme-decor"', '<div class="theme-decor" data-id="decor"', 1)
     parts = [decor]

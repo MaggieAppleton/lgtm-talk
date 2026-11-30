@@ -127,3 +127,21 @@ test('mediaBg validates hex and palette slots, normalises lowercase, clears and 
   assert.equal(s.style, undefined);
   assert.equal(hasTweaks(s), false);
 });
+
+test('boxes.mark and style.bodyAlign patch, validate, prune and reset cleanly', () => {
+  const s = { id: 'm1', kind: 'text', title: 'Centered', body: '- A\n- B', layout: 'center' };
+  patchBox(s, 'mark', { x: 18.44, y: -22, scale: 1.356 });
+  assert.deepEqual(s.boxes, { mark: { x: 18.4, y: -22, scale: 1.36 } });
+  assert.equal(hasTweaks(s), true);
+
+  patchStyle(s, { bodyAlign: 'left' });
+  assert.deepEqual(s.style, { bodyAlign: 'left' });
+  patchStyle(s, { bodyAlign: 'justify' });
+  assert.equal(s.style.bodyAlign, 'left');
+  patchStyle(s, { bodyAlign: '' });
+  assert.equal(s.style, undefined);
+
+  patchBox(s, 'mark', { x: 0, y: 0, scale: 1 });
+  assert.equal(s.boxes, undefined);
+  assert.equal(hasTweaks(s), false);
+});

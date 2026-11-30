@@ -80,6 +80,7 @@ const marginRules = [];
 const labelRules = [];
 const pseudoRules = [];
 const inlineRules = [];
+const shapeVarRules = [];
 for (const name of shapes) {
   const look = spec.shapes.look[name];
   const svg = (cls, colour) => S.svg(name, { style: look.style, hole: look.hole, wobble: look.wobble, seed: 1, colour, cls });
@@ -98,7 +99,8 @@ for (const name of shapes) {
     labelRot: look.rot,
     mask,
   };
-  marginRules.push(`.reveal section.mark-shape-${name} .theme-mark.is-margin { width: ${px(markW)}; transform: translate(-50%, -50%) rotate(${rot}deg); }`);
+  shapeVarRules.push(`.reveal section.mark-shape-${name} { --mark-mask: ${mask}; --mark-rot: ${look.rot}deg; }`);
+  marginRules.push(`.reveal section.mark-shape-${name} .theme-mark.is-margin { width: ${px(markW)}; transform: rotate(${rot}deg); }`);
   labelRules.push(`.reveal section.mark-shape-${name} .theme-mark.is-label { width: ${px(labelW)}; transform: rotate(${look.rot}deg); }`);
   pseudoRules.push(
     `.reveal section.mark-shape-${name}.mark-sub .sub::before,\n` +
@@ -146,9 +148,11 @@ ${Object.entries(P).map(([k, v]) => `  --theme-${k}: ${v};`).join('\n')}
   --demo-edge: ${ph.demo.edge};
 }
 ${Object.entries(roles).map(([r, c]) => `.reveal section.role-${r} { --slide-bg: ${c.bg}; --slide-fg: ${c.fg}; --slide-label: ${c.label}; --slide-mark: ${c.mark}; }`).join('\n')}
+.reveal section.theme { --mark-mask: ${primaryData.mask}; --mark-rot: ${primaryLook.rot}deg; }
+${shapeVarRules.join('\n')}
 
 /* Margin mark: x ${p.x}%, y ${p.y}%, ${p.size}px at 1920 x per-shape scale, opacity ${p.opacity}%. */
-.reveal .theme-mark.is-margin { left: ${p.x}%; top: ${p.y}%; width: ${px(primaryData.markW)}; transform: translate(-50%, -50%) rotate(${primaryData.rot}deg); opacity: ${p.opacity / 100}; }
+.reveal .theme-mark.is-margin { left: ${p.x}%; top: ${p.y}%; width: ${px(primaryData.markW)}; translate: calc(-50% + var(--box-x, 0px)) calc(-50% + var(--box-y, 0px)); transform: rotate(${primaryData.rot}deg); opacity: ${p.opacity / 100}; }
 ${marginRules.join('\n')}
 /* Label mark with no subtitle or tag to sit beside: label-sized, at the jig's label position. */
 .reveal .theme-mark.is-label { left: var(--slide-pad-x); top: ${px(spec.label.inset)}; width: ${px(primaryData.labelW)}; transform: rotate(${primaryLook.rot}deg); }

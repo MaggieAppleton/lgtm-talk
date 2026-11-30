@@ -541,6 +541,11 @@ TWEAK_SLIDES = [
      "style": {"mediaBg": "a3"}},
     {"id": "tn", "kind": "visual", "title": "Stack ignores mediaBg", "notes": "",
      "mediaSrc": "assets/a.png", "style": {"mediaBg": "#ffffff"}},
+    {"id": "tmark", "kind": "text", "title": "Centered with mark", "body": "- One\n- Two", "notes": "",
+     "layout": "center", "style": {"bodyAlign": "left", "markShape": "asterisk"},
+     "boxes": {"mark": {"x": 24, "y": -16, "scale": 1.4}}},
+    {"id": "tmarg", "kind": "divider", "title": "Moved margin mark", "notes": "",
+     "boxes": {"mark": {"x": -40, "y": 18, "scale": 0.8}}},
 ]
 
 
@@ -663,7 +668,8 @@ class TweakTests(unittest.TestCase):
             ("style", []), ("style", {"titleSize": 27}), ("style", {"titleSize": 161}), ("style", {"titleSize": "80"}),
             ("style", {"titleSize": True}), ("style", {"titleSize": float("nan")}), ("style", {"subSize": 73}),
             ("style", {"bodySize": 13}), ("style", {"splitRatio": 76}), ("style", {"mediaPad": -1}),
-            ("style", {"align": "justify"}), ("style", {"valign": "middle"}), ("style", {"mediaFit": "fill"}),
+            ("style", {"align": "justify"}), ("style", {"bodyAlign": "justify"}), ("style", {"bodyAlign": ""}),
+            ("style", {"valign": "middle"}), ("style", {"mediaFit": "fill"}),
             ("style", {"titleFont": "helvetica"}), ("style", {"titleFont": ""}), ("style", {"titleFont": 1}),
             ("style", {"titleFont": ["allo"]}), ("style", {"bodyFont": "Lyon"}), ("style", {"bodyFont": None}),
             ("style", {"mediaBg": "#fff"}), ("style", {"mediaBg": "white"}), ("style", {"mediaBg": "ffffff"}),
@@ -672,6 +678,7 @@ class TweakTests(unittest.TestCase):
             ("style", {"colour": "red"}), ("boxes", []), ("boxes", {"notes": {}}), ("boxes", {"title": 3}),
             ("boxes", {"title": {"z": 1}}), ("boxes", {"title": {"x": 1281}}), ("boxes", {"title": {"y": -721}}),
             ("boxes", {"body": {"w": 119}}), ("boxes", {"media": {"scale": 0.2}}), ("boxes", {"media": {"scale": 2.6}}),
+            ("boxes", {"mark": {"x": 1281}}), ("boxes", {"mark": {"scale": 3.0}}),
             ("boxes", {"media2": {"x": "1px; color: red"}}), ("boxes", {"sub": {"y": float("inf")}}),
         ]
         for field, value in bad:
@@ -741,6 +748,27 @@ class TweakTests(unittest.TestCase):
         self.assertIn('style="--slide-bg: #123456; --slide-media-pad: 64.3px;"', custom)
         self.assertNotIn("data-background-slot", custom)
         self.assertIn('<div class="custom-html has-box" style="--box-scale: 2.5;">', custom)
+        # bodyAlign emits body-align-* and boxes.mark attaches .has-box + --box-* to .theme-mark (.is-label & .is-margin).
+        mark_slide = slide_markup(by_id["tmark"])
+        self.assertIn("layout-center body-align-left theme", mark_slide)
+        self.assertIn('class="theme-mark is-label has-box" style="--box-x: 24px; --box-y: -16px; --box-scale: 1.4;"', mark_slide)
+        margin_slide = slide_markup(by_id["tmarg"], 1)
+        self.assertIn('class="theme-mark is-margin has-box" style="--box-x: -40px; --box-y: 18px; --box-scale: 0.8;"', margin_slide)
+        # JS applyMarkBox matches Python apply_mark_box for both label and margin marks.
+        if shutil.which("node"):
+            script = (
+                "globalThis.document={createElement:()=>({})};"
+                "const {applyMarkBox}=await import('./js/slides.js');"
+                "const {themeOf,decorMarkup}=await import('./js/theme.js');"
+                "const slides=JSON.parse(process.argv[1]);"
+                "console.log(JSON.stringify(slides.map((s)=>applyMarkBox(decorMarkup(themeOf(s)), s))));"
+            )
+            sample = [by_id["tmark"], by_id["tmarg"], by_id["ts"]]
+            out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(sample)],
+                                 capture_output=True, text=True, check=True, cwd=ROOT).stdout
+            from build import apply_mark_box
+            from theme import decor_markup, theme_of
+            self.assertEqual(json.loads(out), [apply_mark_box(decor_markup(theme_of(s)), s) for s in sample])
 
     def test_palette_slots_validate_and_export_across_deck_themes(self):
         deck = self.deck()

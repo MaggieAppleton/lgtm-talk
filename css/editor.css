@@ -229,6 +229,7 @@ button { cursor: pointer; }
 /* Up close, each text block and media frame can be picked up. A hairline shows what's under the pointer; the
    selected one gets a frame with handles (edges for text width, corners for media scale). */
 .card.focused [data-box] { cursor: default; }
+.card.focused .theme-mark[data-box]:not(.is-cleared) { pointer-events: auto; }
 .card.focused [data-box]:not([contenteditable]):hover { outline: calc(1px / var(--z)) solid rgba(43, 111, 214, 0.45); outline-offset: calc(2px / var(--z)); }
 .viewport.is-boxing, .viewport.is-boxing * { cursor: move !important; }
 .viewport.is-boxing .card.focused [data-box]:hover { outline: none; }

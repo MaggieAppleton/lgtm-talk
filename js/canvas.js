@@ -45,6 +45,7 @@ function tagBoxes(section) {
   const pair = section.querySelector(':scope > .media-pair');
   if (pair) { tag(pair.children[0], 'media'); tag(pair.children[1], 'media2'); }
   else tag(section.querySelector(':scope > :is(.media, .media-frame, .custom-html)'), 'media');
+  tag(section.querySelector('.theme-marks > .theme-mark'), 'mark');
 }
 
 export class Canvas extends EventTarget {
@@ -724,6 +725,20 @@ export class Canvas extends EventTarget {
 
   // --- input ----------------------------------------------------------------------
 
+  // Up close, hit-test the decorative .theme-mark when no foreground box was clicked, with a comfortable touch pad.
+  hitMark(clientX, clientY) {
+    const card = this.cards.get(this.focusedId);
+    const mark = card?.section?.querySelector('.theme-mark[data-box="mark"]');
+    if (!mark || mark.classList.contains('is-cleared')) return null;
+    const r = mark.getBoundingClientRect();
+    if (!r.width || !r.height) return null;
+    const pad = Math.max(4, (28 - Math.min(r.width, r.height)) / 2);
+    if (clientX >= r.left - pad && clientX <= r.right + pad && clientY >= r.top - pad && clientY <= r.bottom + pad) {
+      return mark;
+    }
+    return null;
+  }
+
   bindPointer() {
     const vp = this.viewport;
     let gesture = null;
@@ -739,7 +754,8 @@ export class Canvas extends EventTarget {
       // Up close, a slide element (or one of its handles) is picked up instead of the card.
       if (!pan && e.button === 0 && this.focusedId && gesture.id === this.focusedId) {
         const handle = e.target.closest('.box-handle');
-        const block = e.target.closest('[data-box]');
+        let block = e.target.closest('[data-box]');
+        if (!handle && !block) block = this.hitMark(e.clientX, e.clientY);
         if (handle && this.box) {
           gesture.box = this.box;
           gesture.handle = handle.dataset.handle;

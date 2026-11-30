@@ -348,6 +348,7 @@ export function layoutClasses(slide) {
 export const STYLE_NUMBERS = { titleSize: [28, 160], subSize: [14, 72], bodySize: [14, 56], splitRatio: [25, 75], mediaPad: [0, 120] };
 export const STYLE_CHOICES = {
   align: ['left', 'center', 'right'],
+  bodyAlign: ['left', 'center', 'right'],
   valign: ['top', 'center', 'bottom'],
   mediaFit: ['contain', 'cover'],
   titleFont: HEADING_FONTS,
@@ -355,7 +356,7 @@ export const STYLE_CHOICES = {
   markShape: THEME_SHAPES,
 };
 export const STYLE_HEX = ['mediaBg'];
-export const BOX_KEYS = ['title', 'sub', 'body', 'media', 'media2'];
+export const BOX_KEYS = ['title', 'sub', 'body', 'media', 'media2', 'mark'];
 export const BOX_RANGES = { x: [-1280, 1280], y: [-720, 720], w: [120, 1280], scale: [0.25, 2.5] };
 const SPLITS = ['split-right', 'split-left'];
 const STRICT_HEX = /^#[0-9a-f]{6}$/i;
@@ -402,6 +403,7 @@ export function styleClasses(slide) {
   const pick = (key, prefix) => (STYLE_CHOICES[key].includes(st[key]) ? `${prefix}-${st[key]}` : null);
   return [
     pick('align', 'align'),
+    pick('bodyAlign', 'body-align'),
     pick('valign', 'valign'),
     hasMedia(slide) && pick('mediaFit', 'fit'),
     isSplitPanel(slide) && 'has-media-bg',
@@ -452,6 +454,16 @@ function applyBox(node, slide, key) {
   node.classList.add(...classes);
   for (const [prop, value] of boxVars(slide, key)) node.style.setProperty(prop, value);
   return node;
+}
+
+// Attach box classes and CSS custom properties to .theme-mark inside trusted decor HTML when boxes.mark is set.
+export function applyMarkBox(decorHtml, slide) {
+  if (!decorHtml) return decorHtml;
+  const classes = boxClasses(slide, 'mark');
+  if (!classes.length) return decorHtml;
+  const cls = classes.join(' ');
+  const style = boxVars(slide, 'mark').map(([k, v]) => `${k}: ${v};`).join(' ');
+  return decorHtml.replace(/(<svg\s+class="theme-mark[^"]*)(")/, `$1 ${cls}$2 style="${style}"`);
 }
 
 // --- colour -----------------------------------------------------------------
@@ -659,9 +671,10 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   if (theme.custom) s.style.setProperty('--slide-bg', theme.background);
   for (const [prop, value] of styleVars(flat)) s.style.setProperty(prop, value);
   // Same trusted, generated markup as build.py: background, marks and grain, under the text.
+  const baseDecor = applyMarkBox(decorMarkup(theme), flat);
   const decor = animate
-    ? decorMarkup(theme).replace('<div class="theme-decor"', '<div class="theme-decor" data-id="decor"')
-    : decorMarkup(theme);
+    ? baseDecor.replace('<div class="theme-decor"', '<div class="theme-decor" data-id="decor"')
+    : baseDecor;
   s.insertAdjacentHTML('afterbegin', decor);
   runtime.applyCustom(s, activeTheme());
 

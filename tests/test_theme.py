@@ -173,6 +173,19 @@ class ThemeTests(unittest.TestCase):
                   for s in SLIDES]
         self.assertEqual(json.loads(out), python)
 
+    def test_star_bullet_and_mark_css_tokens(self):
+        theme_css = (ROOT / "css" / "theme.css").read_text()
+        self.assertIn(".reveal section.theme { --mark-mask:", theme_css)
+        for shape in SHAPES:
+            self.assertIn(f".reveal section.mark-shape-{shape} {{ --mark-mask:", theme_css)
+        self.assertIn("translate: calc(-50% + var(--box-x, 0px)) calc(-50% + var(--box-y, 0px));", theme_css)
+        slides_css = (ROOT / "css" / "slides.css").read_text()
+        self.assertIn(".reveal section.theme .body ul li::before", slides_css)
+        self.assertIn("var(--slide-small-mark, var(--slide-mark))", slides_css)
+        self.assertIn("var(--mark-mask)", slides_css)
+        self.assertIn(".reveal .slides section.body-align-left .body", slides_css)
+        self.assertIn(".reveal .slides section.mark-free:is(.layout-center:not(.align-left, .align-right), .align-center) .theme-mark.is-label", slides_css)
+
 
 # deck.theme cases for JS/Python parity: presets, per-scheme palettes, legacy palette migration, slot/hex grounds, junk.
 DECK_THEMES = [

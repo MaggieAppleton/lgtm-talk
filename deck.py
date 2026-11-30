@@ -28,6 +28,7 @@ STYLE_NUMBERS = {"titleSize": (28, 160), "subSize": (14, 72), "bodySize": (14, 5
                  "mediaPad": (0, 120)}
 STYLE_CHOICES = {
     "align": {"left", "center", "right"},
+    "bodyAlign": {"left", "center", "right"},
     "valign": {"top", "center", "bottom"},
     "mediaFit": {"contain", "cover"},
     "titleFont": HEADING_FONTS,
@@ -35,7 +36,7 @@ STYLE_CHOICES = {
     "markShape": set(THEME_SHAPES),
 }
 STYLE_HEX = {"mediaBg"}
-BOX_KEYS = {"title", "sub", "body", "media", "media2"}
+BOX_KEYS = {"title", "sub", "body", "media", "media2", "mark"}
 BOX_RANGES = {"x": (-1280, 1280), "y": (-720, 720), "w": (120, 1280), "scale": (0.25, 2.5)}
 # Deck-wide typography tuning. Mirrors HEADING_STYLE_RANGES, SUB_STYLE_RANGES and BODY_STYLE_RANGES in js/slides.js;
 # weight must be a whole number.

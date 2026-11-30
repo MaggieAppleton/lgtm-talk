@@ -88,3 +88,28 @@ test('palette slot tokens resolve dynamically via themeOf and applyCustom', () =
     setActiveTheme(null);
   }
 });
+
+test('clearMarks skips user-positioned marks (.has-box) while still clearing colliding default marks', () => {
+  const makeClassList = (...init) => Object.assign(new Set(init), {
+    contains(c) { return this.has(c); },
+    add(...c) { c.forEach((x) => Set.prototype.add.call(this, x)); },
+    remove(...c) { c.forEach((x) => this.delete(x)); },
+  });
+  const rect = (left, top, width, height) => ({ left, top, width, height, right: left + width, bottom: top + height });
+  const movedMark = { classList: makeClassList('theme-mark', 'is-label', 'has-box'), getBoundingClientRect: () => rect(100, 100, 24, 24) };
+  const defaultMark = { classList: makeClassList('theme-mark', 'is-label'), getBoundingClientRect: () => rect(100, 100, 24, 24) };
+  const mediaBlock = {
+    classList: makeClassList('media-frame'),
+    matches: (sel) => sel.includes('.media-frame'),
+    getBoundingClientRect: () => rect(90, 90, 200, 200),
+  };
+  const fakeSection = {
+    children: [mediaBlock],
+    querySelectorAll: () => [movedMark, defaultMark],
+    getBoundingClientRect: () => rect(0, 0, 1280, 720),
+  };
+  const cleared = runtime.clearMarks(fakeSection);
+  assert.equal(cleared, 1);
+  assert.equal(movedMark.classList.contains('is-cleared'), false);
+  assert.equal(defaultMark.classList.contains('is-cleared'), true);
+});

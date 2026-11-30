@@ -41,6 +41,7 @@ export const TWEAK_DEFAULTS = {
   splitRatio: (s) => (isSplitPanel(s) ? 50 : layoutOf(s) === 'split-left' ? 55 : 45),
   mediaPad: (s) => (isSplitPanel(s) ? 48 : 0),
   align: (s) => (layoutOf(s) === 'center' ? 'center' : 'left'),
+  bodyAlign: () => '',
   valign: (s) => (layoutOf(s) === 'two-up' || layoutOf(s) === 'media-overlay' || (layoutOf(s) === 'stack' && (s.media || s.mediaSrc || s.html)) ? 'top' : 'center'),
   mediaFit: (s) => (layoutOf(s) === 'media-bleed' || layoutOf(s) === 'media-overlay' ? 'cover' : 'contain'),
   titleFont: () => '',
@@ -61,6 +62,7 @@ const CHOICES = [
   { key: 'titleFont', label: 'Title font', options: FONT_OPTIONS, font: true },
   { key: 'bodyFont', label: 'Body font', options: FONT_OPTIONS, font: true },
   { key: 'align', label: 'Align', options: [['left', 'Left'], ['center', 'Center'], ['right', 'Right']] },
+  { key: 'bodyAlign', label: 'Body align', options: [['', 'Auto'], ['left', 'Left'], ['center', 'Center'], ['right', 'Right']], toggle: true, fit: true },
   { key: 'valign', label: 'Vertical', options: [['top', 'Top'], ['center', 'Middle'], ['bottom', 'Bottom']] },
   { key: 'mediaFit', label: 'Fit', options: [['contain', 'Contain'], ['cover', 'Cover']] },
   { key: 'markShape', label: 'Star mark', options: SHAPE_OPTIONS, toggle: true, fit: true },
@@ -500,7 +502,7 @@ export class Inspector {
     const order = [
       this.choices.titleFont, this.choices.bodyFont,
       this.sliders.titleSize, this.sliders.subSize, this.sliders.bodySize,
-      this.choices.align, this.choices.valign,
+      this.choices.align, this.choices.bodyAlign, this.choices.valign,
       this.sliders.splitRatio, { row: this.mediaBgRow }, this.choices.mediaFit, this.sliders.mediaPad,
       this.choices.markShape,
     ].map((r) => r.row);
@@ -534,6 +536,7 @@ export class Inspector {
       subSize: textOn && Boolean(s.sub),
       bodySize: textOn && Boolean(s.body),
       align: textOn,
+      bodyAlign: textOn && Boolean(s.body),
       valign: textOn,
       splitRatio: isSplit,
       mediaBg: isSplit,

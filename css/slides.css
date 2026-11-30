@@ -6,6 +6,23 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal .body { font-family: var(--font-body); font-size: var(--slide-body-size, var(--body-size)); font-weight: var(--body-weight); line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes); color: var(--slide-fg, var(--ink)); max-width: 52ch; display: flex; flex-direction: column; gap: 16px; }
 .reveal .body p { margin: 0; }
 .reveal .body ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
+/* Star bullet markers: match the slide's active jig mark shape, hang-indented cleanly on wrapped lines. */
+.reveal section.theme .body ul { list-style: none; padding-left: 0; }
+.reveal section.theme .body ul li { position: relative; padding-left: 1.25em; }
+.reveal section.theme .body ul li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: calc(var(--body-leading, 1.38) * 0.5em - 0.3em);
+  width: 0.6em;
+  height: 0.6em;
+  background: var(--slide-small-mark, var(--slide-mark));
+  -webkit-mask: var(--mark-mask) center / contain no-repeat;
+  mask: var(--mark-mask) center / contain no-repeat;
+  transform: rotate(var(--mark-rot, 0deg));
+  transform-origin: 50% 50%;
+  pointer-events: none;
+}
 
 .reveal .media-frame { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .reveal .media-frame img,
@@ -100,6 +117,18 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal .slides section:is(.align-left, .align-center, .align-right):not(.layout-split-right, .layout-split-left) > .slide-copy { align-self: stretch; }
 .reveal section.align-left .body ul, .reveal section.align-right .body ul { text-align: left; }
 
+/* Independent body text alignment (slide.style.bodyAlign): on centred slides, left/right keeps .body as a
+   centred readable column while aligning text and lists inside it. */
+.reveal .slides section.body-align-left .body { text-align: left; align-items: flex-start; align-self: flex-start; }
+.reveal .slides section.body-align-center .body { text-align: center; align-items: center; align-self: center; }
+.reveal .slides section.body-align-right .body { text-align: right; align-items: flex-end; align-self: flex-end; }
+.reveal .slides section:is(.layout-center:not(.align-left, .align-right), .align-center):is(.body-align-left, .body-align-right) .body:not(.box-w) {
+  align-self: center;
+  width: fit-content;
+  margin-inline: auto;
+}
+.reveal .slides section:is(.body-align-left, .body-align-center, .body-align-right) .body ul { text-align: left; width: fit-content; }
+
 .reveal .slides section.valign-top:not(.layout-split-right, .layout-split-left) { justify-content: flex-start; }
 .reveal .slides section.valign-center:not(.layout-split-right, .layout-split-left) { justify-content: center; }
 .reveal .slides section.valign-bottom:not(.layout-split-right, .layout-split-left) { justify-content: flex-end; }
@@ -189,6 +218,12 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal .theme-decor { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--slide-bg); }
 .reveal .theme-marks, .reveal .theme-grain { position: absolute; inset: 0; pointer-events: none; }
 .reveal .theme-mark { position: absolute; height: auto; overflow: visible; color: var(--slide-mark); transform-origin: 50% 50%; }
+/* Free label mark on centred slides sits horizontally centred above the content block. */
+.reveal .slides section.mark-free:is(.layout-center:not(.align-left, .align-right), .align-center) .theme-mark.is-label {
+  left: 0;
+  right: 0;
+  margin-inline: auto;
+}
 .reveal .theme-marks .is-cleared { visibility: hidden; }
 /* Inline jig star rendered for ✦ in subtitles: crisp vector scaled to the line, coloured with the slide's mark token. */
 .reveal .inline-mark {
