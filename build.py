@@ -7,7 +7,7 @@ import re
 
 from deck import (BOX_RANGES, HEADING_STYLE_RANGES, STYLE_CHOICES, STYLE_NUMBERS, heading_value_ok, in_range,
                   migrate, validate)
-from theme import decor_markup, normalize_deck_theme, resolve_deck_theme, theme_of, theme_vars
+from theme import decor_markup, is_hex, normalize_deck_theme, resolve_deck_theme, theme_of, theme_vars
 
 ROOT = Path(__file__).resolve().parent
 e = html.escape
@@ -132,6 +132,8 @@ def style_vars(slide):
     number("bodySize", "--slide-body-size", "px")
     if layout_of(slide) in ("split-right", "split-left"):
         number("splitRatio", "--slide-split", "%")
+        if is_hex(style.get("mediaBg")):
+            out.append(("--slide-media-bg", style["mediaBg"].lower()))
     if has_media(slide):
         number("mediaPad", "--slide-media-pad", "px")
     return out
@@ -147,6 +149,8 @@ def style_classes(slide):
             continue
         if style.get(key) in STYLE_CHOICES[key]:
             out.append(f"{prefix}-{style[key]}")
+    if layout_of(slide) in ("split-right", "split-left") and is_hex(style.get("mediaBg")):
+        out.append("has-media-bg")
     return out
 
 

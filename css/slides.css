@@ -105,6 +105,30 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal section.fit-cover .media-frame :is(img, video) { width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; }
 .reveal section.fit-contain .media-frame :is(img, video) { object-fit: contain; }
 
+/* Split panel: edge-to-edge two-part split with a solid media half painted above the theme decor. */
+.reveal .slides section.has-media-bg:is(.layout-split-right, .layout-split-left) {
+  padding: 0; column-gap: 0;
+  grid-template-columns: minmax(0, var(--slide-split, 50%)) minmax(0, 1fr);
+}
+.reveal section.layout-split-right.has-media-bg > .slide-copy:not(.is-hidden) {
+  padding: var(--slide-pad-top) 56px var(--slide-pad-bottom) var(--slide-pad-x);
+  box-sizing: border-box;
+}
+.reveal section.layout-split-left.has-media-bg > .slide-copy:not(.is-hidden) {
+  padding: var(--slide-pad-top) var(--slide-pad-x) var(--slide-pad-bottom) 56px;
+  box-sizing: border-box;
+}
+.reveal section.has-media-bg:is(.layout-split-right, .layout-split-left) > :is(.media, .media-frame, .custom-html) {
+  position: relative; z-index: 0;
+  width: 100%; height: 100%; margin: 0;
+  background: var(--slide-media-bg);
+  border-radius: 0;
+  padding: var(--slide-media-pad, 48px);
+  box-sizing: border-box;
+}
+.reveal section.has-media-bg:is(.layout-split-right, .layout-split-left) > .media { border-width: 0; }
+.reveal section.has-media-bg:is(.layout-split-right, .layout-split-left) .media-frame :is(img, video) { border-radius: 0; }
+
 /* Boxes: a moved, resized or scaled element. Offsets don't reflow the rest of the slide. */
 .reveal .has-box { translate: var(--box-x, 0px) var(--box-y, 0px); scale: var(--box-scale, 1); }
 .reveal .has-box.box-w { width: var(--box-w); max-width: var(--box-w); flex: none; box-sizing: border-box; }

@@ -171,9 +171,14 @@ export const STYLE_CHOICES = {
   titleFont: HEADING_FONTS,
   bodyFont: HEADING_FONTS,
 };
+export const STYLE_HEX = ['mediaBg'];
 export const BOX_KEYS = ['title', 'sub', 'body', 'media', 'media2'];
 export const BOX_RANGES = { x: [-1280, 1280], y: [-720, 720], w: [120, 1280], scale: [0.25, 2.5] };
 const SPLITS = ['split-right', 'split-left'];
+const STRICT_HEX = /^#[0-9a-f]{6}$/i;
+
+export const isHexColor = (v) => typeof v === 'string' && STRICT_HEX.test(v);
+export const isSplitPanel = (slide) => Boolean(slide && slide.kind !== 'divider' && SPLITS.includes(layoutOf(slide)) && isHexColor(slide.style?.mediaBg));
 
 export const inRange = (v, [lo, hi]) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
 
@@ -192,17 +197,25 @@ export function styleVars(slide) {
   if (slide.kind === 'divider') return out;
   num('subSize', '--slide-sub-size', 'px');
   num('bodySize', '--slide-body-size', 'px');
-  if (SPLITS.includes(layoutOf(slide))) num('splitRatio', '--slide-split', '%');
+  if (SPLITS.includes(layoutOf(slide))) {
+    num('splitRatio', '--slide-split', '%');
+    if (isHexColor(st.mediaBg)) out.push(['--slide-media-bg', st.mediaBg.toLowerCase()]);
+  }
   if (hasMedia(slide)) num('mediaPad', '--slide-media-pad', 'px');
   return out;
 }
 
-// Section classes for alignment and media fit, after the layout classes.
+// Section classes for alignment, media fit and split-half panel, after the layout classes.
 export function styleClasses(slide) {
   if (slide.kind === 'divider' || !slide.style || typeof slide.style !== 'object') return [];
   const st = slide.style;
   const pick = (key, prefix) => (STYLE_CHOICES[key].includes(st[key]) ? `${prefix}-${st[key]}` : null);
-  return [pick('align', 'align'), pick('valign', 'valign'), hasMedia(slide) && pick('mediaFit', 'fit')].filter(Boolean);
+  return [
+    pick('align', 'align'),
+    pick('valign', 'valign'),
+    hasMedia(slide) && pick('mediaFit', 'fit'),
+    isSplitPanel(slide) && 'has-media-bg',
+  ].filter(Boolean);
 }
 
 // Section data attributes for per-slide font overrides. Dividers only take titleFont.

@@ -28,6 +28,7 @@ STYLE_CHOICES = {
     "titleFont": HEADING_FONTS,
     "bodyFont": HEADING_FONTS,
 }
+STYLE_HEX = {"mediaBg"}
 BOX_KEYS = {"title", "sub", "body", "media", "media2"}
 BOX_RANGES = {"x": (-1280, 1280), "y": (-720, 720), "w": (120, 1280), "scale": (0.25, 2.5)}
 # Deck-wide heading tuning. Mirrors HEADING_STYLE_RANGES in js/slides.js; weight must be a whole number.
@@ -114,6 +115,9 @@ def validate_tweaks(slide, label):
             elif key in STYLE_CHOICES:
                 if not isinstance(value, str) or value not in STYLE_CHOICES[key]:
                     raise ValueError(f"{label} style {key} must be one of {', '.join(sorted(STYLE_CHOICES[key]))}.")
+            elif key in STYLE_HEX:
+                if not is_hex(value):
+                    raise ValueError(f"{label} style {key} must be a #RRGGBB colour.")
             else:
                 raise ValueError(f"{label} style has an unknown setting: {str(key)[:40]}.")
     if "boxes" in slide:

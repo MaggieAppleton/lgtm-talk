@@ -201,7 +201,7 @@ OUTLINE_KEEP = ["class", "data-slide-id", "data-theme-role", "data-title-font", 
                 "src", "alt", "title", "aria-label", "role", "sandbox", "srcdoc", "controls"]
 
 
-STYLE_PROPS = re.compile(r"^--(slide-(title-size|sub-size|body-size|split|media-pad)|box-(x|y|w|scale))$")
+STYLE_PROPS = re.compile(r"^--(slide-(title-size|sub-size|body-size|split|media-pad|media-bg)|box-(x|y|w|scale))$")
 
 
 def style_outline(value):
@@ -457,6 +457,14 @@ TWEAK_SLIDES = [
      "style": {"mediaPad": 64.25}, "boxes": {"media": {"scale": 2.5}}},
     {"id": "tp", "kind": "demo", "title": "Placeholder", "notes": "", "media": "Clip", "style": {},
      "boxes": {"media": {"y": -720}, "title": {}}},
+    {"id": "tm", "kind": "visual", "title": "Split white panel", "sub": "Half and half", "notes": "",
+     "layout": "split-right", "mediaSrc": "assets/a.png",
+     "style": {"splitRatio": 50, "mediaBg": "#FFFFFF"}},
+    {"id": "tl", "kind": "visual", "title": "Split left panel", "notes": "",
+     "layout": "split-left", "mediaSrc": "assets/a.png",
+     "style": {"mediaBg": "#112233", "mediaPad": 32}},
+    {"id": "tn", "kind": "visual", "title": "Stack ignores mediaBg", "notes": "",
+     "mediaSrc": "assets/a.png", "style": {"mediaBg": "#ffffff"}},
 ]
 
 
@@ -582,6 +590,8 @@ class TweakTests(unittest.TestCase):
             ("style", {"align": "justify"}), ("style", {"valign": "middle"}), ("style", {"mediaFit": "fill"}),
             ("style", {"titleFont": "helvetica"}), ("style", {"titleFont": ""}), ("style", {"titleFont": 1}),
             ("style", {"titleFont": ["allo"]}), ("style", {"bodyFont": "Lyon"}), ("style", {"bodyFont": None}),
+            ("style", {"mediaBg": "#fff"}), ("style", {"mediaBg": "white"}), ("style", {"mediaBg": "ffffff"}),
+            ("style", {"mediaBg": "rgb(255,255,255)"}), ("style", {"mediaBg": 123}), ("style", {"mediaBg": None}),
             ("style", {"colour": "red"}), ("boxes", []), ("boxes", {"notes": {}}), ("boxes", {"title": 3}),
             ("boxes", {"title": {"z": 1}}), ("boxes", {"title": {"x": 1281}}), ("boxes", {"title": {"y": -721}}),
             ("boxes", {"body": {"w": 119}}), ("boxes", {"media": {"scale": 0.2}}), ("boxes", {"media": {"scale": 2.6}}),
@@ -612,6 +622,15 @@ class TweakTests(unittest.TestCase):
         self.assertIn("layout-split-right has-media align-right fit-cover theme", split)
         self.assertIn("--slide-split: 38%; --slide-media-pad: 24px;", split)
         self.assertIn('<div class="media-frame image has-box" style="--box-x: 10px; --box-scale: 1.25;">', split)
+        panel = slide_markup(by_id["tm"])
+        self.assertIn("layout-split-right has-media has-media-bg theme", panel)
+        self.assertIn("--slide-split: 50%; --slide-media-bg: #ffffff;", panel)
+        left_panel = slide_markup(by_id["tl"])
+        self.assertIn("layout-split-left has-media has-media-bg theme", left_panel)
+        self.assertIn("--slide-media-bg: #112233; --slide-media-pad: 32px;", left_panel)
+        non_split = slide_markup(by_id["tn"])
+        self.assertNotIn("has-media-bg", non_split)
+        self.assertNotIn("--slide-media-bg", non_split)
         # Dividers only take a title size and title font; their number and title can still be moved.
         divider = slide_markup(by_id["td"], 2)
         self.assertEqual(style_vars(by_id["td"]), [("--slide-title-size", "120px")])

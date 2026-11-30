@@ -1,7 +1,7 @@
 // Fine tuning for one slide: writing slide.style and slide.boxes, and the geometry behind direct manipulation in
 // focus mode. Pure (no DOM), so tests/box-snap.test.mjs can run it in Node. All coordinates are 1280x720 slide px.
 
-import { STYLE_NUMBERS, STYLE_CHOICES, BOX_KEYS, BOX_RANGES } from './slides.js';
+import { STYLE_NUMBERS, STYLE_CHOICES, STYLE_HEX, BOX_KEYS, BOX_RANGES, isHexColor } from './slides.js';
 
 export const SNAP_X = [88, 640, 1192]; // content margins and the horizontal centre
 export const SNAP_Y = [360]; // the vertical centre
@@ -25,6 +25,7 @@ export function patchStyle(slide, patch) {
     if (value == null || value === '') delete style[key];
     else if (STYLE_NUMBERS[key]) style[key] = round(clamp(Number(value), ...STYLE_NUMBERS[key]), 1);
     else if (STYLE_CHOICES[key]?.includes(value)) style[key] = value;
+    else if (STYLE_HEX.includes(key) && isHexColor(value)) style[key] = value.toLowerCase();
   }
   if (Object.keys(style).length) slide.style = style;
   else delete slide.style;

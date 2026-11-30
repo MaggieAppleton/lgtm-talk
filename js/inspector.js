@@ -1,16 +1,26 @@
 // The inspector: a docked panel that edits the selected slide's fields.
 // It never re-renders the field being typed into; other fields follow the deck.
 
-import { KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, headingFontOf, layoutOf, mediaTypeOf, textHidden } from './slides.js';
+import { KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, headingFontOf, isSplitPanel, layoutOf, mediaTypeOf, textHidden } from './slides.js';
 import { patchStyle, resetTweaks, hasTweaks } from './tweaks.js';
 import { sampleImageEdge } from './edge-colour.js';
 import { icon } from './icons.js';
 import { THEME_ROLES, THEME_ROLE_LABELS, activeTheme, defaultRole, isLegacyBackground } from './theme.js';
+import { ColourPicker } from './colour-picker.js';
 
 // Default follows the theme role. The old white and teal values still stored on some slides also read as Default.
 // The other swatches are the deck's active palette (deck.theme), refreshed by syncBackground().
 const SWATCHES = [
   { slot: '', label: 'Default' },
+  { slot: 'paper', label: 'Paper' },
+  { slot: 'ink', label: 'Ink' },
+  { slot: 'a1', label: 'Accent 1' },
+  { slot: 'a2', label: 'Accent 2' },
+  { slot: 'a3', label: 'Accent 3' },
+];
+const MEDIA_BG_SWATCHES = [
+  { slot: '', value: '', label: 'None' },
+  { slot: 'white', value: '#ffffff', label: 'White' },
   { slot: 'paper', label: 'Paper' },
   { slot: 'ink', label: 'Ink' },
   { slot: 'a1', label: 'Accent 1' },
@@ -27,8 +37,8 @@ const TWEAK_DEFAULTS = {
   titleSize: (s) => (s.kind === 'title' || s.kind === 'divider' ? cssPx('--heading-title-size', 96) : cssPx('--heading-content-size', 60)),
   subSize: (s) => (s.kind === 'title' ? cssPx('--byline-size', 22) : cssPx('--body-size', 24)),
   bodySize: () => cssPx('--body-size', 24),
-  splitRatio: (s) => (layoutOf(s) === 'split-left' ? 55 : 45),
-  mediaPad: () => 0,
+  splitRatio: (s) => (isSplitPanel(s) ? 50 : layoutOf(s) === 'split-left' ? 55 : 45),
+  mediaPad: (s) => (isSplitPanel(s) ? 48 : 0),
   align: (s) => (layoutOf(s) === 'center' ? 'center' : 'left'),
   valign: (s) => (layoutOf(s) === 'two-up' || (layoutOf(s) === 'stack' && (s.media || s.mediaSrc || s.html)) ? 'top' : 'center'),
   mediaFit: (s) => (layoutOf(s) === 'media-bleed' ? 'cover' : 'contain'),
@@ -99,7 +109,10 @@ export class Inspector {
   get slide() { return this.id ? this.store.find(this.id) : null; }
 
   show(id) {
-    if (id !== this.id) this.store.breakCoalescing();
+    if (id !== this.id) {
+      this.mediaBgPicker?.close();
+      this.store.breakCoalescing();
+    }
     this.id = id;
     this.refresh(true);
   }
@@ -296,17 +309,72 @@ export class Inspector {
       const row = h('div', { class: 'tweak-row' }, h('span', { class: 'label' }, label), group);
       this.choices[key] = { group, row };
     }
+    // Media half background for split compositions: None clears the panel; White, palette slots or ColourPicker set it.
+    this.mediaBgPicker = new ColourPicker({
+      host: document.body,
+      onInput: (hex) => this.setStyle({ mediaBg: hex.toLowerCase() }, `style:${this.id}:mediaBg`),
+      onCommit: () => this.store.breakCoalescing(),
+      onReset: () => {
+        this.store.breakCoalescing();
+        this.setStyle({ mediaBg: null });
+        this.mediaBgPicker.close();
+      },
+      onClose: () => this.mediaBgCustom?.setAttribute('aria-expanded', 'false'),
+    });
+    document.addEventListener('pointerdown', (e) => {
+      if (!this.mediaBgPicker.isOpen) return;
+      if (!this.mediaBgPicker.contains(e.target) && !this.mediaBgCustom.contains(e.target)) this.mediaBgPicker.close();
+    }, true);
+    document.addEventListener('keydown', (e) => {
+      if (!this.mediaBgPicker.isOpen || e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      this.mediaBgPicker.close({ refocus: true, cancel: true });
+    }, true);
+    this.mediaBgCustom = h('button', {
+      type: 'button', role: 'radio', class: 'swatch custom-btn', 'aria-label': 'Custom media half colour',
+      'aria-expanded': 'false', 'data-tip': 'Custom',
+      onclick: () => {
+        if (this.mediaBgPicker.isOpen) { this.mediaBgPicker.close(); return; }
+        const cur = (this.slide?.style?.mediaBg || '').toLowerCase();
+        this.mediaBgCustom.setAttribute('aria-expanded', 'true');
+        this.mediaBgPicker.open({
+          id: 'mediaBg',
+          label: 'Media half',
+          hex: cur || '#ffffff',
+          canReset: Boolean(cur),
+          anchor: this.mediaBgCustom,
+          panel: this.root,
+        });
+      },
+    });
+    this.mediaBgGroup = h('div', { class: 'swatches', role: 'radiogroup', 'aria-label': 'Media half' },
+      MEDIA_BG_SWATCHES.map((s) => h('button', {
+        type: 'button', role: 'radio', class: 'swatch',
+        'data-slot': s.slot, 'data-value': s.value || '',
+        'aria-label': s.label, 'data-tip': s.label,
+        style: s.value ? `--swatch:${s.value}` : null,
+        onclick: (e) => {
+          this.mediaBgPicker.close();
+          this.store.breakCoalescing();
+          this.setStyle({ mediaBg: e.currentTarget.dataset.value || null });
+        },
+      })),
+      this.mediaBgCustom);
+    this.mediaBgRow = h('div', { class: 'tweak-row' }, h('span', { class: 'label' }, 'Media half'), this.mediaBgGroup);
+
     // Rows in reading order: per-slide typefaces, text sizes, alignment, then the composition's split and media.
     const order = [
       this.choices.titleFont, this.choices.bodyFont,
       this.sliders.titleSize, this.sliders.subSize, this.sliders.bodySize,
       this.choices.align, this.choices.valign,
-      this.sliders.splitRatio, this.choices.mediaFit, this.sliders.mediaPad,
+      this.sliders.splitRatio, { row: this.mediaBgRow }, this.choices.mediaFit, this.sliders.mediaPad,
     ].map((r) => r.row);
     this.resetTweaksBtn = h('button', {
       type: 'button', class: 'link-btn',
       onclick: () => {
         const id = this.id;
+        this.mediaBgPicker.close();
         this.store.breakCoalescing();
         this.store.change((deck) => {
           const s = deck.slides.find((x) => x.id === id);
@@ -323,6 +391,7 @@ export class Inspector {
     const divider = s.kind === 'divider';
     const textOn = !divider && !textHidden(s);
     const layout = layoutOf(s);
+    const isSplit = !divider && (layout === 'split-right' || layout === 'split-left');
     const shown = {
       titleFont: divider || textOn,
       bodyFont: textOn,
@@ -331,7 +400,8 @@ export class Inspector {
       bodySize: textOn && Boolean(s.body),
       align: textOn,
       valign: textOn,
-      splitRatio: !divider && (layout === 'split-right' || layout === 'split-left'),
+      splitRatio: isSplit,
+      mediaBg: isSplit,
       mediaFit: !divider && Boolean(mediaTypeOf(s) || (layout === 'two-up' && mediaTypeOf(s, '2'))),
       mediaPad: !divider && Boolean(mediaTypeOf(s) || s.html || (layout === 'two-up' && mediaTypeOf(s, '2'))),
     };
@@ -354,9 +424,39 @@ export class Inspector {
         b.tabIndex = on ? 0 : -1;
       }
     }
+    this.mediaBgRow.hidden = !shown.mediaBg;
+    if (!shown.mediaBg) this.mediaBgPicker.close();
+    this.syncMediaBg();
     this.syncHeadingFont();
     this.resetTweaksBtn.hidden = !hasTweaks(s);
     this.tweaks.hidden = !Object.values(shown).some(Boolean) && !hasTweaks(s);
+  }
+
+  // Media half swatches: None, White, active palette slots, and Custom (ColourPicker).
+  syncMediaBg() {
+    const s = this.slide;
+    if (!s || !this.mediaBgGroup) return;
+    const palette = activeTheme().palette;
+    for (const b of this.mediaBgGroup.querySelectorAll('[data-slot]')) {
+      const slot = b.dataset.slot;
+      if (!slot || slot === 'white') continue;
+      const colour = palette[slot]?.toLowerCase() || '';
+      b.dataset.value = colour;
+      b.hidden = !colour;
+      b.style.setProperty('--swatch', colour);
+    }
+    const cur = (s.style?.mediaBg || '').trim().toLowerCase();
+    let matched = false;
+    for (const b of this.mediaBgGroup.querySelectorAll('[data-slot]')) {
+      const on = !b.hidden && !matched && b.dataset.value === cur;
+      matched ||= on;
+      b.setAttribute('aria-checked', String(on));
+    }
+    const isCustom = !matched && Boolean(cur);
+    this.mediaBgCustom.setAttribute('aria-checked', String(isCustom));
+    if (isCustom) this.mediaBgCustom.style.setProperty('--swatch', cur);
+    else this.mediaBgCustom.style.removeProperty('--swatch');
+    if (this.mediaBgPicker.isOpen) this.mediaBgPicker.sync({ hex: cur || '#ffffff', canReset: Boolean(cur) });
   }
 
   // Keep the Deck option's tooltip in step with the deck's current heading typeface.
@@ -569,6 +669,7 @@ export class Inspector {
     }
     this.bgCustom.setAttribute('aria-checked', String(!matched && Boolean(bg)));
     if (/^#[0-9a-f]{6}$/.test(bg)) this.bgCustom.value = bg;
+    this.syncMediaBg();
   }
 
   focusTitle() {
