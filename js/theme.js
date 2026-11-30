@@ -57,8 +57,25 @@ export function decorMarkup(theme) {
   return `<div class="theme-decor" aria-hidden="true"><div class="theme-marks">${mark}</div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>`;
 }
 
-// Hide marks that touch text, now and again once web fonts have loaded. The section must be in the document.
+const FONT_SPECS = {
+  allo: ['650 60px "Allo"', '400 24px "Allo"'],
+  lyon: ['400 60px "Lyon Text"', 'italic 400 60px "Lyon Text"', '400 24px "Lyon Text"'],
+  family: ['400 60px "Test Family"', 'italic 400 60px "Test Family"', '400 24px "Test Family"'],
+};
+
+// Hide marks that touch text, now and again once web fonts (including per-slide overrides) have loaded.
+// The section must be in the document.
 export function settleMarks(section) {
   runtime.clearMarks(section);
-  document.fonts?.ready.then(() => { if (section.isConnected) runtime.clearMarks(section); });
+  const fonts = typeof document !== 'undefined' ? document.fonts : null;
+  if (!fonts) return;
+  const rerun = () => { if (section.isConnected) runtime.clearMarks(section); };
+  fonts.ready?.then(rerun);
+  const titleFont = section.getAttribute?.('data-title-font') ?? section.dataset?.titleFont;
+  const bodyFont = section.getAttribute?.('data-body-font') ?? section.dataset?.bodyFont;
+  const faces = new Set([titleFont, bodyFont].filter((f) => FONT_SPECS[f]));
+  if (faces.size && typeof fonts.load === 'function') {
+    const specs = [...faces].flatMap((f) => FONT_SPECS[f]);
+    Promise.all(specs.map((spec) => fonts.load(spec))).then(rerun, () => {});
+  }
 }

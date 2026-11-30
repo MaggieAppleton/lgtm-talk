@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fitHeadingWeight, headingStyleOf, headingStyleVars, patchHeadingStyle, setHeadingFace } from '../js/slides.js';
+import { fitHeadingWeight, headingStyleOf, headingStyleVars, patchHeadingStyle, setHeadingFace, styleAttrs } from '../js/slides.js';
 
 test('weights fit each face', () => {
   assert.equal(fitHeadingWeight('lyon', 500), 400); // tie goes lighter
@@ -44,4 +44,18 @@ test('only valid values become custom properties', () => {
     ['--heading-weight', '700'], ['--heading-content-size', '48.3px'], ['--heading-tracking', '-0.012em'],
     ['--heading-content-leading', '1.1'], ['--heading-title-leading', '1.1'],
   ]);
+});
+
+test('per-slide styleAttrs emits valid title and body font overrides', () => {
+  assert.deepEqual(styleAttrs({ kind: 'visual', style: { titleFont: 'allo', bodyFont: 'family' } }), [
+    ['data-title-font', 'allo'],
+    ['data-body-font', 'family'],
+  ]);
+  // Dividers take titleFont only, never bodyFont.
+  assert.deepEqual(styleAttrs({ kind: 'divider', style: { titleFont: 'lyon', bodyFont: 'family' } }), [
+    ['data-title-font', 'lyon'],
+  ]);
+  // Invalid values or absent style emit nothing.
+  assert.deepEqual(styleAttrs({ kind: 'text', style: { titleFont: 'comic', bodyFont: '' } }), []);
+  assert.deepEqual(styleAttrs({ kind: 'text' }), []);
 });

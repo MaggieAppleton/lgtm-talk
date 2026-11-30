@@ -78,8 +78,25 @@ test('style patches validate choices, clamp numbers and prune; reset clears ever
   patchStyle(s, { titleSize: null, align: '', bodySize: undefined });
   assert.equal(s.style, undefined);
   patchBox(s, 'body', { x: 4 });
-  patchStyle(s, { mediaFit: 'cover' });
+  patchStyle(s, { mediaFit: 'cover', titleFont: 'allo', bodyFont: 'lyon' });
+  assert.deepEqual(s.style, { mediaFit: 'cover', titleFont: 'allo', bodyFont: 'lyon' });
   resetTweaks(s);
   assert.deepEqual(s, { id: 'a' });
+  assert.equal(hasTweaks(s), false);
+});
+
+test('per-slide titleFont and bodyFont validate, clear and prune cleanly', () => {
+  const s = { id: 'chart-1' };
+  patchStyle(s, { titleFont: 'allo', bodyFont: 'family' });
+  assert.deepEqual(s.style, { titleFont: 'allo', bodyFont: 'family' });
+  assert.equal(hasTweaks(s), true);
+  // Invalid font values are ignored.
+  patchStyle(s, { titleFont: 'helvetica', bodyFont: 'Lyon' });
+  assert.deepEqual(s.style, { titleFont: 'allo', bodyFont: 'family' });
+  // Empty string or null clears the override and prunes slide.style when empty.
+  patchStyle(s, { titleFont: '' });
+  assert.deepEqual(s.style, { bodyFont: 'family' });
+  patchStyle(s, { bodyFont: null });
+  assert.equal(s.style, undefined);
   assert.equal(hasTweaks(s), false);
 });

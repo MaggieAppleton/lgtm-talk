@@ -21,8 +21,13 @@ HEADING_FONTS = {"allo", "lyon", "family"}
 # Per-slide fine tuning. Mirrors STYLE_NUMBERS, STYLE_CHOICES and BOX_RANGES in js/slides.js.
 STYLE_NUMBERS = {"titleSize": (28, 160), "subSize": (14, 72), "bodySize": (14, 56), "splitRatio": (25, 75),
                  "mediaPad": (0, 120)}
-STYLE_CHOICES = {"align": {"left", "center", "right"}, "valign": {"top", "center", "bottom"},
-                 "mediaFit": {"contain", "cover"}}
+STYLE_CHOICES = {
+    "align": {"left", "center", "right"},
+    "valign": {"top", "center", "bottom"},
+    "mediaFit": {"contain", "cover"},
+    "titleFont": HEADING_FONTS,
+    "bodyFont": HEADING_FONTS,
+}
 BOX_KEYS = {"title", "sub", "body", "media", "media2"}
 BOX_RANGES = {"x": (-1280, 1280), "y": (-720, 720), "w": (120, 1280), "scale": (0.25, 2.5)}
 # Deck-wide heading tuning. Mirrors HEADING_STYLE_RANGES in js/slides.js; weight must be a whole number.
@@ -107,7 +112,7 @@ def validate_tweaks(slide, label):
                     low, high = STYLE_NUMBERS[key]
                     raise ValueError(f"{label} style {key} must be a number from {low} to {high}.")
             elif key in STYLE_CHOICES:
-                if value not in STYLE_CHOICES[key]:
+                if not isinstance(value, str) or value not in STYLE_CHOICES[key]:
                     raise ValueError(f"{label} style {key} must be one of {', '.join(sorted(STYLE_CHOICES[key]))}.")
             else:
                 raise ValueError(f"{label} style has an unknown setting: {str(key)[:40]}.")

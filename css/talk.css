@@ -49,6 +49,7 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
   /* Type metrics, in unscaled 1280x720 slide coordinates. See docs/typography.md. */
   --font-slide: "Allo", system-ui, sans-serif;
   --font-heading: var(--font-slide);
+  --font-body: var(--font-slide);
   --slide-pad-x: 88px;
   --slide-pad-top: 56px;
   --slide-pad-bottom: 48px;
@@ -68,6 +69,7 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
   --body-tracking: 0;
   --body-axes: "opsz" 24, "ROND" 20;
   --byline-size: 22px;           /* title slide author and team line */
+  --byline-weight: 380;
   --label-size: 20px;
   --label-weight: 400;
   --label-axes: "ROND" 20;       /* optical size left to font-optical-sizing: auto */
@@ -76,7 +78,21 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
 /* A deck's headingStyle (weight, size, tracking, leading) overrides --heading-weight, --heading-content-size,
    --heading-tracking and both heading leadings as inline custom properties on .reveal (or the editor's #app),
    beside data-heading-font, so it wins over the face defaults below. Face defaults mirror HEADING_FACES in js/slides.js. */
+/* Per-slide title font overrides (slide.style.titleFont -> data-title-font on <section>) sit on the section
+   itself, resetting inherited deck heading font and headingStyle tokens to that face's defaults while keeping size. */
+[data-title-font="allo"] {
+  --font-heading: var(--font-slide);
+  --heading-weight: 650;
+  --heading-em-weight: 300;
+  --heading-em-style: normal;
+  --heading-title-leading: 1.04;
+  --heading-content-leading: 1.08;
+  --heading-tracking: -0.012em;
+  --heading-axes: "opsz" 32, "ROND" 30;
+}
+
 /* Lyon headings: a light editorial serif; italic carries emphasis. Subtitles, body and labels stay Allo. */
+[data-title-font="lyon"],
 [data-heading-font="lyon"] {
   --font-heading: "Lyon Text", Georgia, serif;
   --heading-weight: 400;
@@ -89,6 +105,7 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
 }
 
 /* Family headings: warm Clearface-inspired serif; italic carries emphasis. Subtitles, body and labels stay Allo. */
+[data-title-font="family"],
 [data-heading-font="family"] {
   --font-heading: "Test Family", Georgia, serif;
   --heading-weight: 400;
@@ -98,6 +115,38 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
   --heading-content-leading: 1.06;
   --heading-tracking: -0.02em;
   --heading-axes: normal;
+}
+
+/* Per-slide body font overrides (slide.style.bodyFont -> data-body-font on <section>).
+   Targets slide copy (--font-body) without changing --font-slide, so inline SVG diagrams stay Allo. */
+[data-body-font="allo"] {
+  --font-body: var(--font-slide);
+  --body-weight: 400;
+  --body-leading: 1.38;
+  --body-tracking: 0;
+  --body-axes: "opsz" 24, "ROND" 20;
+  --byline-weight: 380;
+  --label-axes: "ROND" 20;
+}
+
+[data-body-font="lyon"] {
+  --font-body: "Lyon Text", Georgia, serif;
+  --body-weight: 400;
+  --body-leading: 1.42;
+  --body-tracking: 0;
+  --body-axes: normal;
+  --byline-weight: 400;
+  --label-axes: normal;
+}
+
+[data-body-font="family"] {
+  --font-body: "Test Family", Georgia, serif;
+  --body-weight: 400;
+  --body-leading: 1.42;
+  --body-tracking: 0;
+  --body-axes: normal;
+  --byline-weight: 400;
+  --label-axes: normal;
 }
 
 .reveal-viewport { background: var(--theme-paper); }
@@ -123,17 +172,17 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
 /* *phrase* emphasis: a lighter roman in Allo, the true italic in Lyon. */
 .reveal .heading-em { font-weight: var(--heading-em-weight); font-style: var(--heading-em-style); }
 
-.reveal .sub { font-size: var(--slide-sub-size, var(--body-size)); line-height: var(--body-leading); color: var(--muted); margin: 0; max-width: 44ch; }
+.reveal .sub { font-family: var(--font-body); font-size: var(--slide-sub-size, var(--body-size)); font-weight: var(--body-weight); line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes); color: var(--muted); margin: 0; max-width: 44ch; }
 /* The title slide's author and team line: quieter than a subtitle. */
-.reveal section.k-title .sub { font-size: var(--slide-sub-size, var(--byline-size)); font-weight: 380; opacity: 0.86; }
+.reveal section.k-title .sub { font-size: var(--slide-sub-size, var(--byline-size)); font-weight: var(--byline-weight, 380); opacity: 0.86; }
 
 .reveal .media { flex: 1; min-height: 0; border: 3px dashed var(--visual-edge); background: var(--visual); border-radius: 18px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; text-align: center; color: var(--theme-ink); padding: 24px; }
-.reveal .media, .reveal .media .tag { font-size: var(--label-size); font-weight: var(--label-weight); font-optical-sizing: auto; font-variation-settings: var(--label-axes); }
+.reveal .media, .reveal .media .tag { font-family: var(--font-body); font-size: var(--label-size); font-weight: var(--label-weight); font-optical-sizing: auto; font-variation-settings: var(--label-axes); }
 .reveal .media.demo { border-color: var(--demo-edge); background: var(--demo); }
 /* Faded text only, so a label mark beside the tag (css/theme.css) keeps full strength. */
 .reveal .media .tag { color: color-mix(in srgb, currentColor 75%, transparent); }
 
-.reveal section.divider .num { font-size: var(--body-size); font-weight: var(--body-weight); line-height: var(--body-leading); margin: 0; }
+.reveal section.divider .num { font-family: var(--font-body); font-size: var(--body-size); font-weight: var(--body-weight); line-height: var(--body-leading); margin: 0; }
 
 .reveal .slide-number { background: transparent; color: var(--muted); font-family: Inter, sans-serif; font-size: 14px; }
 .reveal .speaker-notes { font-family: Inter, sans-serif; }

@@ -104,6 +104,7 @@ function syncHeadingType() {
     app.style.removeProperty(prop);
   }
   for (const [prop, value] of vars) app.style.setProperty(prop, value);
+  inspector.syncHeadingFont();
   // Marks keep clear of text, and the text just changed shape: once per frame while a slider moves, and again
   // when a newly needed weight has loaded.
   const settle = () => { for (const card of canvas.cards.values()) if (card.section) settleMarks(card.section); };

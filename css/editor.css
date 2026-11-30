@@ -566,9 +566,13 @@ button { cursor: pointer; }
 
 /* Typography & layout: compact rows of label, control, value and a reset that appears once a value is set. */
 .tweak-rows { display: flex; flex-direction: column; gap: 6px; }
-.tweak-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px 20px; align-items: center; gap: 8px; min-height: 28px; }
-.tweak-row > label, .tweak-row > .label { color: var(--muted); font-weight: 500; }
+.tweak-row { display: grid; grid-template-columns: 68px minmax(0, 1fr) 44px 20px; align-items: center; gap: 8px; min-height: 28px; }
+.tweak-row > label, .tweak-row > .label { color: var(--muted); font-weight: 500; white-space: nowrap; }
 .tweak-row > .segmented { grid-column: 2 / -1; }
+.tweak-font button { padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tweak-font button[data-value="allo"] { font-family: "Allo", Inter, sans-serif; }
+.tweak-font button[data-value="lyon"] { font-family: "Lyon Text", Georgia, serif; font-weight: 400; }
+.tweak-font button[data-value="family"] { font-family: "Test Family", Georgia, serif; font-weight: 400; }
 .tweak-row input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
 .tweak-value { text-align: right; font-variant-numeric: tabular-nums; color: var(--faint); }
 .tweak-row.is-custom .tweak-value { color: var(--text); font-weight: 500; }

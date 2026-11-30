@@ -17,7 +17,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from deck import HEADING_STYLE_RANGES, ConflictError, DeckStore, migrate, validate
 from build import (LAYOUTS, box_vars, css_number, heading_style_vars, inline_diagram, is_diagram_svg, layout_classes,
-                   layout_of, render, slide_markup, style_classes, style_vars, text_hidden)
+                   layout_of, render, slide_markup, style_attrs, style_classes, style_vars, text_hidden)
 from server import SlideServer, asset_name, public_path
 from theme import resolve_deck_theme
 
@@ -197,8 +197,8 @@ class DeckTests(unittest.TestCase):
 
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTLINE_KEEP = ["class", "data-slide-id", "data-theme-role", "data-plain", "src", "alt", "title",
-                "aria-label", "role", "sandbox", "srcdoc", "controls"]
+OUTLINE_KEEP = ["class", "data-slide-id", "data-theme-role", "data-title-font", "data-body-font", "data-plain",
+                "src", "alt", "title", "aria-label", "role", "sandbox", "srcdoc", "controls"]
 
 
 STYLE_PROPS = re.compile(r"^--(slide-(title-size|sub-size|body-size|split|media-pad)|box-(x|y|w|scale))$")
@@ -446,8 +446,10 @@ TWEAK_SLIDES = [
      "style": {"splitRatio": 38, "mediaFit": "cover", "mediaPad": 24, "align": "right"},
      "boxes": {"media": {"scale": 1.255, "x": 10}}},
     {"id": "td", "kind": "divider", "title": "Part", "notes": "",
-     "style": {"titleSize": 120, "subSize": 40, "align": "center", "valign": "top"},
+     "style": {"titleSize": 120, "subSize": 40, "align": "center", "valign": "top", "titleFont": "lyon", "bodyFont": "family"},
      "boxes": {"title": {"x": 20}, "sub": {"y": 8}}},
+    {"id": "tf", "kind": "visual", "title": "Chart", "sub": "Annotations", "notes": "",
+     "style": {"titleFont": "allo", "bodyFont": "family"}},
     {"id": "t2", "kind": "visual", "title": "Two", "notes": "", "layout": "two-up", "hideText": True,
      "mediaSrc": "assets/a.png", "style": {"mediaPad": 0, "splitRatio": 60, "mediaFit": "contain"},
      "boxes": {"media": {"scale": 0.5}, "media2": {"x": -30, "y": 12.5, "w": 300}}},
@@ -578,6 +580,8 @@ class TweakTests(unittest.TestCase):
             ("style", {"titleSize": True}), ("style", {"titleSize": float("nan")}), ("style", {"subSize": 73}),
             ("style", {"bodySize": 13}), ("style", {"splitRatio": 76}), ("style", {"mediaPad": -1}),
             ("style", {"align": "justify"}), ("style", {"valign": "middle"}), ("style", {"mediaFit": "fill"}),
+            ("style", {"titleFont": "helvetica"}), ("style", {"titleFont": ""}), ("style", {"titleFont": 1}),
+            ("style", {"titleFont": ["allo"]}), ("style", {"bodyFont": "Lyon"}), ("style", {"bodyFont": None}),
             ("style", {"colour": "red"}), ("boxes", []), ("boxes", {"notes": {}}), ("boxes", {"title": 3}),
             ("boxes", {"title": {"z": 1}}), ("boxes", {"title": {"x": 1281}}), ("boxes", {"title": {"y": -721}}),
             ("boxes", {"body": {"w": 119}}), ("boxes", {"media": {"scale": 0.2}}), ("boxes", {"media": {"scale": 2.6}}),
@@ -608,12 +612,23 @@ class TweakTests(unittest.TestCase):
         self.assertIn("layout-split-right has-media align-right fit-cover theme", split)
         self.assertIn("--slide-split: 38%; --slide-media-pad: 24px;", split)
         self.assertIn('<div class="media-frame image has-box" style="--box-x: 10px; --box-scale: 1.25;">', split)
-        # Dividers only take a title size; their number and title can still be moved.
+        # Dividers only take a title size and title font; their number and title can still be moved.
         divider = slide_markup(by_id["td"], 2)
         self.assertEqual(style_vars(by_id["td"]), [("--slide-title-size", "120px")])
         self.assertEqual(style_classes(by_id["td"]), [])
+        self.assertEqual(style_attrs(by_id["td"]), [("data-title-font", "lyon")])
+        self.assertIn('data-title-font="lyon"', divider)
+        self.assertNotIn("data-body-font", divider)
         self.assertIn('<p class="num has-box" style="--box-y: 8px;">2</p>', divider)
         self.assertIn('<h2 class="has-box" style="--box-x: 20px;">', divider)
+        # Per-slide title and body font attributes appear in both slide_markup and rendered HTML.
+        fonts = slide_markup(by_id["tf"])
+        self.assertEqual(style_attrs(by_id["tf"]), [("data-title-font", "allo"), ("data-body-font", "family")])
+        self.assertIn('data-title-font="allo" data-body-font="family"', fonts)
+        page = render({"version": 2, "title": "Fonts", "headingFont": "family", "slides": [by_id["tf"], by_id["td"]]})
+        self.assertIn('data-heading-font="family"', page)
+        self.assertIn('data-title-font="allo" data-body-font="family"', page)
+        self.assertIn('data-title-font="lyon"', page)
         # A split ratio outside split layouts, and empty style or boxes, emit nothing.
         self.assertNotIn("--slide-split", slide_markup(by_id["t2"]))
         empty = slide_markup(by_id["tp"])
@@ -626,13 +641,18 @@ class TweakTests(unittest.TestCase):
 
     def test_unvalidated_strings_never_reach_css(self):
         slide = {"id": "x", "kind": "text", "title": "T", "notes": "",
-                 "style": {"titleSize": "80px;}</style><script>", "align": "left;color:red"},
+                 "style": {"titleSize": "80px;}</style><script>", "align": "left;color:red",
+                           "titleFont": '" onclick="alert(1)', "bodyFont": "comic-sans"},
                  "boxes": {"title": {"x": "1px;}", "y": float("nan"), "w": 5000, "scale": True}}}
         markup = slide_markup(slide)
         self.assertEqual(style_vars(slide), [])
         self.assertEqual(style_classes(slide), [])
+        self.assertEqual(style_attrs(slide), [])
         self.assertEqual(box_vars(slide, "title"), [])
         self.assertNotIn("script", markup)
+        self.assertNotIn("onclick", markup)
+        self.assertNotIn("data-title-font", markup)
+        self.assertNotIn("data-body-font", markup)
         self.assertNotIn("has-box", markup)
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
@@ -737,6 +757,18 @@ class HeadingStyleTests(unittest.TestCase):
                 if font != "allo":
                     self.assertEqual(tokens["--heading-em-weight"], "var(--heading-weight)")
                     self.assertTrue(all(w in face_weights(css, face) for w, _ in face["weights"]))
+        # Per-slide title font overrides match each face's own defaults; per-slide body font leaves --font-slide alone.
+        allo_override = css_block(css, '[data-title-font="allo"]')
+        for token in ("--font-heading", "--heading-weight", "--heading-em-weight", "--heading-em-style",
+                      "--heading-title-leading", "--heading-content-leading", "--heading-tracking", "--heading-axes"):
+            self.assertEqual(allo_override[token], root[token], token)
+        self.assertIn('[data-title-font="lyon"],\n[data-heading-font="lyon"] {', css)
+        self.assertIn('[data-title-font="family"],\n[data-heading-font="family"] {', css)
+        for font, expected_family in [("allo", "var(--font-slide)"), ("lyon", '"Lyon Text", Georgia, serif'),
+                                      ("family", '"Test Family", Georgia, serif')]:
+            body_override = css_block(css, f'[data-body-font="{font}"]')
+            self.assertEqual(body_override["--font-body"], expected_family)
+            self.assertNotIn("--font-slide", body_override)
 
 
 def face_weights(css, face):

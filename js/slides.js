@@ -164,7 +164,13 @@ export function layoutClasses(slide) {
 // Only validated numbers reach CSS, formatted by cssNumber(); strings are never interpolated.
 
 export const STYLE_NUMBERS = { titleSize: [28, 160], subSize: [14, 72], bodySize: [14, 56], splitRatio: [25, 75], mediaPad: [0, 120] };
-export const STYLE_CHOICES = { align: ['left', 'center', 'right'], valign: ['top', 'center', 'bottom'], mediaFit: ['contain', 'cover'] };
+export const STYLE_CHOICES = {
+  align: ['left', 'center', 'right'],
+  valign: ['top', 'center', 'bottom'],
+  mediaFit: ['contain', 'cover'],
+  titleFont: HEADING_FONTS,
+  bodyFont: HEADING_FONTS,
+};
 export const BOX_KEYS = ['title', 'sub', 'body', 'media', 'media2'];
 export const BOX_RANGES = { x: [-1280, 1280], y: [-720, 720], w: [120, 1280], scale: [0.25, 2.5] };
 const SPLITS = ['split-right', 'split-left'];
@@ -197,6 +203,16 @@ export function styleClasses(slide) {
   const st = slide.style;
   const pick = (key, prefix) => (STYLE_CHOICES[key].includes(st[key]) ? `${prefix}-${st[key]}` : null);
   return [pick('align', 'align'), pick('valign', 'valign'), hasMedia(slide) && pick('mediaFit', 'fit')].filter(Boolean);
+}
+
+// Section data attributes for per-slide font overrides. Dividers only take titleFont.
+export function styleAttrs(slide) {
+  if (!slide.style || typeof slide.style !== 'object') return [];
+  const st = slide.style;
+  const out = [];
+  if (STYLE_CHOICES.titleFont.includes(st.titleFont)) out.push(['data-title-font', st.titleFont]);
+  if (slide.kind !== 'divider' && STYLE_CHOICES.bodyFont.includes(st.bodyFont)) out.push(['data-body-font', st.bodyFont]);
+  return out;
 }
 
 // The valid part of one element's box, or null.
@@ -424,6 +440,7 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   s.dataset.slideId = slide.id;
   s.dataset.themeRole = theme.role;
   s.dataset.backgroundColor = theme.background;
+  for (const [attr, value] of styleAttrs(flat)) s.setAttribute(attr, value);
   if (theme.custom) s.style.setProperty('--slide-bg', theme.background);
   for (const [prop, value] of styleVars(flat)) s.style.setProperty(prop, value);
   // Same trusted, generated markup as build.py: background, marks and grain, under the text.

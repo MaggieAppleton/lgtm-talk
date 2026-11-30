@@ -150,6 +150,19 @@ def style_classes(slide):
     return out
 
 
+def style_attrs(slide):
+    """Per-slide font override attributes, mirroring styleAttrs() in js/slides.js."""
+    style = slide.get("style")
+    if not isinstance(style, dict):
+        return []
+    out = []
+    if style.get("titleFont") in STYLE_CHOICES["titleFont"]:
+        out.append(("data-title-font", style["titleFont"]))
+    if slide.get("kind") != "divider" and style.get("bodyFont") in STYLE_CHOICES["bodyFont"]:
+        out.append(("data-body-font", style["bodyFont"]))
+    return out
+
+
 def box_of(slide, key):
     boxes = slide.get("boxes")
     box = boxes.get(key) if isinstance(boxes, dict) else None
@@ -288,8 +301,9 @@ def slide_markup(slide, number=None, deck_theme=None):
     inline_colour = theme["custom"] and re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})", theme["background"])
     pairs = ([("--slide-bg", theme["background"])] if inline_colour else []) + style_vars(slide)
     style = f' style="{declarations(pairs)}"' if pairs else ""
+    data_attrs = "".join(f' {name}="{value}"' for name, value in style_attrs(slide))
     return (f'<section class="{" ".join(classes)}" data-slide-id="{e(slide["id"])}" data-theme-role="{theme["role"]}"'
-            f' data-background-color="{e(theme["background"])}"{style}>' + "\n".join(parts) + "</section>")
+            f' data-background-color="{e(theme["background"])}"{data_attrs}{style}>' + "\n".join(parts) + "</section>")
 
 
 def deck_theme_parts(deck):
@@ -350,10 +364,13 @@ const sections=[...document.querySelectorAll('.slides > section')];
 {theme_script}
 const deck = new Reveal({{hash:true,slideNumber:'c/t',width:1280,height:720,margin:0.06,transition:'fade',transitionSpeed:'fast',plugins:[RevealNotes]}});
 deck.initialize().then(()=>{{
-  // Keep marks clear of text, as in the editor; again once fonts have loaded.
+  // Keep marks clear of text, as in the editor; again once fonts (and any per-slide overrides) have loaded.
   const clear=()=>sections.forEach(s=>DeckThemeRuntime.clearMarks(s));
   clear();
   document.fonts&&document.fonts.ready.then(clear);
+  const faces={{allo:['650 60px "Allo"','400 24px "Allo"'],lyon:['400 60px "Lyon Text"','italic 400 60px "Lyon Text"','400 24px "Lyon Text"'],family:['400 60px "Test Family"','italic 400 60px "Test Family"','400 24px "Test Family"']}};
+  const used=[...new Set(sections.flatMap(s=>[s.dataset.titleFont,s.dataset.bodyFont]).filter(f=>faces[f]))];
+  if(used.length&&document.fonts&&document.fonts.load){{Promise.all(used.flatMap(f=>faces[f].map(spec=>document.fonts.load(spec)))).then(clear,()=>{{}});}}
 }});
 const btn=document.getElementById('notes-toggle');
 btn.addEventListener('click',()=>{{const on=!deck.getConfig().showNotes;deck.configure({{showNotes:on}});deck.layout();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Hide notes':'Show notes';}});

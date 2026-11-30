@@ -1,7 +1,7 @@
 // The inspector: a docked panel that edits the selected slide's fields.
 // It never re-renders the field being typed into; other fields follow the deck.
 
-import { KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, layoutOf, mediaTypeOf, textHidden } from './slides.js';
+import { KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, headingFontOf, layoutOf, mediaTypeOf, textHidden } from './slides.js';
 import { patchStyle, resetTweaks, hasTweaks } from './tweaks.js';
 import { sampleImageEdge } from './edge-colour.js';
 import { icon } from './icons.js';
@@ -32,6 +32,8 @@ const TWEAK_DEFAULTS = {
   align: (s) => (layoutOf(s) === 'center' ? 'center' : 'left'),
   valign: (s) => (layoutOf(s) === 'two-up' || (layoutOf(s) === 'stack' && (s.media || s.mediaSrc || s.html)) ? 'top' : 'center'),
   mediaFit: (s) => (layoutOf(s) === 'media-bleed' ? 'cover' : 'contain'),
+  titleFont: () => '',
+  bodyFont: () => '',
 };
 const SLIDERS = [
   { key: 'titleSize', label: 'Title', unit: 'px' },
@@ -40,7 +42,11 @@ const SLIDERS = [
   { key: 'splitRatio', label: 'Split', unit: '%' },
   { key: 'mediaPad', label: 'Padding', unit: 'px' },
 ];
+const FONT_LABELS = { allo: 'Allo', lyon: 'Lyon', family: 'Family' };
+const FONT_OPTIONS = [['', 'Deck'], ['allo', 'Allo'], ['lyon', 'Lyon'], ['family', 'Family']];
 const CHOICES = [
+  { key: 'titleFont', label: 'Title font', options: FONT_OPTIONS, font: true },
+  { key: 'bodyFont', label: 'Body font', options: FONT_OPTIONS, font: true },
   { key: 'align', label: 'Align', options: [['left', 'Left'], ['center', 'Center'], ['right', 'Right']] },
   { key: 'valign', label: 'Vertical', options: [['top', 'Top'], ['center', 'Middle'], ['bottom', 'Bottom']] },
   { key: 'mediaFit', label: 'Fit', options: [['contain', 'Contain'], ['cover', 'Cover']] },
@@ -261,11 +267,22 @@ export class Inspector {
       this.sliders[key] = { input, value, reset, row, unit };
       rows.push(row);
     }
-    for (const { key, label, options } of CHOICES) {
-      const group = h('div', { class: 'segmented tweak-choice', role: 'radiogroup', 'aria-label': label, style: `grid-template-columns: repeat(${options.length}, 1fr)` },
+    for (const { key, label, options, font } of CHOICES) {
+      const group = h('div', {
+        class: `segmented tweak-choice${font ? ' tweak-font' : ''}`,
+        role: 'radiogroup',
+        'aria-label': label,
+        style: `grid-template-columns: repeat(${options.length}, 1fr)`,
+      },
         options.map(([value, text]) => h('button', {
           type: 'button', role: 'radio', 'data-value': value,
-          onclick: () => { this.store.breakCoalescing(); this.chooseStyle(key, value); },
+          onclick: () => {
+            this.store.breakCoalescing();
+            const current = this.slide?.style?.[key] ?? TWEAK_DEFAULTS[key](this.slide);
+            const next = font && value && current === value ? '' : value;
+            if (next === current) return;
+            this.chooseStyle(key, next);
+          },
         }, text)));
       group.addEventListener('keydown', (e) => {
         if (!['ArrowLeft', 'ArrowRight'].includes(e.key) || !this.slide) return;
@@ -279,9 +296,13 @@ export class Inspector {
       const row = h('div', { class: 'tweak-row' }, h('span', { class: 'label' }, label), group);
       this.choices[key] = { group, row };
     }
-    // Rows in reading order: text sizes, alignment, then the composition's split and media.
-    const order = [this.sliders.titleSize, this.sliders.subSize, this.sliders.bodySize, this.choices.align, this.choices.valign,
-      this.sliders.splitRatio, this.choices.mediaFit, this.sliders.mediaPad].map((r) => r.row);
+    // Rows in reading order: per-slide typefaces, text sizes, alignment, then the composition's split and media.
+    const order = [
+      this.choices.titleFont, this.choices.bodyFont,
+      this.sliders.titleSize, this.sliders.subSize, this.sliders.bodySize,
+      this.choices.align, this.choices.valign,
+      this.sliders.splitRatio, this.choices.mediaFit, this.sliders.mediaPad,
+    ].map((r) => r.row);
     this.resetTweaksBtn = h('button', {
       type: 'button', class: 'link-btn',
       onclick: () => {
@@ -303,6 +324,8 @@ export class Inspector {
     const textOn = !divider && !textHidden(s);
     const layout = layoutOf(s);
     const shown = {
+      titleFont: divider || textOn,
+      bodyFont: textOn,
       titleSize: divider || textOn,
       subSize: textOn && Boolean(s.sub),
       bodySize: textOn && Boolean(s.body),
@@ -331,8 +354,18 @@ export class Inspector {
         b.tabIndex = on ? 0 : -1;
       }
     }
+    this.syncHeadingFont();
     this.resetTweaksBtn.hidden = !hasTweaks(s);
     this.tweaks.hidden = !Object.values(shown).some(Boolean) && !hasTweaks(s);
+  }
+
+  // Keep the Deck option's tooltip in step with the deck's current heading typeface.
+  syncHeadingFont() {
+    const deckTitle = FONT_LABELS[headingFontOf(this.store.deck)] || 'Allo';
+    const titleDeckBtn = this.choices.titleFont?.group.querySelector('[data-value=""]');
+    if (titleDeckBtn) titleDeckBtn.title = `Inherit deck title font (${deckTitle})`;
+    const bodyDeckBtn = this.choices.bodyFont?.group.querySelector('[data-value=""]');
+    if (bodyDeckBtn) bodyDeckBtn.title = 'Inherit deck body font (Allo)';
   }
 
   // One media well per slot: '' is the main image or video, '2' the second one for two-up.
