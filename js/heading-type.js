@@ -20,7 +20,7 @@ const ROLES = [
     sliders: [
       { key: 'size', label: 'Size', min: 36, max: 110, step: 1, format: (v) => `${cssNumber(v)}px` },
       { key: 'tracking', label: 'Letter spacing', min: -0.06, max: 0.06, step: 0.005, format: (v) => `${cssNumber(v, 3)}em` },
-      { key: 'leading', label: 'Line height', min: 0.85, max: 1.5, step: 0.02, format: (v) => v.toFixed(2) },
+      { key: 'leading', label: 'Line height', min: 0.85, max: 1.5, step: 0.01, format: (v) => v.toFixed(2) },
     ],
   },
   {
@@ -29,7 +29,7 @@ const ROLES = [
     sliders: [
       { key: 'size', label: 'Size', min: 14, max: 72, step: 1, format: (v) => `${cssNumber(v)}px` },
       { key: 'tracking', label: 'Letter spacing', min: -0.06, max: 0.08, step: 0.005, format: (v) => `${cssNumber(v, 3)}em` },
-      { key: 'leading', label: 'Line height', min: 0.95, max: 1.9, step: 0.02, format: (v) => v.toFixed(2) },
+      { key: 'leading', label: 'Line height', min: 0.95, max: 1.9, step: 0.01, format: (v) => v.toFixed(2) },
     ],
   },
   {
@@ -38,7 +38,7 @@ const ROLES = [
     sliders: [
       { key: 'size', label: 'Size', min: 14, max: 56, step: 1, format: (v) => `${cssNumber(v)}px` },
       { key: 'tracking', label: 'Letter spacing', min: -0.06, max: 0.08, step: 0.005, format: (v) => `${cssNumber(v, 3)}em` },
-      { key: 'leading', label: 'Line height', min: 0.95, max: 1.9, step: 0.02, format: (v) => v.toFixed(2) },
+      { key: 'leading', label: 'Line height', min: 0.95, max: 1.9, step: 0.01, format: (v) => v.toFixed(2) },
     ],
   },
 ];

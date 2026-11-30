@@ -354,12 +354,12 @@ button { cursor: pointer; }
 .type-title { font-weight: 600; }
 .type-reset { height: 24px; padding: 0 6px; margin-right: -6px; border: 0; border-radius: 6px; background: transparent; color: var(--muted); font-weight: 500; }
 .type-reset:hover { background: var(--sunk); color: var(--text); }
-.segmented.type-tabs { grid-template-columns: repeat(3, 1fr); margin-bottom: 4px; }
+.segmented.type-tabs { display: grid; width: 100%; grid-template-columns: repeat(3, 1fr); margin-bottom: 4px; }
 .segmented.type-tabs button { padding: 0 6px; white-space: nowrap; }
 .segmented.type-tabs button[aria-selected="true"] { background: #fff; color: var(--text); box-shadow: var(--shadow-1); }
 .segmented.type-tabs button.is-custom { color: var(--accent); }
-.type-fonts { grid-column: 2 / -1; grid-template-columns: repeat(3, 1fr); }
-.type-fonts button { padding: 0 4px; }
+.segmented.type-fonts { display: grid; width: 100%; grid-column: 2 / -1; grid-template-columns: repeat(3, 1fr); }
+.segmented.type-fonts button { padding: 0 4px; }
 .type-row { display: grid; grid-template-columns: 92px minmax(0, 1fr) 56px; align-items: center; gap: 4px 8px; min-height: 28px; }
 .type-row > label, .type-row > .label { color: var(--muted); font-weight: 500; white-space: nowrap; }
 .type-row input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); cursor: pointer; }
