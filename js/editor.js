@@ -1,7 +1,7 @@
 // Editor shell: wires the store, canvas and inspector together and owns the
 // top bar, save status, keyboard shortcuts, toasts, recovery and presenting.
 
-import { Store, newId, readRecovery, clearRecovery, exportJSON, uploadAsset } from './store.js';
+import { Store, newId, readRecovery, reconcileRecovery, clearRecovery, exportJSON, uploadAsset } from './store.js';
 import { Canvas } from './canvas.js';
 import { Inspector } from './inspector.js';
 import { icon } from './icons.js';
@@ -143,17 +143,36 @@ canvas.addEventListener('select', (e) => {
 canvas.addEventListener('focus', (e) => app.classList.toggle('is-focus', Boolean(e.detail.id)));
 canvas.addEventListener('file', (e) => uploadInto(e.detail.id, e.detail.file));
 
+function activeInlineSkipId() {
+  const el = document.activeElement;
+  if (!el || !el.isContentEditable || !canvas.world.contains(el)) return null;
+  const id = el.closest('.card')?.dataset.id;
+  const field = el.dataset.field;
+  const slide = id && store.find(id);
+  if (!slide || !field) return null;
+  const typed = el.innerText.replace(/\n+$/, '').replace(/\u00a0/g, ' ');
+  return (slide[field] ?? '') === typed ? id : null;
+}
+
 store.addEventListener('change', (e) => {
   const d = e.detail;
   syncDeckTheme();
   canvas.render({ skipId: d.source === 'inline' ? d.ids?.[0] : null });
   syncChrome();
 });
-store.addEventListener('replace', () => {
+store.addEventListener('replace', (e) => {
+  const d = e.detail || {};
+  const liveSync = d.source === 'remote' || d.source === 'merge';
   syncDeckTheme();
-  canvas.render();
-  inspector.show(canvas.selectedId);
+  canvas.render({ skipId: liveSync ? activeInlineSkipId() : null });
+  if (!liveSync || canvas.selectedId !== inspector.id) inspector.show(canvas.selectedId);
   syncChrome();
+});
+store.addEventListener('sync', (e) => {
+  const { kind } = e.detail || {};
+  if (kind === 'updated') toast('Updated from disk');
+  else if (kind === 'merged') toast('Synced external changes');
+  hideRecoveryBannerIfObsolete();
 });
 store.addEventListener('status', renderStatus);
 
@@ -202,6 +221,7 @@ async function reloadFromDisk() {
   try {
     await store.load();
     clearRecovery();
+    hideBanner();
     toast('Loaded the version on disk');
   } catch (err) {
     toast(`Couldn’t load: ${err.message}`);
@@ -442,6 +462,7 @@ async function boot() {
     inspector.show(null);
   }
   offerRecovery();
+  store.startPolling();
   $('viewport').focus({ preventScroll: true });
 }
 
@@ -473,27 +494,46 @@ function showLoadError(err) {
   panel.hidden = false;
 }
 
+let activeRecovery = null;
+
+function hideBanner() {
+  const banner = $('banner');
+  activeRecovery = null;
+  if (banner.hidden) return;
+  banner.classList.remove('visible');
+  setTimeout(() => { banner.hidden = true; }, 250);
+}
+
+function hideRecoveryBannerIfObsolete() {
+  if (!activeRecovery) return;
+  const remaining = reconcileRecovery(store.deck, store.revision);
+  if (!remaining) hideBanner();
+}
+
 function offerRecovery() {
-  const rec = readRecovery();
-  if (!rec?.deck?.slides) return;
-  if (JSON.stringify(rec.deck) === JSON.stringify(store.deck)) { clearRecovery(rec); return; }
+  const found = reconcileRecovery(store.deck, store.revision);
+  if (!found) return;
+  const { record: rec, mergedDeck, cleanMerge } = found;
+  activeRecovery = rec;
   const banner = $('banner');
   const text = document.createElement('span');
   const when = new Date(rec.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   text.textContent = rec.revision === store.revision
     ? `Unsaved edits from ${when} were found in this browser.`
-    : `Unsaved edits from ${when} were found, but the deck on disk has changed since.`;
+    : cleanMerge
+      ? `Unsaved edits from ${when} were found and can be merged with the latest deck on disk.`
+      : `Unsaved edits from ${when} were found, but the deck on disk has changed since.`;
   const mk = (label, cls, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = label; b.onclick = fn; return b; };
   banner.replaceChildren(text,
-    mk('Restore', 'btn primary', () => { store.restoreRecovery(rec); hide(); toast('Restored unsaved edits', { action: 'Undo', run: () => store.undo() }); }),
+    mk(cleanMerge ? 'Restore & merge' : 'Restore', 'btn primary', () => {
+      store.restoreRecovery(rec, mergedDeck);
+      hideBanner();
+      toast(cleanMerge ? 'Restored and merged unsaved edits' : 'Restored unsaved edits', { action: 'Undo', run: () => store.undo() });
+    }),
     mk('Export', 'btn', () => exportJSON(rec.deck, 'slides-recovered.json')),
-    mk('Discard', 'btn quiet', () => { clearRecovery(rec); hide(); }));
+    mk('Discard', 'btn quiet', () => { clearRecovery(rec); hideBanner(); }));
   banner.hidden = false;
   requestAnimationFrame(() => banner.classList.add('visible'));
-  function hide() {
-    banner.classList.remove('visible');
-    setTimeout(() => { banner.hidden = true; }, 250);
-  }
 }
 
 renderStatus();

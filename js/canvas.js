@@ -136,7 +136,13 @@ export class Canvas extends EventTarget {
     }
     if (this.selectedId && !live.has(this.selectedId)) this.selectedId = null;
     if (this.focusedId && !live.has(this.focusedId)) this.unfocus();
+    const prevFocused = this.focusedId ? this.cards.get(this.focusedId) : null;
+    const prevPos = prevFocused ? { x: prevFocused.x, y: prevFocused.y } : null;
     this.layout();
+    if (this.focusedId && prevPos) {
+      const curr = this.cards.get(this.focusedId);
+      if (curr && (curr.x !== prevPos.x || curr.y !== prevPos.y)) this.fitCard(this.focusedId, false);
+    }
     this.syncSelection();
     this.syncBox();
   }

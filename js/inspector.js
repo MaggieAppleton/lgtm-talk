@@ -152,7 +152,7 @@ export class Inspector {
     store.addEventListener('change', (e) => {
       if (!e.detail.ids || e.detail.ids.includes(this.id) || e.detail.reorder) this.refresh();
     });
-    store.addEventListener('replace', () => this.refresh());
+    store.addEventListener('replace', (e) => this.refresh(e.detail?.source === 'remote'));
   }
 
   get slide() { return this.id ? this.store.find(this.id) : null; }
@@ -772,7 +772,7 @@ export class Inspector {
     this.wells[2].field.hidden = layout !== 'two-up';
     for (const [slot, w] of Object.entries(this.wells)) {
       const src = s[`mediaSrc${slot}`] || '';
-      if (document.activeElement !== w.srcInput || force) w.srcInput.value = src;
+      if ((document.activeElement !== w.srcInput || force) && w.srcInput.value !== src) w.srcInput.value = src;
       if (force) { w.srcError.hidden = true; this.setUploadState('', slot); }
       w.removeBtn.hidden = !src;
       w.uploadBtn.lastChild.textContent = src ? 'Replace' : 'Upload';
@@ -797,8 +797,9 @@ export class Inspector {
     const run = animateRunAt(this.store.slides, i);
     this.morphPrev.checked = Boolean(run?.linkedFromPrev);
     this.morphPrev.disabled = i <= 0;
-    if (document.activeElement !== this.animateInput || force) {
-      this.animateInput.value = animateOf(s) || '';
+    const animateVal = animateOf(s) || '';
+    if ((document.activeElement !== this.animateInput || force) && this.animateInput.value !== animateVal) {
+      this.animateInput.value = animateVal;
     }
     if (run && run.length > 1) {
       this.morphBadge.textContent = `Stage ${run.stage} of ${run.length}`;

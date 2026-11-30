@@ -966,13 +966,26 @@ class HttpTests(unittest.TestCase):
         status, raw = self.request("GET", "/api/deck")
         self.assertEqual(status, 200)
         payload = json.loads(raw)
+        rev_status, rev_raw = self.request("GET", "/api/deck/revision")
+        self.assertEqual(rev_status, 200)
+        self.assertEqual(json.loads(rev_raw), {"revision": payload["revision"]})
         payload["deck"]["slides"].reverse()
         status, raw = self.request("PUT", "/api/deck", json.dumps(payload))
         self.assertEqual(status, 200)
-        self.assertEqual(json.loads(raw)["deck"]["slides"][0]["id"], "two")
-        self.assertEqual(self.request("PUT", "/api/deck", json.dumps(payload))[0], 409)
+        saved = json.loads(raw)
+        self.assertEqual(saved["deck"]["slides"][0]["id"], "two")
+        rev_status, rev_raw = self.request("GET", "/api/deck/revision")
+        self.assertEqual(rev_status, 200)
+        self.assertEqual(json.loads(rev_raw), {"revision": saved["revision"]})
+        conflict_status, conflict_raw = self.request("PUT", "/api/deck", json.dumps(payload))
+        self.assertEqual(conflict_status, 409)
+        conflict_body = json.loads(conflict_raw)
+        self.assertEqual(conflict_body["revision"], saved["revision"])
+        self.assertEqual(conflict_body["deck"]["slides"][0]["id"], "two")
         self.assertEqual(self.request("PUT", "/api/deck", json.dumps(payload),
                                       {"Origin": "https://example.com"})[0], 403)
+        self.assertEqual(self.request("GET", "/api/deck/revision",
+                                      headers={"Host": "evil.example:8766"})[0], 403)
         self.assertEqual(self.request("GET", "/.git/config")[0], 404)
 
     def test_asset_upload_and_root_route(self):

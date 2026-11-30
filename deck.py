@@ -236,9 +236,10 @@ def atomic_write(path, content):
 
 
 class ConflictError(Exception):
-    def __init__(self, revision):
+    def __init__(self, revision, deck=None):
         super().__init__("The deck changed elsewhere. Reload before saving again; export your edits first.")
         self.revision = revision
+        self.deck = deck
 
 
 class DeckStore:
@@ -246,6 +247,10 @@ class DeckStore:
         self.root = Path(root).resolve()
         self.path = self.root / "slides.json"
         self.lock = threading.RLock()
+
+    def revision(self):
+        with self.lock:
+            return hashlib.sha256(self.path.read_bytes()).hexdigest()
 
     def read(self):
         with self.lock:
@@ -262,7 +267,7 @@ class DeckStore:
         with self.lock:
             current = self.read()
             if revision != current["revision"]:
-                raise ConflictError(current["revision"])
+                raise ConflictError(current["revision"], current["deck"])
             output = self.root / "index.html"
             old_page = output.read_bytes() if output.exists() else None
             # The source is the commit point. Roll back generated HTML if it fails.

@@ -1,7 +1,10 @@
 // Deck state, history and persistence.
 // - Every change goes through change(), which records undo history and schedules a save.
 // - Saves are serialised: one PUT in flight; edits made meanwhile trigger another save.
+// - External disk edits are detected via lightweight revision polling and 3-way merged.
 // - Every change is mirrored to localStorage so a failed save never loses work.
+
+import { mergeDecks, deepEqual, changedSlideIds } from './merge.js';
 
 const LEGACY_RECOVERY_KEY = 'lgtm-deck-recovery';
 const RECOVERY_PREFIX = `${LEGACY_RECOVERY_KEY}:`;
@@ -11,6 +14,9 @@ const LEASE_MS = 20000;
 const SAVE_DELAY = 700;
 const COALESCE_MS = 1200;
 const HISTORY_LIMIT = 200;
+const POLL_INTERVAL_MS = 1500;
+const SILENT_RETRY_MS = 600;
+const MAX_MERGE_RETRIES = 3;
 
 const randomId = () => globalThis.crypto?.randomUUID?.() || `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 const pageId = randomId();
@@ -77,23 +83,51 @@ export function newId(slides) {
   return id;
 }
 
-export function readRecovery() {
+export function readRecoveries() {
+  const results = [];
   const own = readJSON(recoveryKey);
-  if (own?.deck?.slides) return { ...own, recoveryKey };
-  const records = [];
+  if (own?.deck?.slides) results.push({ ...own, recoveryKey });
+  const others = [];
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
+      if (key === recoveryKey) continue;
       if (key !== LEGACY_RECOVERY_KEY && !key?.startsWith(RECOVERY_PREFIX)) continue;
       if (key !== LEGACY_RECOVERY_KEY) {
         const active = readJSON(ACTIVE_PREFIX + key.slice(RECOVERY_PREFIX.length));
         if (active && Date.now() - active.at < LEASE_MS) continue;
       }
       const record = readJSON(key);
-      if (record?.deck?.slides) records.push({ ...record, recoveryKey: key });
+      if (record?.deck?.slides) others.push({ ...record, recoveryKey: key });
     }
   } catch { /* storage unavailable */ }
-  return records.sort((a, b) => b.at - a.at)[0] || null;
+  others.sort((a, b) => b.at - a.at);
+  return [...results, ...others];
+}
+
+export function readRecovery() {
+  return readRecoveries()[0] || null;
+}
+
+export function reconcileRecovery(diskDeck, diskRevision) {
+  for (const record of readRecoveries()) {
+    if (deepEqual(record.deck, diskDeck)) {
+      clearRecovery(record);
+      continue;
+    }
+    if (record.revision !== diskRevision && record.baseDeck) {
+      const merged = mergeDecks(record.baseDeck, record.deck, diskDeck);
+      if (merged.ok) {
+        if (!merged.changedFromRemote) {
+          clearRecovery(record);
+          continue;
+        }
+        return { record, mergedDeck: merged.deck, cleanMerge: true };
+      }
+    }
+    return { record, mergedDeck: null, cleanMerge: false };
+  }
+  return null;
 }
 
 export function clearRecovery(record) {
@@ -139,7 +173,10 @@ export class Store extends EventTarget {
   constructor() {
     super();
     this.deck = null;
+    this.baseDeck = null;
     this.revision = null;
+    this.conflictRevision = null;
+    this.conflicts = null;
     this.undoStack = [];
     this.redoStack = [];
     this.lastKey = null;
@@ -152,18 +189,30 @@ export class Store extends EventTarget {
     this.inFlight = null;
     this.timer = null;
     this.retryDelay = 0;
+    this.silentRetryMs = SILENT_RETRY_MS;
+    this.silentRetryDone = false;
+    this.pollIntervalMs = POLL_INTERVAL_MS;
+    this.pollTimer = null;
+    this.pollCleanup = null;
+    this.syncing = false;
   }
 
   async load() {
     const { deck, revision } = await api('/api/deck');
     if (!deck || !Array.isArray(deck.slides)) throw new ApiError('The server sent a deck without slides.', 500);
     this.deck = deck;
+    this.baseDeck = structuredClone(deck);
     this.revision = revision;
+    this.conflictRevision = null;
+    this.conflicts = null;
+    this.error = null;
+    this.retryDelay = 0;
+    this.silentRetryDone = false;
     this.undoStack = [];
     this.redoStack = [];
     this.version = this.savedVersion = 0;
     this.setStatus('saved');
-    this.emit('replace');
+    this.emit('replace', { source: 'load' });
     return deck;
   }
 
@@ -223,9 +272,124 @@ export class Store extends EventTarget {
     this.emit('replace');
   }
 
-  restoreRecovery(record) {
-    this.replaceDeck(structuredClone(record.deck));
+  restoreRecovery(record, deckOverride = null) {
+    this.replaceDeck(structuredClone(deckOverride || record.deck));
     if (record.recoveryKey !== recoveryKey) clearRecovery(record);
+  }
+
+  // --- live sync & 3-way merge ------------------------------------------------
+
+  startPolling({ intervalMs = this.pollIntervalMs } = {}) {
+    this.stopPolling();
+    this.pollIntervalMs = intervalMs;
+    const tick = () => {
+      if (typeof document === 'undefined' || document.visibilityState === 'visible') {
+        this.checkRemote();
+      }
+    };
+    this.pollTimer = setInterval(tick, intervalMs);
+    this.pollTimer.unref?.();
+    if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+      const onFocus = () => this.checkRemote();
+      const onVis = () => { if (document.visibilityState === 'visible') this.checkRemote(); };
+      window.addEventListener('focus', onFocus);
+      document.addEventListener('visibilitychange', onVis);
+      this.pollCleanup = () => {
+        window.removeEventListener('focus', onFocus);
+        document.removeEventListener('visibilitychange', onVis);
+      };
+    }
+  }
+
+  stopPolling() {
+    clearInterval(this.pollTimer);
+    this.pollTimer = null;
+    this.pollCleanup?.();
+    this.pollCleanup = null;
+  }
+
+  async checkRemote() {
+    if (!this.deck || !this.revision || this.inFlight || this.syncing || this.status === 'conflict') return false;
+    this.syncing = true;
+    let outcome = null;
+    try {
+      const rev = await api('/api/deck/revision');
+      if (!rev?.revision || rev.revision === this.revision) return false;
+      if (this.inFlight || this.status === 'conflict') return false;
+      const remote = await api('/api/deck');
+      if (!remote?.deck || !Array.isArray(remote.deck.slides) || !remote.revision) return false;
+      if (this.inFlight || this.status === 'conflict' || remote.revision === this.revision) return false;
+      outcome = this.applyRemote(remote.deck, remote.revision);
+    } catch {
+      return false;
+    } finally {
+      this.syncing = false;
+    }
+    if (outcome?.ok && outcome.needsSave) {
+      await this.save();
+    }
+    return Boolean(outcome?.ok);
+  }
+
+  applyRemote(remoteDeck, remoteRevision) {
+    if (!this.dirty) {
+      if (deepEqual(this.deck, remoteDeck)) {
+        this.revision = remoteRevision;
+        this.baseDeck = structuredClone(remoteDeck);
+        clearRecovery();
+        return { ok: true, kind: 'noop', needsSave: false };
+      }
+      const changedIds = changedSlideIds(this.deck, remoteDeck);
+      this.deck = structuredClone(remoteDeck);
+      this.baseDeck = structuredClone(remoteDeck);
+      this.revision = remoteRevision;
+      this.conflictRevision = null;
+      this.conflicts = null;
+      this.error = null;
+      clearRecovery();
+      this.setStatus('saved');
+      this.emit('replace', { source: 'remote', merged: false, changedIds });
+      this.emit('sync', { kind: 'updated' });
+      return { ok: true, kind: 'updated', needsSave: false };
+    }
+
+    const result = mergeDecks(this.baseDeck, this.deck, remoteDeck);
+    if (!result.ok) {
+      this.conflictRevision = remoteRevision;
+      this.conflicts = result.conflicts;
+      this.error = new ApiError(
+        'The deck changed elsewhere. Reload before saving again; export your edits first.',
+        409,
+        { revision: remoteRevision, conflicts: result.conflicts },
+      );
+      this.setStatus('conflict');
+      return { ok: false, kind: 'conflict', conflicts: result.conflicts };
+    }
+
+    const changedIds = changedSlideIds(this.deck, result.deck);
+    this.deck = result.deck;
+    this.baseDeck = structuredClone(remoteDeck);
+    this.revision = remoteRevision;
+    this.conflictRevision = null;
+    this.conflicts = null;
+    this.error = null;
+
+    if (!result.changedFromRemote) {
+      this.savedVersion = this.version;
+      this.retryDelay = 0;
+      this.silentRetryDone = false;
+      clearRecovery();
+      this.setStatus('saved');
+      this.emit('replace', { source: 'merge', merged: true, changedIds });
+      this.emit('sync', { kind: 'merged', saved: true });
+      return { ok: true, kind: 'merged', needsSave: false };
+    }
+
+    this.writeRecovery();
+    if (this.status === 'conflict') this.setStatus('pending');
+    this.emit('replace', { source: 'merge', merged: true, changedIds });
+    this.emit('sync', { kind: 'merged', saved: false });
+    return { ok: true, kind: 'merged', needsSave: true };
   }
 
   // --- persistence ------------------------------------------------------------
@@ -238,9 +402,21 @@ export class Store extends EventTarget {
   }
 
   writeRecovery() {
+    const payload = {
+      deck: this.deck,
+      baseDeck: this.baseDeck,
+      revision: this.revision,
+      at: Date.now(),
+      token: randomId(),
+    };
     try {
-      localStorage.setItem(recoveryKey, JSON.stringify({ deck: this.deck, revision: this.revision, at: Date.now(), token: randomId() }));
-    } catch { /* storage full or blocked: the server save still runs */ }
+      localStorage.setItem(recoveryKey, JSON.stringify(payload));
+    } catch {
+      try {
+        delete payload.baseDeck;
+        localStorage.setItem(recoveryKey, JSON.stringify(payload));
+      } catch { /* storage full or blocked: the server save still runs */ }
+    }
   }
 
   schedule(delay) {
@@ -255,44 +431,73 @@ export class Store extends EventTarget {
     clearTimeout(this.timer);
     if (this.inFlight) return this.inFlight;
     if (!this.dirty || this.status === 'conflict') return;
-    const version = this.version;
-    const deck = JSON.parse(JSON.stringify(this.deck));
-    const body = JSON.stringify({ deck, revision: this.revision });
-    const useKeepalive = keepalive && new TextEncoder().encode(body).length <= 60 * 1024;
     this.setStatus('saving');
+    let scheduledRetry = false;
     this.inFlight = (async () => {
       try {
-        const res = await api('/api/deck', {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body,
-          ...(useKeepalive ? { keepalive: true } : {}),
-        });
-        this.revision = res.revision;
-        this.savedVersion = version;
-        this.retryDelay = 0;
-        this.error = null;
-        if (!this.dirty) {
-          clearRecovery();
-          this.setStatus('saved');
-        } else this.writeRecovery(); // the next save must use this new revision
-      } catch (err) {
-        this.error = err;
-        if (err.status === 409) {
-          this.conflictRevision = err.body?.revision || null;
-          this.setStatus('conflict');
-        } else {
-          this.setStatus('error');
-          // Network trouble retries on its own; a rejected deck waits for an edit or Retry.
-          if (err.status === 0 || err.status >= 500) {
-            this.retryDelay = Math.min(30000, (this.retryDelay || 1000) * 2);
-            this.schedule(this.retryDelay);
+        for (let attempt = 0; attempt <= MAX_MERGE_RETRIES; attempt++) {
+          const version = this.version;
+          const sentDeck = JSON.parse(JSON.stringify(this.deck));
+          const body = JSON.stringify({ deck: sentDeck, revision: this.revision });
+          const useKeepalive = keepalive && new TextEncoder().encode(body).length <= 60 * 1024;
+          try {
+            const res = await api('/api/deck', {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body,
+              ...(useKeepalive ? { keepalive: true } : {}),
+            });
+            this.revision = res.revision;
+            this.baseDeck = sentDeck;
+            this.savedVersion = version;
+            this.retryDelay = 0;
+            this.silentRetryDone = false;
+            this.error = null;
+            this.conflictRevision = null;
+            this.conflicts = null;
+            if (!this.dirty) {
+              clearRecovery();
+              this.setStatus('saved');
+            } else this.writeRecovery(); // the next save must use this new revision
+            break;
+          } catch (err) {
+            this.error = err;
+            if (err.status === 409) {
+              const remoteDeck = err.body?.deck;
+              const remoteRevision = err.body?.revision;
+              if (remoteDeck && Array.isArray(remoteDeck.slides) && remoteRevision && attempt < MAX_MERGE_RETRIES) {
+                const outcome = this.applyRemote(remoteDeck, remoteRevision);
+                if (outcome.ok) {
+                  if (!outcome.needsSave) break;
+                  continue; // immediately retry PUT with the merged deck & new revision
+                }
+                break; // true conflict already recorded by applyRemote
+              }
+              this.conflictRevision = remoteRevision || null;
+              this.setStatus('conflict');
+              break;
+            }
+            if (err.status === 0 && !this.silentRetryDone) {
+              // Brief server restart gap: wait one short silent retry before showing red Not saved.
+              this.silentRetryDone = true;
+              scheduledRetry = true;
+              this.schedule(this.silentRetryMs);
+              break;
+            }
+            this.setStatus('error');
+            // Network trouble retries on its own; a rejected deck waits for an edit or Retry.
+            if (err.status === 0 || err.status >= 500) {
+              this.retryDelay = Math.min(30000, (this.retryDelay || 1000) * 2);
+              scheduledRetry = true;
+              this.schedule(this.retryDelay);
+            }
+            break;
           }
         }
       } finally {
         this.inFlight = null;
       }
-      if (this.dirty && (this.status === 'saved' || this.status === 'saving')) {
+      if (!scheduledRetry && this.dirty && (this.status === 'saved' || this.status === 'saving')) {
         this.setStatus('saving');
         return this.save();
       }
@@ -312,6 +517,7 @@ export class Store extends EventTarget {
   }
 
   retry() {
+    this.silentRetryDone = false;
     if (this.status === 'error') this.setStatus('pending');
     return this.save();
   }
@@ -320,6 +526,9 @@ export class Store extends EventTarget {
   async overwrite() {
     if (this.conflictRevision) this.revision = this.conflictRevision;
     else this.revision = (await api('/api/deck')).revision;
+    this.conflictRevision = null;
+    this.conflicts = null;
+    this.silentRetryDone = false;
     this.setStatus('pending');
     if (!this.dirty) this.version++;
     return this.save();

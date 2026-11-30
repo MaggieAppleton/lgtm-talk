@@ -1,6 +1,5 @@
 import test, { afterEach, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
 
 class MemoryStorage {
   data = new Map();
@@ -11,7 +10,7 @@ class MemoryStorage {
   removeItem(key) { this.data.delete(key); }
 }
 
-const source = await readFile(new URL('../js/store.js', import.meta.url), 'utf8');
+const storeUrl = new URL('../js/store.js', import.meta.url);
 let imported = 0;
 const stores = [];
 const fixture = () => ({ version: 2, title: 'Talk', slides: [{ id: 'one', kind: 'text', title: 'One', notes: '' }] });
@@ -24,7 +23,7 @@ const deferred = () => {
 
 async function tab(session = new MemoryStorage()) {
   globalThis.sessionStorage = session;
-  const mod = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}#${++imported}`);
+  const mod = await import(`${storeUrl.href}?tab=${++imported}`);
   const store = new mod.Store();
   stores.push(store);
   await store.load();
@@ -36,7 +35,10 @@ beforeEach(() => {
   globalThis.fetch = async () => response({ deck: fixture(), revision: 'r0' });
 });
 afterEach(() => {
-  for (const store of stores.splice(0)) clearTimeout(store.timer);
+  for (const store of stores.splice(0)) {
+    clearTimeout(store.timer);
+    store.stopPolling();
+  }
 });
 
 test('coalesced typing is one undo step; redo preserves the completed edit', async () => {
@@ -182,4 +184,268 @@ test('flush rejects rather than silently returning when edits never settle', asy
   await assert.rejects(store.flush(), /still being saved/);
   assert.equal(attempts, 5);
   assert.equal(store.dirty, true);
+});
+
+test('checkRemote silently updates clean deck when disk revision changes', async () => {
+  const { store, readRecovery } = await tab();
+  const remoteDeck = fixture();
+  remoteDeck.slides[0].sub = 'Updated by agent';
+  const events = [];
+  store.addEventListener('sync', (e) => events.push(e.detail));
+  store.addEventListener('replace', (e) => events.push({ replace: e.detail.source }));
+
+  globalThis.fetch = async (url) => {
+    if (url === '/api/deck/revision') return response({ revision: 'r1' });
+    if (url === '/api/deck') return response({ deck: remoteDeck, revision: 'r1' });
+    throw new Error(`Unexpected fetch ${url}`);
+  };
+
+  const synced = await store.checkRemote();
+  assert.equal(synced, true);
+  assert.equal(store.revision, 'r1');
+  assert.equal(store.slides[0].sub, 'Updated by agent');
+  assert.equal(store.status, 'saved');
+  assert.equal(store.dirty, false);
+  assert.equal(readRecovery(), null);
+  assert.deepEqual(events, [{ replace: 'remote' }, { kind: 'updated' }]);
+});
+
+test('checkRemote updates revision silently with no sync toast when disk bytes differ but JSON is equal', async () => {
+  const { store } = await tab();
+  const events = [];
+  store.addEventListener('sync', (e) => events.push(e.detail));
+
+  globalThis.fetch = async (url) => {
+    if (url === '/api/deck/revision') return response({ revision: 'r1-reformatted' });
+    if (url === '/api/deck') return response({ deck: fixture(), revision: 'r1-reformatted' });
+    throw new Error(`Unexpected fetch ${url}`);
+  };
+
+  await store.checkRemote();
+  assert.equal(store.revision, 'r1-reformatted');
+  assert.deepEqual(events, []);
+});
+
+test('PUT 409 with disjoint remote deck auto-merges and retries save without flashing conflict', async () => {
+  const twoSlides = () => ({
+    version: 2,
+    title: 'Talk',
+    slides: [
+      { id: 'one', kind: 'text', title: 'One', notes: '' },
+      { id: 'two', kind: 'visual', title: 'Two', notes: '' },
+    ],
+  });
+  globalThis.fetch = async () => response({ deck: twoSlides(), revision: 'r0' });
+  const { store, readRecovery } = await tab();
+
+  const statuses = [];
+  const syncs = [];
+  store.addEventListener('status', () => statuses.push(store.status));
+  store.addEventListener('sync', (e) => syncs.push(e.detail));
+
+  // Local edits slide 2 notes
+  store.change((d) => { d.slides[1].notes = 'Maggie notes'; });
+
+  // Meanwhile an agent updated slide 1 subtitle and inserted slide 3 on disk
+  const remoteDeck = twoSlides();
+  remoteDeck.slides[0].sub = 'Agent subtitle';
+  remoteDeck.slides.push({ id: 'three', kind: 'visual', title: 'Stage 2', notes: '' });
+
+  const puts = [];
+  globalThis.fetch = async (_, options) => {
+    const body = JSON.parse(options.body);
+    puts.push(body);
+    if (puts.length === 1) {
+      return response({ error: 'Changed on disk', revision: 'r-agent', deck: remoteDeck }, 409);
+    }
+    return response({ deck: body.deck, revision: 'r-merged' }, 200);
+  };
+
+  await store.save();
+  assert.equal(puts.length, 2);
+  assert.equal(puts[1].revision, 'r-agent');
+  assert.equal(puts[1].deck.slides.length, 3);
+  assert.equal(puts[1].deck.slides[0].sub, 'Agent subtitle');
+  assert.equal(puts[1].deck.slides[1].notes, 'Maggie notes');
+  assert.equal(puts[1].deck.slides[2].id, 'three');
+  assert.equal(store.status, 'saved');
+  assert.equal(store.revision, 'r-merged');
+  assert.equal(store.dirty, false);
+  assert.equal(readRecovery(), null);
+  assert.equal(statuses.includes('conflict'), false);
+  assert.deepEqual(syncs, [{ kind: 'merged', saved: false }]);
+});
+
+test('PUT 409 with same-field collision still enters conflict with conflict details', async () => {
+  const { store } = await tab();
+  store.change((d) => { d.slides[0].title = 'Maggie title'; });
+
+  const remoteDeck = fixture();
+  remoteDeck.slides[0].title = 'Agent title';
+
+  globalThis.fetch = async () => response({ error: 'Changed on disk', revision: 'r-agent', deck: remoteDeck }, 409);
+
+  await store.save();
+  assert.equal(store.status, 'conflict');
+  assert.equal(store.conflictRevision, 'r-agent');
+  assert.equal(store.conflicts.length, 1);
+  assert.equal(store.conflicts[0].path, 'slides[one].title');
+});
+
+test('checkRemote while dirty merges disjoint changes and immediately saves', async () => {
+  const { store } = await tab();
+  store.change((d) => { d.slides[0].notes = 'Local note'; });
+  clearTimeout(store.timer);
+
+  const remoteDeck = fixture();
+  remoteDeck.slides[0].sub = 'Remote sub';
+
+  const calls = [];
+  globalThis.fetch = async (url, options = {}) => {
+    calls.push({ url, method: options.method || 'GET' });
+    if (url === '/api/deck/revision') return response({ revision: 'r-remote' });
+    if (url === '/api/deck' && (options.method || 'GET') === 'GET') {
+      return response({ deck: remoteDeck, revision: 'r-remote' });
+    }
+    if (url === '/api/deck' && options.method === 'PUT') {
+      const body = JSON.parse(options.body);
+      assert.equal(body.revision, 'r-remote');
+      assert.equal(body.deck.slides[0].notes, 'Local note');
+      assert.equal(body.deck.slides[0].sub, 'Remote sub');
+      return response({ deck: body.deck, revision: 'r-saved' });
+    }
+    throw new Error(`Unexpected ${url}`);
+  };
+
+  await store.checkRemote();
+  assert.equal(store.status, 'saved');
+  assert.equal(store.revision, 'r-saved');
+  assert.equal(store.slides[0].notes, 'Local note');
+  assert.equal(store.slides[0].sub, 'Remote sub');
+  assert.equal(calls.filter((c) => c.method === 'PUT').length, 1);
+});
+
+test('brief server restart (single status 0 error) retries silently before flashing error', async () => {
+  const { store } = await tab();
+  store.silentRetryMs = 20;
+  const statuses = [];
+  store.addEventListener('status', () => statuses.push(store.status));
+
+  store.change((d) => { d.title = 'During restart'; });
+
+  let attempts = 0;
+  globalThis.fetch = async () => {
+    attempts++;
+    if (attempts === 1) throw new TypeError('Failed to fetch');
+    return response({ revision: 'r1' });
+  };
+
+  await store.save();
+  // First network error kept status out of 'error' and scheduled a silent retry.
+  assert.equal(statuses.includes('error'), false);
+  assert.equal(store.status, 'saving');
+
+  await new Promise((resolve) => setTimeout(resolve, 60));
+  assert.equal(attempts, 2);
+  assert.equal(store.status, 'saved');
+  assert.equal(statuses.includes('error'), false);
+});
+
+test('persistent network outage transitions to error after silent retry fails', async () => {
+  const { store } = await tab();
+  store.silentRetryMs = 15;
+  store.change((d) => { d.title = 'Offline edit'; });
+
+  globalThis.fetch = async () => { throw new TypeError('Failed to fetch'); };
+
+  await store.save();
+  assert.equal(store.status, 'saving');
+  await new Promise((resolve) => setTimeout(resolve, 40));
+  assert.equal(store.status, 'error');
+});
+
+test('reconcileRecovery silently clears recovery when all local edits are already on disk', async () => {
+  const base = fixture();
+  const local = structuredClone(base);
+  local.slides[0].notes = 'Already landed';
+
+  const disk = structuredClone(local);
+  disk.slides[0].sub = 'Agent added sub later';
+
+  const { reconcileRecovery, readRecovery } = await tab();
+  const key = 'lgtm-deck-recovery:old-tab';
+  localStorage.setItem(key, JSON.stringify({
+    deck: local,
+    baseDeck: base,
+    revision: 'r0',
+    at: Date.now() - 5000,
+    token: 'tok1',
+  }));
+
+  assert.equal(reconcileRecovery(disk, 'r-agent'), null);
+  assert.equal(localStorage.getItem(key), null);
+  assert.equal(readRecovery(), null);
+});
+
+test('PUT 409 while further local edits arrive preserves both in-flight edits and remote edits', async () => {
+  const twoSlides = () => ({
+    version: 2,
+    title: 'Talk',
+    slides: [
+      { id: 'one', kind: 'text', title: 'One', notes: '' },
+      { id: 'two', kind: 'visual', title: 'Two', notes: '' },
+    ],
+  });
+  globalThis.fetch = async () => response({ deck: twoSlides(), revision: 'r0' });
+  const { store } = await tab();
+
+  const first = deferred();
+  const puts = [];
+  globalThis.fetch = async (_, options) => {
+    const body = JSON.parse(options.body);
+    puts.push(body);
+    if (puts.length === 1) return first.promise;
+    return response({ deck: body.deck, revision: 'r-final' }, 200);
+  };
+
+  store.change((d) => { d.slides[1].notes = 'First draft'; });
+  const saving = store.save();
+  // User keeps typing while the first PUT is in flight
+  store.change((d) => { d.slides[1].notes = 'First draft + more typing'; });
+
+  const remoteDeck = twoSlides();
+  remoteDeck.slides[0].sub = 'Agent edit on slide 1';
+  first.resolve(response({ error: 'Changed on disk', revision: 'r-agent', deck: remoteDeck }, 409));
+
+  await saving;
+  assert.equal(puts.length, 2);
+  assert.equal(puts[1].deck.slides[0].sub, 'Agent edit on slide 1');
+  assert.equal(puts[1].deck.slides[1].notes, 'First draft + more typing');
+  assert.equal(store.status, 'saved');
+  assert.equal(store.dirty, false);
+});
+
+test('reconcileRecovery produces a clean merged deck when unsaved edits coexist with disk changes', async () => {
+  const base = fixture();
+  const local = structuredClone(base);
+  local.slides[0].notes = 'Unsaved local note';
+
+  const disk = structuredClone(base);
+  disk.slides[0].sub = 'Agent added sub';
+
+  const { reconcileRecovery } = await tab();
+  const key = 'lgtm-deck-recovery:old-tab';
+  localStorage.setItem(key, JSON.stringify({
+    deck: local,
+    baseDeck: base,
+    revision: 'r0',
+    at: Date.now() - 5000,
+    token: 'tok2',
+  }));
+
+  const found = reconcileRecovery(disk, 'r-agent');
+  assert.ok(found);
+  assert.equal(found.cleanMerge, true);
+  assert.equal(found.mergedDeck.slides[0].notes, 'Unsaved local note');
+  assert.equal(found.mergedDeck.slides[0].sub, 'Agent added sub');
 });

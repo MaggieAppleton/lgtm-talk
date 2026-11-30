@@ -117,11 +117,23 @@ class SlideHandler(SimpleHTTPRequestHandler):
             raise ValueError("The upload was incomplete. Please try again.")
         return body
 
+    def log_request(self, code="-", size="-"):
+        if code == 200 and urlsplit(self.path).path == "/api/deck/revision":
+            return
+        super().log_request(code, size)
+
     def do_GET(self):
         if not self.valid_host():
             self.json_response(403, {"error": "This server accepts local requests only."})
             return
-        if urlsplit(self.path).path == "/api/deck":
+        request_path = urlsplit(self.path).path
+        if request_path == "/api/deck/revision":
+            try:
+                self.json_response(200, {"revision": self.server.store.revision()})
+            except OSError as error:
+                self.json_response(500, {"error": str(error)})
+            return
+        if request_path == "/api/deck":
             try:
                 self.json_response(200, self.server.store.read())
             except (ValueError, OSError) as error:
@@ -156,7 +168,10 @@ class SlideHandler(SimpleHTTPRequestHandler):
                 raise ValueError("Send a deck and the revision you loaded.")
             self.json_response(200, self.server.store.save(payload["deck"], payload["revision"]))
         except ConflictError as error:
-            self.json_response(409, {"error": str(error), "revision": error.revision})
+            body = {"error": str(error), "revision": error.revision}
+            if error.deck is not None:
+                body["deck"] = error.deck
+            self.json_response(409, body)
         except (ValueError, UnicodeError) as error:
             self.json_response(400, {"error": str(error)})
         except OSError:
