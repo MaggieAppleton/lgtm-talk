@@ -16,8 +16,9 @@ import xml.etree.ElementTree as ET
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from deck import BODY_STYLE_RANGES, HEADING_STYLE_RANGES, SUB_STYLE_RANGES, ConflictError, DeckStore, migrate, validate
-from build import (LAYOUTS, body_style_vars, box_vars, css_number, deck_type_vars, heading_style_vars, inline_diagram,
-                   is_diagram_svg, is_inline_scene, layout_classes, layout_of, render, slide_markup, style_attrs,
+from build import (LAYOUTS, body_style_vars, box_vars, css_number, deck_type_vars, heading_style_vars,
+                   hydrate_slotted_scene, inline_diagram, is_diagram_svg, is_inline_scene, is_slotted_scene,
+                   layout_classes, layout_of, render, slide_markup, style_attrs,
                    style_classes, style_vars, sub_style_vars, text_hidden)
 from server import SlideServer, asset_name, public_path
 from theme import resolve_deck_theme
@@ -507,6 +508,94 @@ class LayoutTests(unittest.TestCase):
                                  capture_output=True, text=True, check=True, cwd=ROOT)
             self.assertEqual(json.loads(out.stdout), [is_inline_scene(c) for c in cases])
 
+    def test_slotted_inline_scene_hydration_and_js_python_parity(self):
+        template = (
+            '<div class="ft-slide" data-default-title-size="60" data-default-sub-size="28" data-default-body-size="20">'
+            '<h1 data-id="ft-h" data-slot="title">Fallback</h1>'
+            '<p data-slot="sub">Fallback sub</p>'
+            '<div class="grid">'
+            '<div class="card" data-id="c0"><div data-slot="body-item" data-item-index="0">Old 0</div></div>'
+            '<div class="card" data-id="c1"><p data-slot="body-item" data-item-index="1">Old 1</p></div>'
+            '</div>'
+            '</div>'
+        )
+        slide = {
+            "id": "slotted-1",
+            "kind": "visual",
+            "layout": "media-bleed",
+            "title": "Second & *third* ==order==",
+            "sub": "Ripple <effects>",
+            "body": "First **bold** item\n\nSecond line\n---\nSecond ==accent== & *italic*",
+            "html": template,
+            "style": {"titleSize": 64, "subSize": 30, "bodySize": 22, "titleFont": "lyon", "bodyFont": "family"},
+            "notes": "",
+        }
+        self.assertTrue(is_slotted_scene(template))
+        self.assertFalse(is_slotted_scene('<div class="ft-slide"><p>No slots</p></div>'))
+        self.assertFalse(is_slotted_scene('<div class="ft-slide" data-slot="title"><script>alert(1)</script></div>'))
+
+        hydrated = hydrate_slotted_scene(template, slide)
+        self.assertIn('<h1 data-id="ft-h" data-slot="title">Second &amp; <span class="heading-em">third</span> <span class="body-accent">order</span></h1>', hydrated)
+        self.assertIn('<p data-slot="sub">Ripple &lt;effects&gt;</p>', hydrated)
+        self.assertIn('<div data-slot="body-item" data-item-index="0"><p>First <strong>bold</strong> item</p><p>Second line</p></div>', hydrated)
+        self.assertIn('<p data-slot="body-item" data-item-index="1">Second <span class="body-accent">accent</span> &amp; <em>italic</em></p>', hydrated)
+
+        markup = slide_markup(slide)
+        self.assertIn("--slide-title-size: 64px; --slide-sub-size: 30px; --slide-body-size: 22px;", markup)
+        self.assertIn('data-title-font="lyon" data-body-font="family"', markup)
+        self.assertIn(hydrated, markup)
+
+        # Dual-column title-item / sub-item / body-item parity with JS.
+        dual_tpl = (
+            '<div class="ft-slide">'
+            '<h2 data-slot="title-item" data-item-index="0"></h2>'
+            '<h2 data-slot="title-item" data-item-index="1"></h2>'
+            '<p data-slot="sub-item" data-item-index="0"></p>'
+            '<p data-slot="sub-item" data-item-index="1"></p>'
+            '<div data-slot="body-item" data-item-index="0"></div>'
+            '<div data-slot="body-item" data-item-index="1"></div>'
+            '</div>'
+        )
+        dual_slide = {
+            "id": "slotted-2",
+            "title": "Invert it / Split it",
+            "sub": "Turn it upside down | Separate into parts",
+            "body": "1. One **idea**\n2. Two ==ideas==",
+        }
+        if shutil.which("node"):
+            script = (
+                "import { isSlottedScene, hydrateSlottedScene } from './js/slides.js';"
+                "const [tpl1, s1, tpl2, s2] = JSON.parse(process.argv[1]);"
+                "console.log(JSON.stringify([isSlottedScene(tpl1), hydrateSlottedScene(tpl1, s1), hydrateSlottedScene(tpl2, s2)]));"
+            )
+            out = subprocess.run(
+                ["node", "--input-type=module", "-e", script, json.dumps([template, slide, dual_tpl, dual_slide])],
+                capture_output=True, text=True, check=True, cwd=ROOT,
+            )
+            js_is_slotted, js_h1, js_h2 = json.loads(out.stdout)
+            self.assertTrue(js_is_slotted)
+            self.assertEqual(js_h1, hydrated)
+            self.assertEqual(js_h2, hydrate_slotted_scene(dual_tpl, dual_slide))
+
+    def test_numbered_cards_render_pills_and_match_js(self):
+        slide = {
+            "id": "nc",
+            "kind": "text",
+            "layout": "cards",
+            "title": "The tools",
+            "body": "1. **The futures cone** — A way to think\n2. **Weak signals** Spot emerging themes\n3. **Play** — Run *weird* exercises",
+            "notes": "",
+        }
+        markup = slide_markup(slide)
+        self.assertIn('<ul class="is-numbered" data-cards="3">', markup)
+        self.assertIn('<span class="card-num">01</span><span class="card-title">The futures cone</span><span class="card-desc">A way to think</span>', markup)
+        self.assertIn('<span class="card-num">02</span><span class="card-title">Weak signals</span><span class="card-desc">Spot emerging themes</span>', markup)
+        self.assertIn('<span class="card-num">03</span><span class="card-title">Play</span><span class="card-desc">Run <em>weird</em> exercises</span>', markup)
+        if shutil.which("node"):
+            out = subprocess.run(["node", str(ROOT / "tests" / "render-outline.mjs"), json.dumps([slide])],
+                                 capture_output=True, text=True, check=True, cwd=ROOT)
+            self.assertEqual(outline(markup), json.loads(out.stdout)[0])
+
     def test_inline_subtitle_stars_use_distinct_jig_svg_and_escape_html(self):
         slide = {"id": "slide-1-1", "kind": "title", "title": "Talk",
                  "sub": "Maggie ✦ <GitHub Next> ✦ LGTM Seattle 2026", "notes": ""}
@@ -808,9 +897,9 @@ class TweakTests(unittest.TestCase):
         tcd = slide_markup(by_id["tcd"], 3)
         self.assertIn("--slide-small-mark: var(--theme-a2);", tcd)
         self.assertIn("--slide-label: var(--theme-ink);", tcd)
-        # Dividers only take a title size and title font; their number and title can still be moved.
+        # Dividers take a title size, subtitle size (for section kicker/subtitle), and title font; their elements can still be moved.
         divider = slide_markup(by_id["td"], 2)
-        self.assertEqual(style_vars(by_id["td"]), [("--slide-title-size", "120px")])
+        self.assertEqual(style_vars(by_id["td"]), [("--slide-title-size", "120px"), ("--slide-sub-size", "40px")])
         self.assertEqual(style_classes(by_id["td"]), [])
         self.assertEqual(style_attrs(by_id["td"]), [("data-title-font", "lyon")])
         self.assertIn('data-title-font="lyon"', divider)

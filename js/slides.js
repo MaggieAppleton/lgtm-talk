@@ -271,22 +271,44 @@ export const setSubFace = (deck, font) => setRoleFace(deck, 'sub', font);
 export const setBodyFace = (deck, font) => setRoleFace(deck, 'body', font);
 export const SLIDE_H = 720;
 
-// Headings stay plain text in the deck. Only matched single asterisks mark
-// lighter emphasis; HTML is always inserted as text, never interpreted.
+// Headings stay plain text in the deck. Single asterisks mark lighter emphasis
+// and ==phrase== marks inline accent colour; HTML is always escaped.
+export function headingMarkup(text) {
+  const source = String(text || '');
+  let out = '';
+  let cursor = 0;
+  for (const match of source.matchAll(/(?<!\*)\*([^*\n]+)\*(?!\*)|==([^=\n]+)==/g)) {
+    if (match.index > cursor) out += escapeHtml(source.slice(cursor, match.index));
+    if (match[1] !== undefined) out += `<span class="heading-em">${escapeHtml(match[1])}</span>`;
+    else out += `<span class="body-accent">${escapeHtml(match[2])}</span>`;
+    cursor = match.index + match[0].length;
+  }
+  if (cursor < source.length) out += escapeHtml(source.slice(cursor));
+  return out;
+}
+
 export function renderHeading(node, text) {
   const source = String(text || '');
   const parts = [];
   let cursor = 0;
-  for (const match of source.matchAll(/(?<!\*)\*([^*\n]+)\*(?!\*)/g)) {
+  for (const match of source.matchAll(/(?<!\*)\*([^*\n]+)\*(?!\*)|==([^=\n]+)==/g)) {
     parts.push(source.slice(cursor, match.index));
     const phrase = document.createElement('span');
-    phrase.className = 'heading-em';
-    phrase.textContent = match[1];
+    phrase.className = match[1] !== undefined ? 'heading-em' : 'body-accent';
+    phrase.textContent = match[1] ?? match[2];
     parts.push(phrase);
     cursor = match.index + match[0].length;
   }
   parts.push(source.slice(cursor));
   node.replaceChildren(...parts);
+}
+
+export function subtitleMarkup(text, markShape) {
+  const source = String(text || '');
+  if (!source.includes('✦')) return escapeHtml(source);
+  const shape = inlineMarkShapeOf(markShape);
+  const star = `<span class="inline-mark inline-mark-${shape}" aria-hidden="true">${inlineMarkMarkup(shape)}</span>`;
+  return source.split('✦').map(escapeHtml).join(star);
 }
 
 // Subtitles stay plain text; any ✦ renders as a crisp inline jig star distinct from the slide's own mark.
@@ -388,10 +410,10 @@ export function styleVars(slide) {
   const out = [];
   const num = (key, prop, unit) => { if (inRange(st[key], STYLE_NUMBERS[key])) out.push([prop, cssNumber(st[key]) + unit]); };
   num('titleSize', '--slide-title-size', 'px');
+  num('subSize', '--slide-sub-size', 'px');
   if (STYLE_CHOICES.smallMarkColor.includes(st.smallMarkColor)) out.push(['--slide-small-mark', slotCss(st.smallMarkColor)]);
   if (STYLE_CHOICES.labelColor.includes(st.labelColor)) out.push(['--slide-label', slotCss(st.labelColor)]);
   if (slide.kind === 'divider') return out;
-  num('subSize', '--slide-sub-size', 'px');
   num('bodySize', '--slide-body-size', 'px');
   if (SPLITS.includes(layoutOf(slide))) {
     num('splitRatio', '--slide-split', '%');
@@ -489,32 +511,119 @@ export const isDark = (color) => runtime.isDark(color);
 // Custom HTML renders in a sandboxed iframe; it cannot script or restyle the editor.
 
 // --- body text ----------------------------------------------------------------
-// Body is plain text: blank lines split paragraphs, lines starting "- " are bullets.
+// Body is plain text: blank lines split paragraphs, lines starting "- " or "1. " are lists.
 
 const CARD_SEP = / — | – |: /;
+const INLINE_RICH_RE = /==([^=\n]+)==|\*\*([^*\n]+)\*\*|(?<!\*)\*([^*\n]+)\*(?!\*)/g;
 
-// Split a card bullet on the first em dash, en dash, or colon separator. Mirrors split_card_item() in build.py.
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#x27;');
+}
+
+function stripOuterBold(text) {
+  const m = /^\*\*([^*\n]+)\*\*$/.exec(text.trim());
+  return m ? m[1].trim() : text.trim();
+}
+
+// Split a card bullet on the first em dash, en dash, colon separator, or leading **bold** lead-in.
+// Mirrors split_card_item() in build.py.
 export function splitCardItem(text) {
   const m = CARD_SEP.exec(text);
   if (m) {
-    const title = text.slice(0, m.index).trim();
+    const title = stripOuterBold(text.slice(0, m.index));
     const desc = text.slice(m.index + m[0].length).trim();
     if (title && desc) return [title, desc];
   }
-  return [text.trim(), null];
+  const boldLead = /^\*\*([^*\n]+)\*\*\s+(.+)$/.exec(text.trim());
+  if (boldLead) {
+    const title = boldLead[1].trim();
+    const desc = boldLead[2].trim();
+    if (title && desc) return [title, desc];
+  }
+  return [stripOuterBold(text), null];
+}
+
+function inlineRichMarkup(text) {
+  const source = String(text || '');
+  let out = '';
+  let cursor = 0;
+  for (const match of source.matchAll(INLINE_RICH_RE)) {
+    if (match.index > cursor) out += escapeHtml(source.slice(cursor, match.index));
+    if (match[1] !== undefined) out += `<span class="body-accent">${escapeHtml(match[1])}</span>`;
+    else if (match[2] !== undefined) out += `<strong>${escapeHtml(match[2])}</strong>`;
+    else out += `<em>${escapeHtml(match[3])}</em>`;
+    cursor = match.index + match[0].length;
+  }
+  if (cursor < source.length) out += escapeHtml(source.slice(cursor));
+  return out;
 }
 
 function appendInlineAccent(parent, text) {
   let cursor = 0;
-  for (const match of text.matchAll(/==([^=\n]+)==/g)) {
+  for (const match of String(text).matchAll(INLINE_RICH_RE)) {
     if (match.index > cursor) parent.append(text.slice(cursor, match.index));
-    const span = document.createElement('span');
-    span.className = 'body-accent';
-    span.textContent = match[1];
-    parent.append(span);
+    if (match[1] !== undefined) {
+      const span = document.createElement('span');
+      span.className = 'body-accent';
+      span.textContent = match[1];
+      parent.append(span);
+    } else if (match[2] !== undefined) {
+      const strong = document.createElement('strong');
+      strong.textContent = match[2];
+      parent.append(strong);
+    } else {
+      const em = document.createElement('em');
+      em.textContent = match[3];
+      parent.append(em);
+    }
     cursor = match.index + match[0].length;
   }
   if (cursor < text.length) parent.append(text.slice(cursor));
+}
+
+function bodyBlocksMarkup(text) {
+  const blocks = String(text || '').replace(/\r/g, '').split(/\n\s*\n/);
+  let out = '';
+  for (const block of blocks) {
+    const lines = block.split('\n').filter((l) => l.trim() !== '');
+    if (!lines.length) continue;
+    if (lines.every((l) => /^\s*[-*]\s+/.test(l))) {
+      out += '<ul>' + lines.map((l) => `<li>${inlineRichMarkup(l.replace(/^\s*[-*]\s+/, ''))}</li>`).join('') + '</ul>';
+    } else if (lines.every((l) => /^\s*\d+\.\s+/.test(l))) {
+      out += '<ol>' + lines.map((l) => `<li>${inlineRichMarkup(l.replace(/^\s*\d+\.\s+/, ''))}</li>`).join('') + '</ol>';
+    } else {
+      out += '<p>' + lines.map(inlineRichMarkup).join('<br>') + '</p>';
+    }
+  }
+  return out;
+}
+
+function bodyInlineMarkup(text) {
+  const blocks = String(text || '').replace(/\r/g, '').split(/\n\s*\n/);
+  const parts = [];
+  for (const block of blocks) {
+    const lines = block.split('\n').filter((l) => l.trim() !== '');
+    if (lines.length) parts.push(lines.map(inlineRichMarkup).join('<br>'));
+  }
+  return parts.join('<br><br>');
+}
+
+export function splitBodyItems(text) {
+  const clean = String(text || '').replace(/\r/g, '').trim();
+  if (!clean) return [];
+  if (/^\s*---\s*$/m.test(clean)) {
+    return clean.split(/\n\s*---\s*\n/).map((part) => part.trim()).filter(Boolean);
+  }
+  const lines = clean.split('\n').filter((l) => l.trim() !== '');
+  if (lines.length && lines.every((l) => /^\s*(?:\d+\.|[-*])\s+/.test(l))) {
+    return lines.map((l) => l.replace(/^\s*(?:\d+\.|[-*])\s+/, '').trim());
+  }
+  return clean.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
 }
 
 function renderBody(text, { cards = false } = {}) {
@@ -524,17 +633,29 @@ function renderBody(text, { cards = false } = {}) {
   for (const block of blocks) {
     const lines = block.split('\n').filter((l) => l.trim() !== '');
     if (!lines.length) continue;
-    if (lines.every((l) => /^\s*[-*]\s+/.test(l))) {
-      const ul = document.createElement('ul');
-      if (cards) ul.dataset.cards = String(lines.length);
-      for (const l of lines) {
+    const isBulleted = lines.every((l) => /^\s*[-*]\s+/.test(l));
+    const isNumbered = !isBulleted && lines.every((l) => /^\s*\d+\.\s+/.test(l));
+    if (isBulleted || isNumbered) {
+      const list = document.createElement(isNumbered && !cards ? 'ol' : 'ul');
+      if (cards) {
+        list.dataset.cards = String(lines.length);
+        if (isNumbered) list.className = 'is-numbered';
+      }
+      lines.forEach((l, idx) => {
         const li = document.createElement('li');
-        const raw = l.replace(/^\s*[-*]\s+/, '');
+        const numMatch = isNumbered ? /^\s*(\d+)\.\s+/.exec(l) : null;
+        const raw = isNumbered ? l.replace(/^\s*\d+\.\s+/, '') : l.replace(/^\s*[-*]\s+/, '');
         if (cards) {
+          if (isNumbered) {
+            const num = document.createElement('span');
+            num.className = 'card-num';
+            num.textContent = String(Number(numMatch?.[1] || idx + 1)).padStart(2, '0');
+            li.append(num);
+          }
           const [title, desc] = splitCardItem(raw);
           const titleEl = document.createElement('span');
           titleEl.className = 'card-title';
-          titleEl.textContent = title;
+          appendInlineAccent(titleEl, title);
           li.append(titleEl);
           if (desc) {
             const descEl = document.createElement('span');
@@ -545,16 +666,16 @@ function renderBody(text, { cards = false } = {}) {
         } else {
           appendInlineAccent(li, raw);
         }
-        ul.append(li);
-      }
-      wrap.append(ul);
+        list.append(li);
+      });
+      wrap.append(list);
     } else {
       const p = document.createElement('p');
       lines.forEach((l, i) => { if (i) p.append(document.createElement('br')); appendInlineAccent(p, l); });
       wrap.append(p);
     }
   }
-  wrap.dataset.plain = String(!/^\s*[-*]\s+/m.test(text));
+  wrap.dataset.plain = String(!/^\s*(?:[-*]|\d+\.)\s+/m.test(text));
   return wrap;
 }
 
@@ -632,12 +753,75 @@ export function isInlineScene(html) {
   return INLINE_SCENE_START.test(trimmed) && INLINE_SCENE_END.test(trimmed) && !INLINE_SCENE_FORBIDDEN.test(trimmed);
 }
 
-function mediaSlot(slide, slot, ctx, always, animate = false) {
+export function isSlottedScene(html) {
+  return isInlineScene(html) && /\bdata-slot="/.test(html);
+}
+
+export function slottedDefaultSize(slide, attr) {
+  if (!isSlottedScene(slide?.html)) return null;
+  const m = slide.html.match(new RegExp(`\\bdata-default-${attr}-size="(\\d+(?:\\.\\d+)?)"`));
+  return m ? Number(m[1]) : null;
+}
+
+const SLOT_OPEN_RE = /<(h[1-6]|p|div|span)\b([^>]*\bdata-slot="([^"]+)"[^>]*)>/gi;
+
+// Hydrate data-slot="title|title-item|sub|sub-item|body|body-item" elements inside a safe inline .ft-slide
+// scene from slide.title/sub/body while preserving all element attributes (including data-id Magic Move keys).
+// Mirrors hydrate_slotted_scene() in build.py.
+export function hydrateSlottedScene(html, slide, markShape) {
+  const source = String(html || '').trim();
+  if (!isSlottedScene(source)) return source;
+  const bodyItems = splitBodyItems(slide?.body || '');
+  const titleItems = String(slide?.title || '').split(/\s+\/\s+|\s*\|\s*|\n+/).map((s) => s.trim()).filter(Boolean);
+  const subItems = String(slide?.sub || '').split(/\s*\|\s*|\n+/).map((s) => s.trim()).filter(Boolean);
+  let out = '';
+  let pos = 0;
+  SLOT_OPEN_RE.lastIndex = 0;
+  let match;
+  while ((match = SLOT_OPEN_RE.exec(source)) !== null) {
+    if (match.index < pos) continue;
+    const tag = match[1].toLowerCase();
+    const attrs = match[2];
+    const slot = match[3];
+    const openEnd = match.index + match[0].length;
+    const tagRe = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'gi');
+    tagRe.lastIndex = openEnd;
+    let depth = 1;
+    let closeMatch = null;
+    let step;
+    while ((step = tagRe.exec(source)) !== null) {
+      if (step[1] === '/') depth -= 1;
+      else depth += 1;
+      if (depth === 0) { closeMatch = step; break; }
+    }
+    if (!closeMatch) break;
+    out += source.slice(pos, openEnd);
+    const idxMatch = /\bdata-item-index="(\d+)"/.exec(attrs);
+    const idx = idxMatch ? Number(idxMatch[1]) : 0;
+    const inlineTag = tag === 'p' || tag === 'span';
+    let inner = null;
+    if (slot === 'title') inner = headingMarkup(slide?.title || '');
+    else if (slot === 'title-item') inner = headingMarkup(titleItems[idx] ?? '');
+    else if (slot === 'sub') inner = subtitleMarkup(slide?.sub || '', markShape);
+    else if (slot === 'sub-item') inner = subtitleMarkup(subItems[idx] ?? '', markShape);
+    else if (slot === 'body') inner = inlineTag ? bodyInlineMarkup(slide?.body || '') : bodyBlocksMarkup(slide?.body || '');
+    else if (slot === 'body-item') inner = inlineTag ? bodyInlineMarkup(bodyItems[idx] ?? '') : bodyBlocksMarkup(bodyItems[idx] ?? '');
+    out += inner !== null ? inner : source.slice(openEnd, closeMatch.index);
+    out += closeMatch[0];
+    pos = closeMatch.index + closeMatch[0].length;
+    SLOT_OPEN_RE.lastIndex = pos;
+  }
+  out += source.slice(pos);
+  return out;
+}
+
+function mediaSlot(slide, slot, ctx, always, animate = false, markShape = null) {
   if (!slot && slide.html) {
     const custom = document.createElement('div');
     if (isInlineScene(slide.html)) {
       custom.className = 'custom-html ft-inline';
-      custom.insertAdjacentHTML('beforeend', slide.html.trim());
+      const markup = isSlottedScene(slide.html) ? hydrateSlottedScene(slide.html, slide, markShape) : slide.html.trim();
+      custom.insertAdjacentHTML('beforeend', markup);
       return custom;
     }
     custom.className = 'custom-html';
@@ -775,11 +959,11 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
     if (layoutOf(flat) === 'two-up') {
       const pair = el('div', 'media-pair');
       pair.append(
-        applyBox(mediaSlot(flat, '', ctx, true, Boolean(animate)), flat, 'media'),
-        applyBox(mediaSlot(flat, '2', ctx, true, Boolean(animate)), flat, 'media2'),
+        applyBox(mediaSlot(flat, '', ctx, true, Boolean(animate), theme.markShape), flat, 'media'),
+        applyBox(mediaSlot(flat, '2', ctx, true, Boolean(animate), theme.markShape), flat, 'media2'),
       );
     } else {
-      const one = applyBox(mediaSlot(flat, '', ctx, false, Boolean(animate)), flat, 'media');
+      const one = applyBox(mediaSlot(flat, '', ctx, false, Boolean(animate), theme.markShape), flat, 'media');
       if (one) s.append(one);
     }
   }

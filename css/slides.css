@@ -5,7 +5,8 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 */
 .reveal .body { font-family: var(--font-body); font-size: var(--slide-body-size, var(--body-size)); font-weight: var(--body-weight); line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes); color: var(--slide-fg, var(--ink)); max-width: 52ch; display: flex; flex-direction: column; gap: 16px; }
 .reveal .body p { margin: 0; }
-.reveal .body ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
+.reveal .body ul,
+.reveal .body ol { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
 /* Star bullet markers: match the slide's active jig mark shape, hang-indented cleanly on wrapped lines. */
 .reveal section.theme .body ul { list-style: none; padding-left: 0; }
 .reveal section.theme .body ul li { position: relative; padding-left: 1.25em; }
@@ -144,6 +145,28 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
   margin-bottom: 2px;
   opacity: 0.92;
 }
+/* Numbered cards (1., 2., ...) replace the star bullet with a crisp Accent 2 numbered pill. */
+.reveal .slides section.theme.layout-cards .body ul.is-numbered li::before { display: none; }
+.reveal section.layout-cards .body .card-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-start;
+  min-width: 34px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--theme-a2);
+  color: var(--theme-on-a2, var(--theme-ink));
+  font-family: var(--font-body);
+  font-size: 0.78em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.reveal .slides section.layout-cards.body-align-center .body .card-num { align-self: center; }
+.reveal .slides section.layout-cards.body-align-right .body .card-num { align-self: flex-end; }
 .reveal section.layout-cards .body .card-title {
   display: block;
   font-size: 1.08em;
@@ -236,7 +259,9 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal section.theme .sub,
 .reveal section.theme .num { color: var(--slide-label); }
 .reveal section.theme .body ul li::marker { color: var(--slide-small-mark, var(--slide-mark)); }
-.reveal section.theme .body .body-accent { color: var(--slide-label); font-weight: 500; }
+.reveal section.theme .body .body-accent,
+.reveal section.theme :is(h1, h2, h3) .body-accent,
+.reveal section.theme .ft-slide .body-accent { color: var(--slide-label); font-weight: 500; }
 
 /* Inline themed scenes (.ft-slide): faithful ported compositions rendered directly in the slide DOM so live
    typography (--font-display/--font-sub/--font-body), colour tokens (--slide-*, --theme-*, --diag-*),
@@ -258,6 +283,14 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 }
 .reveal .ft-slide {
   --font-display: var(--font-heading);
+  --title-size: var(--slide-title-size);
+  --sub-size: var(--slide-sub-size);
+  --body-size: var(--slide-body-size);
+  --title-font: var(--font-heading);
+  --sub-font: var(--font-sub);
+  --body-font: var(--font-body);
+  --title-color: var(--slide-fg, var(--ink));
+  --sub-color: color-mix(in srgb, var(--slide-fg, var(--ink)) 78%, var(--slide-bg, var(--paper)));
   width: 1280px;
   height: 720px;
   box-sizing: border-box;
@@ -267,6 +300,24 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
   font-family: var(--font-body);
   line-height: 1.35;
   text-align: left;
+}
+.reveal section[style*="--slide-label"] .ft-slide {
+  --sub-color: var(--slide-label);
+}
+.reveal .ft-slide [data-slot="body"] p + p,
+.reveal .ft-slide [data-slot="body-item"] p + p {
+  margin-top: 0.65em;
+}
+.reveal .ft-slide [data-slot="body"] ul,
+.reveal .ft-slide [data-slot="body"] ol,
+.reveal .ft-slide [data-slot="body-item"] ul,
+.reveal .ft-slide [data-slot="body-item"] ol {
+  margin: 0.4em 0 0;
+  padding-left: 1.2em;
+}
+.reveal .ft-slide [data-slot="body"] li + li,
+.reveal .ft-slide [data-slot="body-item"] li + li {
+  margin-top: 0.35em;
 }
 .reveal .ft-slide *, .reveal .ft-slide *::before, .reveal .ft-slide *::after {
   box-sizing: border-box;

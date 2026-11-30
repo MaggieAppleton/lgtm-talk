@@ -8,11 +8,14 @@ import {
   TWEAK_DEFAULTS,
   loadSectionState,
   saveSectionState,
+  visibleTweaks,
 } from '../js/inspector.js';
 import {
   LAYOUTS,
   LAYOUT_LABELS,
   TEXTLESS_LAYOUTS,
+  isSlottedScene,
+  slottedDefaultSize,
   splitCardItem,
   textHidden,
   layoutClasses,
@@ -106,8 +109,49 @@ test('cards layout is registered with 9 total layouts and splits card bullets cl
   assert.equal(TWEAK_DEFAULTS.valign(cardsSlide), 'center');
 
   assert.deepEqual(splitCardItem('Futures cone — map possible futures'), ['Futures cone', 'map possible futures']);
+  assert.deepEqual(splitCardItem('**Futures cone** — map possible futures'), ['Futures cone', 'map possible futures']);
+  assert.deepEqual(splitCardItem('**Weak signals** spot emerging themes'), ['Weak signals', 'spot emerging themes']);
   assert.deepEqual(splitCardItem('Weak signals – spot themes'), ['Weak signals', 'spot themes']);
   assert.deepEqual(splitCardItem('Play: invert — split assumptions'), ['Play', 'invert — split assumptions']);
   assert.deepEqual(splitCardItem('Standalone title'), ['Standalone title', null]);
   assert.deepEqual(splitCardItem('Trailing colon: '), ['Trailing colon:', null]);
+});
+
+test('visibleTweaks enables divider subSize and slotted inline scene text controls', () => {
+  const dividerWithSub = { kind: 'divider', title: 'Part 2', sub: 'Practical tools' };
+  const dividerNoSub = { kind: 'divider', title: 'Part 2' };
+  assert.equal(visibleTweaks(dividerWithSub).subSize, true);
+  assert.equal(visibleTweaks(dividerWithSub).titleSize, true);
+  assert.equal(visibleTweaks(dividerNoSub).subSize, false);
+  assert.equal(TWEAK_DEFAULTS.subSize(dividerWithSub), 24);
+
+  const slotted = {
+    kind: 'visual',
+    layout: 'media-bleed',
+    title: 'The futures cone',
+    sub: 'Map possible futures',
+    body: 'First item',
+    html: '<div class="ft-slide" data-default-title-size="72" data-default-sub-size="28" data-default-body-size="20"><h1 data-slot="title"></h1></div>',
+  };
+  assert.equal(isSlottedScene(slotted.html), true);
+  assert.equal(slottedDefaultSize(slotted, 'title'), 72);
+  assert.equal(slottedDefaultSize(slotted, 'sub'), 28);
+  assert.equal(slottedDefaultSize(slotted, 'body'), 20);
+  assert.equal(TWEAK_DEFAULTS.titleSize(slotted), 72);
+  assert.equal(TWEAK_DEFAULTS.subSize(slotted), 28);
+  assert.equal(TWEAK_DEFAULTS.bodySize(slotted), 20);
+
+  const shownSlotted = visibleTweaks(slotted);
+  assert.equal(shownSlotted.titleSize, true);
+  assert.equal(shownSlotted.subSize, true);
+  assert.equal(shownSlotted.bodySize, true);
+  assert.equal(shownSlotted.titleFont, true);
+  assert.equal(shownSlotted.bodyFont, true);
+  assert.equal(shownSlotted.labelColor, true);
+
+  const plainBleed = { kind: 'visual', layout: 'media-bleed', title: 'Picard', mediaSrc: 'assets/a.webp' };
+  const shownBleed = visibleTweaks(plainBleed);
+  assert.equal(shownBleed.titleSize, false);
+  assert.equal(shownBleed.subSize, false);
+  assert.equal(shownBleed.bodySize, false);
 });

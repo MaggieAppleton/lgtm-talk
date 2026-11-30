@@ -1,7 +1,7 @@
 // The inspector: a docked panel that edits the selected slide's fields.
 // It never re-renders the field being typed into; other fields follow the deck.
 
-import { ANIMATE_MAX, KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, animateOf, animateRunAt, bodyFontOf, headingFontOf, isSplitPanel, layoutOf, mediaTypeOf, setMorphFromPrevious, textHidden } from './slides.js';
+import { ANIMATE_MAX, KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, animateOf, animateRunAt, bodyFontOf, headingFontOf, isSlottedScene, isSplitPanel, layoutOf, mediaTypeOf, setMorphFromPrevious, slottedDefaultSize, textHidden } from './slides.js';
 import { patchStyle, resetTweaks, hasTweaks } from './tweaks.js';
 import { sampleImageEdge } from './edge-colour.js';
 import { icon, layoutIcon } from './icons.js';
@@ -46,9 +46,9 @@ const cssPx = (name, fallback) => {
   return Number.isFinite(v) ? v : fallback;
 };
 export const TWEAK_DEFAULTS = {
-  titleSize: (s) => (s.kind === 'title' || s.kind === 'divider' ? cssPx('--heading-title-size', 96) : cssPx('--heading-content-size', 60)),
-  subSize: (s) => (s.kind === 'title' ? cssPx('--byline-size', 22) : cssPx('--sub-size', 24)),
-  bodySize: () => cssPx('--body-size', 24),
+  titleSize: (s) => slottedDefaultSize(s, 'title') ?? (s.kind === 'title' || s.kind === 'divider' ? cssPx('--heading-title-size', 96) : cssPx('--heading-content-size', 60)),
+  subSize: (s) => slottedDefaultSize(s, 'sub') ?? (s.kind === 'title' ? cssPx('--byline-size', 22) : s.kind === 'divider' ? cssPx('--body-size', 24) : cssPx('--sub-size', 24)),
+  bodySize: (s) => slottedDefaultSize(s, 'body') ?? cssPx('--body-size', 24),
   splitRatio: (s) => (isSplitPanel(s) ? 50 : layoutOf(s) === 'split-left' ? 55 : 45),
   mediaPad: (s) => (isSplitPanel(s) ? 48 : 0),
   align: (s) => (layoutOf(s) === 'center' ? 'center' : 'left'),
@@ -59,6 +59,31 @@ export const TWEAK_DEFAULTS = {
   bodyFont: () => '',
   markShape: () => '',
 };
+
+export function visibleTweaks(s) {
+  const divider = s.kind === 'divider';
+  const slotted = isSlottedScene(s.html);
+  const textOn = !divider && (slotted || !textHidden(s));
+  const layout = layoutOf(s);
+  const isSplit = !divider && (layout === 'split-right' || layout === 'split-left');
+  return {
+    titleFont: divider || textOn,
+    bodyFont: textOn,
+    titleSize: divider || textOn,
+    subSize: (divider || textOn) && Boolean(s.sub),
+    bodySize: textOn && Boolean(s.body),
+    align: textOn && !slotted,
+    bodyAlign: textOn && !slotted && Boolean(s.body),
+    valign: textOn && !slotted,
+    splitRatio: isSplit,
+    mediaBg: isSplit,
+    mediaFit: !divider && Boolean(mediaTypeOf(s) || (layout === 'two-up' && mediaTypeOf(s, '2'))),
+    mediaPad: !divider && Boolean(mediaTypeOf(s) || s.html || (layout === 'two-up' && mediaTypeOf(s, '2'))),
+    markShape: true,
+    smallMarkColor: true,
+    labelColor: divider || textOn,
+  };
+}
 const SLIDERS = [
   { key: 'titleSize', label: 'Title', unit: 'px' },
   { key: 'subSize', label: 'Subtitle', unit: 'px' },
@@ -567,27 +592,7 @@ export class Inspector {
   }
 
   refreshTweaks(s) {
-    const divider = s.kind === 'divider';
-    const textOn = !divider && !textHidden(s);
-    const layout = layoutOf(s);
-    const isSplit = !divider && (layout === 'split-right' || layout === 'split-left');
-    const shown = {
-      titleFont: divider || textOn,
-      bodyFont: textOn,
-      titleSize: divider || textOn,
-      subSize: textOn && Boolean(s.sub),
-      bodySize: textOn && Boolean(s.body),
-      align: textOn,
-      bodyAlign: textOn && Boolean(s.body),
-      valign: textOn,
-      splitRatio: isSplit,
-      mediaBg: isSplit,
-      mediaFit: !divider && Boolean(mediaTypeOf(s) || (layout === 'two-up' && mediaTypeOf(s, '2'))),
-      mediaPad: !divider && Boolean(mediaTypeOf(s) || s.html || (layout === 'two-up' && mediaTypeOf(s, '2'))),
-      markShape: true,
-      smallMarkColor: true,
-      labelColor: divider || textOn,
-    };
+    const shown = visibleTweaks(s);
     const style = s.style || {};
     for (const [key, sl] of Object.entries(this.sliders)) {
       sl.row.hidden = !shown[key];
@@ -828,9 +833,10 @@ export class Inspector {
       b.setAttribute('aria-checked', String(on));
       b.tabIndex = on ? 0 : -1;
     }
-    const textless = TEXTLESS_LAYOUTS.includes(layout);
-    this.hideText.checked = textless || s.hideText === true;
-    this.hideText.disabled = textless;
+    const slotted = isSlottedScene(s.html);
+    const textless = TEXTLESS_LAYOUTS.includes(layout) && !slotted;
+    this.hideText.checked = textless || (!slotted && s.hideText === true);
+    this.hideText.disabled = textless || slotted;
 
     const divider = s.kind === 'divider';
     this.layoutField.hidden = divider;

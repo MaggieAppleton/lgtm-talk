@@ -17,9 +17,12 @@ e = html.escape
 def heading_markup(text):
     parts = []
     cursor = 0
-    for match in re.finditer(r"(?<!\*)\*([^*\n]+)\*(?!\*)", text):
+    for match in re.finditer(r"(?<!\*)\*([^*\n]+)\*(?!\*)|==([^=\n]+)==", text):
         parts.append(e(text[cursor:match.start()]))
-        parts.append(f'<span class="heading-em">{e(match[1])}</span>')
+        if match[1] is not None:
+            parts.append(f'<span class="heading-em">{e(match[1])}</span>')
+        else:
+            parts.append(f'<span class="body-accent">{e(match[2])}</span>')
         cursor = match.end()
     parts.append(e(text[cursor:]))
     return "".join(parts)
@@ -34,29 +37,85 @@ def subtitle_markup(text, mark_shape):
 
 
 CARD_SEP = re.compile(r" — | – |: ")
+INLINE_RICH_RE = re.compile(r"==([^=\n]+)==|\*\*([^*\n]+)\*\*|(?<!\*)\*([^*\n]+)\*(?!\*)")
+
+
+def strip_outer_bold(text):
+    match = re.match(r"^\*\*([^*\n]+)\*\*$", text.strip())
+    return match[1].strip() if match else text.strip()
 
 
 def split_card_item(text):
-    """Split a card bullet on the first em dash, en dash, or colon separator. Mirrors splitCardItem() in js/slides.js."""
+    """Split a card bullet on the first em dash, en dash, colon separator, or leading **bold** lead-in.
+    Mirrors splitCardItem() in js/slides.js."""
     match = CARD_SEP.search(text)
     if match:
-        title = text[:match.start()].strip()
+        title = strip_outer_bold(text[:match.start()])
         desc = text[match.end():].strip()
         if title and desc:
             return title, desc
-    return text.strip(), None
+    bold_lead = re.match(r"^\*\*([^*\n]+)\*\*\s+(.+)$", text.strip())
+    if bold_lead:
+        title = bold_lead[1].strip()
+        desc = bold_lead[2].strip()
+        if title and desc:
+            return title, desc
+    return strip_outer_bold(text), None
 
 
 def accent_markup(text):
-    """Inline ==phrase== highlight inside body text. Mirrors appendInlineAccent() in js/slides.js."""
+    """Inline ==phrase==, **bold**, and *italic* inside body text. Mirrors appendInlineAccent()/inlineRichMarkup() in js/slides.js."""
     parts = []
     cursor = 0
-    for match in re.finditer(r"==([^=\n]+)==", text):
+    for match in INLINE_RICH_RE.finditer(text):
         parts.append(e(text[cursor:match.start()]))
-        parts.append(f'<span class="body-accent">{e(match[1])}</span>')
+        if match[1] is not None:
+            parts.append(f'<span class="body-accent">{e(match[1])}</span>')
+        elif match[2] is not None:
+            parts.append(f"<strong>{e(match[2])}</strong>")
+        else:
+            parts.append(f"<em>{e(match[3])}</em>")
         cursor = match.end()
     parts.append(e(text[cursor:]))
     return "".join(parts)
+
+
+def body_blocks_markup(text):
+    blocks = []
+    for block in re.split(r"\n\s*\n", str(text or "").replace("\r", "")):
+        lines = [line for line in block.split("\n") if line.strip()]
+        if not lines:
+            continue
+        if all(re.match(r"^\s*[-*]\s+", line) for line in lines):
+            items = [re.sub(r"^\s*[-*]\s+", "", line) for line in lines]
+            blocks.append("<ul>" + "".join(f"<li>{accent_markup(item)}</li>" for item in items) + "</ul>")
+        elif all(re.match(r"^\s*\d+\.\s+", line) for line in lines):
+            items = [re.sub(r"^\s*\d+\.\s+", "", line) for line in lines]
+            blocks.append("<ol>" + "".join(f"<li>{accent_markup(item)}</li>" for item in items) + "</ol>")
+        else:
+            blocks.append("<p>" + "<br>".join(accent_markup(line) for line in lines) + "</p>")
+    return "".join(blocks)
+
+
+def body_inline_markup(text):
+    parts = []
+    for block in re.split(r"\n\s*\n", str(text or "").replace("\r", "")):
+        lines = [line for line in block.split("\n") if line.strip()]
+        if lines:
+            parts.append("<br>".join(accent_markup(line) for line in lines))
+    return "<br><br>".join(parts)
+
+
+def split_body_items(text):
+    clean = str(text or "").replace("\r", "").strip()
+    if not clean:
+        return []
+    if re.search(r"^\s*---\s*$", clean, re.MULTILINE):
+        return [part.strip() for part in re.split(r"\n\s*---\s*\n", clean) if part.strip()]
+    lines = [line for line in clean.split("\n") if line.strip()]
+    if lines and all(re.match(r"^\s*(?:\d+\.|[-*])\s+", line) for line in lines):
+        return [re.sub(r"^\s*(?:\d+\.|[-*])\s+", "", line).strip() for line in lines]
+    return [part.strip() for part in re.split(r"\n\s*\n", clean) if part.strip()]
 
 
 def body_markup(text, slide=None, animate=False):
@@ -66,22 +125,33 @@ def body_markup(text, slide=None, animate=False):
         lines = [line for line in block.split("\n") if line.strip()]
         if not lines:
             continue
-        if all(re.match(r"^\s*[-*]\s+", line) for line in lines):
-            raw_items = [re.sub(r"^\s*[-*]\s+", "", line) for line in lines]
+        is_bulleted = all(re.match(r"^\s*[-*]\s+", line) for line in lines)
+        is_numbered = not is_bulleted and all(re.match(r"^\s*\d+\.\s+", line) for line in lines)
+        if is_bulleted or is_numbered:
             if cards:
                 items = []
-                for raw in raw_items:
+                for idx, line in enumerate(lines):
+                    num_match = re.match(r"^\s*(\d+)\.\s+", line) if is_numbered else None
+                    raw = re.sub(r"^\s*\d+\.\s+", "", line) if is_numbered else re.sub(r"^\s*[-*]\s+", "", line)
                     title, desc = split_card_item(raw)
-                    inner = f'<span class="card-title">{e(title)}</span>'
+                    inner = ""
+                    if is_numbered:
+                        num = int(num_match[1]) if num_match else idx + 1
+                        inner += f'<span class="card-num">{num:02d}</span>'
+                    inner += f'<span class="card-title">{accent_markup(title)}</span>'
                     if desc:
                         inner += f'<span class="card-desc">{accent_markup(desc)}</span>'
                     items.append(f"<li>{inner}</li>")
-                blocks.append(f'<ul data-cards="{len(raw_items)}">' + "".join(items) + "</ul>")
+                cls = ' class="is-numbered"' if is_numbered else ""
+                blocks.append(f'<ul{cls} data-cards="{len(lines)}">' + "".join(items) + "</ul>")
             else:
-                blocks.append("<ul>" + "".join(f"<li>{accent_markup(item)}</li>" for item in raw_items) + "</ul>")
+                tag = "ol" if is_numbered else "ul"
+                pattern = r"^\s*\d+\.\s+" if is_numbered else r"^\s*[-*]\s+"
+                raw_items = [re.sub(pattern, "", line) for line in lines]
+                blocks.append(f"<{tag}>" + "".join(f"<li>{accent_markup(item)}</li>" for item in raw_items) + f"</{tag}>")
         else:
             blocks.append("<p>" + "<br>".join(accent_markup(line) for line in lines) + "</p>")
-    plain = str(not bool(re.search(r"^\s*[-*]\s+", text, re.MULTILINE))).lower()
+    plain = str(not bool(re.search(r"^\s*(?:[-*]|\d+\.)\s+", text, re.MULTILINE))).lower()
     classes, style = box_attrs(slide or {}, "body")
     data_id = ' data-id="body"' if animate else ""
     return (f'<div class="{" ".join(["body", *classes])}" data-field="body" data-plain="{plain}"{data_id}{style}>'
@@ -246,13 +316,13 @@ def style_vars(slide):
             out.append((prop, css_number(style[key]) + unit))
 
     number("titleSize", "--slide-title-size", "px")
+    number("subSize", "--slide-sub-size", "px")
     if style.get("smallMarkColor") in STYLE_CHOICES["smallMarkColor"]:
         out.append(("--slide-small-mark", slot_css(style["smallMarkColor"])))
     if style.get("labelColor") in STYLE_CHOICES["labelColor"]:
         out.append(("--slide-label", slot_css(style["labelColor"])))
     if slide.get("kind") == "divider":
         return out
-    number("subSize", "--slide-sub-size", "px")
     number("bodySize", "--slide-body-size", "px")
     if layout_of(slide) in ("split-right", "split-left"):
         number("splitRatio", "--slide-split", "%")
@@ -383,12 +453,81 @@ def is_inline_scene(html):
     )
 
 
-def media_slot_markup(slide, slot="", always=False, animate=False):
+def is_slotted_scene(html):
+    return is_inline_scene(html) and 'data-slot="' in html
+
+
+SLOT_OPEN_RE = re.compile(r'<(h[1-6]|p|div|span)\b([^>]*\bdata-slot="([^"]+)"[^>]*)>', re.IGNORECASE)
+
+
+def hydrate_slotted_scene(html, slide, mark_shape=None):
+    """Hydrate data-slot elements inside a safe .ft-slide scene from slide.title/sub/body.
+    Mirrors hydrateSlottedScene() in js/slides.js."""
+    source = str(html or "").strip()
+    if not is_slotted_scene(source):
+        return source
+    body_items = split_body_items((slide or {}).get("body") or "")
+    title_items = [s.strip() for s in re.split(r"\s+/\s+|\s*\|\s*|\n+", str((slide or {}).get("title") or "")) if s.strip()]
+    sub_items = [s.strip() for s in re.split(r"\s*\|\s*|\n+", str((slide or {}).get("sub") or "")) if s.strip()]
+    out = []
+    pos = 0
+    while True:
+        match = SLOT_OPEN_RE.search(source, pos)
+        if not match:
+            break
+        tag = match[1].lower()
+        attrs = match[2]
+        slot = match[3]
+        open_end = match.end()
+        tag_re = re.compile(rf"<(/?){tag}\b[^>]*>", re.IGNORECASE)
+        depth = 1
+        close_match = None
+        cursor = open_end
+        while True:
+            step = tag_re.search(source, cursor)
+            if not step:
+                break
+            depth += -1 if step[1] == "/" else 1
+            cursor = step.end()
+            if depth == 0:
+                close_match = step
+                break
+        if not close_match:
+            break
+        out.append(source[pos:open_end])
+        idx_match = re.search(r'\bdata-item-index="(\d+)"', attrs)
+        idx = int(idx_match[1]) if idx_match else 0
+        inline_tag = tag in ("p", "span")
+        inner = None
+        if slot == "title":
+            inner = heading_markup((slide or {}).get("title") or "")
+        elif slot == "title-item":
+            inner = heading_markup(title_items[idx] if idx < len(title_items) else "")
+        elif slot == "sub":
+            inner = subtitle_markup((slide or {}).get("sub") or "", mark_shape)
+        elif slot == "sub-item":
+            inner = subtitle_markup(sub_items[idx] if idx < len(sub_items) else "", mark_shape)
+        elif slot == "body":
+            body_text = (slide or {}).get("body") or ""
+            inner = body_inline_markup(body_text) if inline_tag else body_blocks_markup(body_text)
+        elif slot == "body-item":
+            item_text = body_items[idx] if idx < len(body_items) else ""
+            inner = body_inline_markup(item_text) if inline_tag else body_blocks_markup(item_text)
+        out.append(inner if inner is not None else source[open_end:close_match.start()])
+        out.append(close_match[0])
+        pos = close_match.end()
+    out.append(source[pos:])
+    return "".join(out)
+
+
+def media_slot_markup(slide, slot="", always=False, animate=False, mark_shape=None):
     """One media slot, as mediaSlot() in js/slides.js renders it for the presenter."""
     key = f"media{slot}"
     if not slot and slide.get("html"):
         if is_inline_scene(slide["html"]):
-            return with_box("div", ["custom-html", "ft-inline"], slide, key) + slide["html"].strip() + "</div>"
+            raw = slide["html"].strip()
+            markup = hydrate_slotted_scene(raw, slide, mark_shape) if is_slotted_scene(raw) else raw
+            return with_box("div", ["custom-html", "ft-inline"], slide, key) + markup + "</div>"
         document = CUSTOM_DOCUMENT + slide["html"]
         title = e(slide.get("media") or "Slide visual")
         return (with_box("div", ["custom-html"], slide, key)
@@ -461,10 +600,10 @@ def slide_markup(slide, number=None, deck_theme=None):
         copy_class = "slide-copy is-hidden" if text_hidden(slide) else "slide-copy"
         parts.append(f'<div class="{copy_class}">' + "".join(copy) + "</div>")
         if layout_of(slide) == "two-up":
-            parts.append('<div class="media-pair">' + media_slot_markup(slide, "", True, animate=bool(animate))
-                         + media_slot_markup(slide, "2", True, animate=bool(animate)) + "</div>")
+            parts.append('<div class="media-pair">' + media_slot_markup(slide, "", True, animate=bool(animate), mark_shape=theme["markShape"])
+                         + media_slot_markup(slide, "2", True, animate=bool(animate), mark_shape=theme["markShape"]) + "</div>")
         else:
-            one = media_slot_markup(slide, animate=bool(animate))
+            one = media_slot_markup(slide, animate=bool(animate), mark_shape=theme["markShape"])
             if one:
                 parts.append(one)
     parts.append(f'<aside class="notes">{e(slide["notes"])}</aside>')

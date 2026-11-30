@@ -243,7 +243,7 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
 /* Faded text only, so a label mark beside the tag (css/theme.css) keeps full strength. */
 .reveal .media .tag { color: color-mix(in srgb, currentColor 75%, transparent); }
 
-.reveal section.divider .num { font-family: var(--font-body); font-size: var(--body-size); font-weight: var(--body-weight); line-height: var(--body-leading); margin: 0; }
+.reveal section.divider .num { font-family: var(--font-body); font-size: var(--slide-sub-size, var(--body-size)); font-weight: var(--body-weight); line-height: var(--body-leading); margin: 0; }
 
 .reveal .slide-number { background: transparent; color: var(--muted); font-family: Inter, sans-serif; font-size: 14px; }
 .reveal .speaker-notes { font-family: Inter, sans-serif; }
