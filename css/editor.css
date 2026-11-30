@@ -629,9 +629,17 @@ button { cursor: pointer; }
 .segmented button:hover { color: var(--text); }
 .segmented button[aria-checked="true"] { background: #fff; color: var(--text); box-shadow: var(--shadow-1); }
 
-/* Composition: eight presets on a 4x2 grid. */
-.segmented.layouts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.segmented.layouts button { min-width: 0; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Composition: nine presets on a 3x3 tile grid with schematic icons. */
+.segmented.layouts { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; }
+.segmented.layouts button {
+  height: auto; min-width: 0; padding: 6px 4px 5px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-size: 11px; line-height: 1.15; white-space: nowrap; overflow: hidden;
+}
+.segmented.layouts .layout-icon { display: inline-flex; align-items: center; justify-content: center; color: currentColor; }
+.segmented.layouts .layout-icon svg { display: block; width: 28px; height: 18px; }
+.segmented.layouts .layout-label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.segmented.layouts button[aria-checked="true"] .layout-icon { color: var(--primary); }
 .check { display: flex; align-items: center; gap: 8px; color: var(--text); cursor: pointer; }
 .check input { width: 14px; height: 14px; margin: 0; accent-color: var(--accent); cursor: inherit; }
 .check:has(input:disabled) { color: var(--faint); cursor: default; }

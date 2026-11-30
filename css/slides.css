@@ -106,6 +106,64 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 }
 .reveal .media-pair > * { width: 100%; height: 100%; min-width: 0; min-height: 0; box-sizing: border-box; }
 
+/* Cards: editorial box-grid built directly from standard Markdown bullet lists ("Title — description"). */
+.reveal .slides section.layout-cards.has-media { justify-content: flex-start; }
+.reveal section.layout-cards > .slide-copy { width: 100%; gap: 24px; }
+.reveal section.layout-cards .body:not(.box-w) { max-width: none; width: 100%; }
+.reveal .slides section.layout-cards .body ul {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  width: 100%;
+  margin: 0;
+  padding-left: 0;
+  list-style: none;
+  align-items: stretch;
+}
+.reveal .slides section.layout-cards .body ul[data-cards="1"] { grid-template-columns: minmax(0, 1fr); }
+.reveal .slides section.layout-cards .body ul[data-cards="2"],
+.reveal .slides section.layout-cards .body ul[data-cards="4"] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reveal .slides section.layout-cards .body ul li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 24px 26px 26px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--slide-fg, var(--ink)) 4.5%, transparent);
+  border: 1px solid color-mix(in srgb, var(--slide-fg, var(--ink)) 18%, transparent);
+  box-sizing: border-box;
+}
+/* Repurpose the theme's bullet mark into a quiet editorial micro-ornament inside each card header. */
+.reveal .slides section.theme.layout-cards .body ul li::before {
+  position: static;
+  flex: none;
+  width: 0.56em;
+  height: 0.56em;
+  margin-bottom: 2px;
+  opacity: 0.92;
+}
+.reveal section.layout-cards .body .card-title {
+  display: block;
+  font-size: 1.08em;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--slide-fg, var(--ink));
+}
+.reveal section.layout-cards .body .card-desc {
+  display: block;
+  font-size: 0.86em;
+  font-weight: var(--body-weight, 400);
+  line-height: 1.42;
+  color: color-mix(in srgb, var(--slide-fg, var(--ink)) 78%, transparent);
+}
+.reveal .slides section.layout-cards:is(.body-align-left, .body-align-center, .body-align-right) .body ul { width: 100%; }
+.reveal .slides section.layout-cards.align-center:is(.body-align-left, .body-align-right) .body:not(.box-w) { width: 100%; }
+.reveal .slides section.layout-cards.body-align-center .body ul li { text-align: center; align-items: center; }
+.reveal .slides section.layout-cards.body-align-right .body ul li { text-align: right; align-items: flex-end; }
+
 /* --- Fine tuning (slide.style, slide.boxes) ---------------------------------------------------------------------
    Classes and custom properties from js/slides.js styleClasses/styleVars/boxVars and their build.py mirrors.
    Alignment applies to the text block; vertical alignment to where the composition places it. */

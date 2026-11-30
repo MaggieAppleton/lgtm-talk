@@ -13,6 +13,7 @@ import {
   LAYOUTS,
   LAYOUT_LABELS,
   TEXTLESS_LAYOUTS,
+  splitCardItem,
   textHidden,
   layoutClasses,
 } from '../js/slides.js';
@@ -91,4 +92,22 @@ test('media-overlay layout preserves visible text and defaults to cover + top al
   assert.equal(TWEAK_DEFAULTS.mediaFit(bleedSlide), 'cover');
   assert.equal(TWEAK_DEFAULTS.mediaFit(stackSlide), 'contain');
   assert.equal(TWEAK_DEFAULTS.valign(overlaySlide), 'top');
+});
+
+test('cards layout is registered with 9 total layouts and splits card bullets cleanly', () => {
+  assert.equal(LAYOUTS.length, 9);
+  assert.equal(LAYOUTS.at(-1), 'cards');
+  assert.equal(LAYOUT_LABELS.cards, 'Cards');
+  assert.equal(TEXTLESS_LAYOUTS.includes('cards'), false);
+
+  const cardsSlide = { kind: 'text', title: 'The tools', layout: 'cards', body: '- A — b\n- C — d' };
+  assert.equal(textHidden(cardsSlide), false);
+  assert.deepEqual(layoutClasses(cardsSlide), ['layout-cards']);
+  assert.equal(TWEAK_DEFAULTS.valign(cardsSlide), 'center');
+
+  assert.deepEqual(splitCardItem('Futures cone — map possible futures'), ['Futures cone', 'map possible futures']);
+  assert.deepEqual(splitCardItem('Weak signals – spot themes'), ['Weak signals', 'spot themes']);
+  assert.deepEqual(splitCardItem('Play: invert — split assumptions'), ['Play', 'invert — split assumptions']);
+  assert.deepEqual(splitCardItem('Standalone title'), ['Standalone title', null]);
+  assert.deepEqual(splitCardItem('Trailing colon: '), ['Trailing colon:', null]);
 });

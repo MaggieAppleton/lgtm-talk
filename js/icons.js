@@ -27,3 +27,24 @@ export function icon(name) {
   span.innerHTML = `<svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${PATHS[name] || ''}</svg>`;
   return span;
 }
+
+const LAYOUT_FRAME = '<rect x="0.75" y="0.75" width="26.5" height="16.5" rx="2" fill="none" stroke="currentColor" stroke-width="1.2" opacity="0.45"/>';
+const LAYOUT_PATHS = {
+  stack: `${LAYOUT_FRAME}<rect x="3.5" y="3.2" width="11" height="1.8" rx="0.6" fill="currentColor" opacity="0.85"/><rect x="3.5" y="6.8" width="21" height="7.6" rx="1" fill="currentColor" opacity="0.22"/>`,
+  'split-right': `${LAYOUT_FRAME}<rect x="3.5" y="4.5" width="8.5" height="1.6" rx="0.5" fill="currentColor" opacity="0.85"/><rect x="3.5" y="7.8" width="9.5" height="1.2" rx="0.5" fill="currentColor" opacity="0.45"/><rect x="3.5" y="10.4" width="6.5" height="1.2" rx="0.5" fill="currentColor" opacity="0.35"/><rect x="15.5" y="3.2" width="9" height="11.6" rx="1" fill="currentColor" opacity="0.24"/>`,
+  'split-left': `${LAYOUT_FRAME}<rect x="3.5" y="3.2" width="9" height="11.6" rx="1" fill="currentColor" opacity="0.24"/><rect x="15" y="4.5" width="8.5" height="1.6" rx="0.5" fill="currentColor" opacity="0.85"/><rect x="15" y="7.8" width="9.5" height="1.2" rx="0.5" fill="currentColor" opacity="0.45"/><rect x="15" y="10.4" width="6.5" height="1.2" rx="0.5" fill="currentColor" opacity="0.35"/>`,
+  center: `${LAYOUT_FRAME}<rect x="8.5" y="5.4" width="11" height="1.8" rx="0.6" fill="currentColor" opacity="0.85"/><rect x="6" y="8.8" width="16" height="1.2" rx="0.5" fill="currentColor" opacity="0.45"/><rect x="9.5" y="11.4" width="9" height="1.2" rx="0.5" fill="currentColor" opacity="0.35"/>`,
+  'media-only': `${LAYOUT_FRAME}<rect x="4" y="3" width="20" height="12" rx="1.2" fill="currentColor" opacity="0.26"/>`,
+  'media-bleed': '<rect x="0.75" y="0.75" width="26.5" height="16.5" rx="2" fill="currentColor" fill-opacity="0.24" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.55"/>',
+  'media-overlay': '<rect x="0.75" y="0.75" width="26.5" height="16.5" rx="2" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.2" stroke-opacity="0.5"/><rect x="3.5" y="3.5" width="11" height="1.8" rx="0.6" fill="currentColor" opacity="0.9"/><rect x="3.5" y="6.6" width="8" height="1.2" rx="0.5" fill="currentColor" opacity="0.55"/>',
+  'two-up': `${LAYOUT_FRAME}<rect x="3.5" y="3" width="10" height="1.5" rx="0.5" fill="currentColor" opacity="0.8"/><rect x="3.5" y="6.2" width="9.8" height="8.4" rx="1" fill="currentColor" opacity="0.24"/><rect x="14.7" y="6.2" width="9.8" height="8.4" rx="1" fill="currentColor" opacity="0.24"/>`,
+  cards: `${LAYOUT_FRAME}<rect x="3.5" y="2.8" width="9" height="1.5" rx="0.5" fill="currentColor" opacity="0.85"/><rect x="3.5" y="5.8" width="6" height="3.8" rx="0.8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.7"/><rect x="11" y="5.8" width="6" height="3.8" rx="0.8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.7"/><rect x="18.5" y="5.8" width="6" height="3.8" rx="0.8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.7"/><rect x="3.5" y="10.8" width="6" height="3.8" rx="0.8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.7"/><rect x="11" y="10.8" width="6" height="3.8" rx="0.8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.7"/><rect x="18.5" y="10.8" width="6" height="3.8" rx="0.8" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="0.9" stroke-opacity="0.7"/>`,
+};
+
+export function layoutIcon(name) {
+  const span = document.createElement('span');
+  span.className = 'layout-icon';
+  span.setAttribute('aria-hidden', 'true');
+  span.innerHTML = `<svg viewBox="0 0 28 18" width="28" height="18" fill="none">${LAYOUT_PATHS[name] || ''}</svg>`;
+  return span;
+}

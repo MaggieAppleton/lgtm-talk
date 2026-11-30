@@ -48,7 +48,7 @@ const { renderSection, dividerNumbers } = await import('../js/slides.js');
 const { runtime, setActiveTheme } = await import('../js/theme.js');
 
 // data-field is left out: it marks inline-editable text in the editor and build.py only sets it where needed.
-const KEEP = ['class', 'data-slide-id', 'data-theme-role', 'data-background-slot', 'data-title-font', 'data-body-font', 'data-plain', 'data-auto-animate', 'data-auto-animate-id', 'data-auto-animate-easing', 'data-auto-animate-duration', 'data-id', 'src', 'alt', 'title', 'aria-label', 'role', 'sandbox', 'srcdoc', 'controls'];
+const KEEP = ['class', 'data-slide-id', 'data-theme-role', 'data-background-slot', 'data-title-font', 'data-body-font', 'data-plain', 'data-cards', 'data-auto-animate', 'data-auto-animate-id', 'data-auto-animate-easing', 'data-auto-animate-duration', 'data-id', 'src', 'alt', 'title', 'aria-label', 'role', 'sandbox', 'srcdoc', 'controls'];
 // Inline custom properties from slide.style and slide.boxes. Runtime hex theme colours are left out; per-slide
 // semantic colour overrides (var(--theme-...)) are kept for JS/Python parity.
 const STYLE_PROPS = /^--(slide-(title-size|sub-size|body-size|split|media-pad|media-bg)|box-(x|y|w|scale))$/;

@@ -199,7 +199,7 @@ class DeckTests(unittest.TestCase):
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTLINE_KEEP = ["class", "data-slide-id", "data-theme-role", "data-background-slot", "data-title-font",
-                "data-body-font", "data-plain", "data-auto-animate", "data-auto-animate-id",
+                "data-body-font", "data-plain", "data-cards", "data-auto-animate", "data-auto-animate-id",
                 "data-auto-animate-easing", "data-auto-animate-duration", "data-id", "src", "alt", "title",
                 "aria-label", "role", "sandbox", "srcdoc", "controls"]
 
@@ -285,6 +285,8 @@ LAYOUT_SLIDES = [
     {"id": "2", "kind": "visual", "title": "Two up", "notes": "", "layout": "two-up", "mediaSrc": "assets/a.png",
      "mediaSrc2": "assets/b.webm", "media2": "Second"},
     {"id": "2e", "kind": "demo", "title": "Two up, empty", "notes": "", "layout": "two-up", "hideText": True},
+    {"id": "cg", "kind": "text", "title": "The tools", "notes": "", "layout": "cards",
+     "body": "- Futures cone — map possible futures\n- Weak signals – spot <themes> & patterns\n- Next order: ask what happens — then what\n- Title only item"},
     {"id": "h", "kind": "visual", "title": "Hidden", "sub": "Gone", "notes": "", "hideText": True,
      "html": "<svg></svg>", "media": "Diagram"},
     {"id": "u", "kind": "text", "title": "Unknown layout", "notes": "", "layout": "nonsense"},
@@ -340,6 +342,21 @@ class LayoutTests(unittest.TestCase):
         self.assertIn('<div class="slide-copy is-hidden"><h2>Hidden</h2><p class="sub">Gone</p></div>', markup)
         self.assertIn('class="custom-html"', markup)
         self.assertIn('title="Diagram"', markup)
+
+    def test_cards_layout_splits_bullets_and_sets_data_cards(self):
+        by_id = {s["id"]: s for s in LAYOUT_SLIDES}
+        self.assertEqual(layout_classes(by_id["cg"]), ["layout-cards"])
+        self.assertFalse(text_hidden(by_id["cg"]))
+        markup = slide_markup(by_id["cg"])
+        self.assertIn('<ul data-cards="4">', markup)
+        self.assertIn('<li><span class="card-title">Futures cone</span><span class="card-desc">map possible futures</span></li>', markup)
+        self.assertIn('<li><span class="card-title">Weak signals</span><span class="card-desc">spot &lt;themes&gt; &amp; patterns</span></li>', markup)
+        self.assertIn('<li><span class="card-title">Next order</span><span class="card-desc">ask what happens — then what</span></li>', markup)
+        self.assertIn('<li><span class="card-title">Title only item</span></li>', markup)
+        # Non-cards slides keep plain <li> markup with no data-cards or card spans.
+        stack_markup = slide_markup(by_id["s"])
+        self.assertNotIn("data-cards", stack_markup)
+        self.assertNotIn("card-title", stack_markup)
 
     def test_two_up_renders_both_slots_with_a_placeholder_for_the_missing_one(self):
         by_id = {s["id"]: s for s in LAYOUT_SLIDES}

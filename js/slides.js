@@ -10,10 +10,11 @@ export const SLIDE_W = 1280;
 
 // Composition presets. Absent means 'stack'. Dividers always stack. build.py layout_of() and text_hidden() mirror
 // these; tests/test_deck.py compares them.
-export const LAYOUTS = ['stack', 'split-right', 'split-left', 'center', 'media-only', 'media-bleed', 'media-overlay', 'two-up'];
+export const LAYOUTS = ['stack', 'split-right', 'split-left', 'center', 'media-only', 'media-bleed', 'media-overlay', 'two-up', 'cards'];
 export const LAYOUT_LABELS = {
-  stack: 'Stack', 'split-right': 'Split R', 'split-left': 'Split L', center: 'Center',
-  'media-only': 'Image', 'media-bleed': 'Bleed', 'media-overlay': 'Overlay', 'two-up': 'Two-up',
+  stack: 'Stack', 'split-right': 'Split right', 'split-left': 'Split left', center: 'Center',
+  'media-only': 'Media only', 'media-bleed': 'Full bleed', 'media-overlay': 'Overlay', 'two-up': 'Two up',
+  cards: 'Cards',
 };
 // These never show text on the slide, whatever hideText says.
 export const TEXTLESS_LAYOUTS = ['media-only', 'media-bleed'];
@@ -490,7 +491,20 @@ export const isDark = (color) => runtime.isDark(color);
 // --- body text ----------------------------------------------------------------
 // Body is plain text: blank lines split paragraphs, lines starting "- " are bullets.
 
-function renderBody(text) {
+const CARD_SEP = / — | – |: /;
+
+// Split a card bullet on the first em dash, en dash, or colon separator. Mirrors split_card_item() in build.py.
+export function splitCardItem(text) {
+  const m = CARD_SEP.exec(text);
+  if (m) {
+    const title = text.slice(0, m.index).trim();
+    const desc = text.slice(m.index + m[0].length).trim();
+    if (title && desc) return [title, desc];
+  }
+  return [text.trim(), null];
+}
+
+function renderBody(text, { cards = false } = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'body';
   const blocks = String(text).replace(/\r/g, '').split(/\n\s*\n/);
@@ -499,9 +513,25 @@ function renderBody(text) {
     if (!lines.length) continue;
     if (lines.every((l) => /^\s*[-*]\s+/.test(l))) {
       const ul = document.createElement('ul');
+      if (cards) ul.dataset.cards = String(lines.length);
       for (const l of lines) {
         const li = document.createElement('li');
-        li.textContent = l.replace(/^\s*[-*]\s+/, '');
+        const raw = l.replace(/^\s*[-*]\s+/, '');
+        if (cards) {
+          const [title, desc] = splitCardItem(raw);
+          const titleEl = document.createElement('span');
+          titleEl.className = 'card-title';
+          titleEl.textContent = title;
+          li.append(titleEl);
+          if (desc) {
+            const descEl = document.createElement('span');
+            descEl.className = 'card-desc';
+            descEl.textContent = desc;
+            li.append(descEl);
+          }
+        } else {
+          li.textContent = raw;
+        }
         ul.append(li);
       }
       wrap.append(ul);
@@ -707,7 +737,7 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
     applyBox(el(kind === 'title' ? 'h1' : 'h2', null, 'title', slide.title || '', copy, animate ? 'title' : null), flat, 'title');
     if (slide.sub) applyBox(el('p', 'sub', 'sub', slide.sub, copy, animate ? 'sub' : null), flat, 'sub');
     if (slide.body) {
-      const b = renderBody(slide.body);
+      const b = renderBody(slide.body, { cards: layoutOf(flat) === 'cards' });
       b.dataset.field = 'body';
       if (animate) b.setAttribute('data-id', 'body');
       copy.append(applyBox(b, flat, 'body'));

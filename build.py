@@ -33,15 +33,40 @@ def subtitle_markup(text, mark_shape):
     return star.join(e(piece) for piece in text.split("✦"))
 
 
+CARD_SEP = re.compile(r" — | – |: ")
+
+
+def split_card_item(text):
+    """Split a card bullet on the first em dash, en dash, or colon separator. Mirrors splitCardItem() in js/slides.js."""
+    match = CARD_SEP.search(text)
+    if match:
+        title = text[:match.start()].strip()
+        desc = text[match.end():].strip()
+        if title and desc:
+            return title, desc
+    return text.strip(), None
+
+
 def body_markup(text, slide=None, animate=False):
+    cards = layout_of(slide) == "cards" if slide else False
     blocks = []
     for block in re.split(r"\n\s*\n", text.replace("\r", "")):
         lines = [line for line in block.split("\n") if line.strip()]
         if not lines:
             continue
         if all(re.match(r"^\s*[-*]\s+", line) for line in lines):
-            items = [e(re.sub(r"^\s*[-*]\s+", "", line)) for line in lines]
-            blocks.append("<ul>" + "".join(f"<li>{item}</li>" for item in items) + "</ul>")
+            raw_items = [re.sub(r"^\s*[-*]\s+", "", line) for line in lines]
+            if cards:
+                items = []
+                for raw in raw_items:
+                    title, desc = split_card_item(raw)
+                    inner = f'<span class="card-title">{e(title)}</span>'
+                    if desc:
+                        inner += f'<span class="card-desc">{e(desc)}</span>'
+                    items.append(f"<li>{inner}</li>")
+                blocks.append(f'<ul data-cards="{len(raw_items)}">' + "".join(items) + "</ul>")
+            else:
+                blocks.append("<ul>" + "".join(f"<li>{e(item)}</li>" for item in raw_items) + "</ul>")
         else:
             blocks.append("<p>" + "<br>".join(e(line) for line in lines) + "</p>")
     plain = str(not bool(re.search(r"^\s*[-*]\s+", text, re.MULTILINE))).lower()
@@ -51,7 +76,7 @@ def body_markup(text, slide=None, animate=False):
             + "".join(blocks) + "</div>")
 
 
-LAYOUTS = ("stack", "split-right", "split-left", "center", "media-only", "media-bleed", "media-overlay", "two-up")
+LAYOUTS = ("stack", "split-right", "split-left", "center", "media-only", "media-bleed", "media-overlay", "two-up", "cards")
 TEXTLESS_LAYOUTS = ("media-only", "media-bleed")
 HEADING_FONTS = ("allo", "lyon", "family")
 AUTO_ANIMATE_EASING = "cubic-bezier(0.22, 1, 0.36, 1)"

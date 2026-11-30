@@ -4,7 +4,7 @@
 import { ANIMATE_MAX, KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, animateOf, animateRunAt, bodyFontOf, headingFontOf, isSplitPanel, layoutOf, mediaTypeOf, setMorphFromPrevious, textHidden } from './slides.js';
 import { patchStyle, resetTweaks, hasTweaks } from './tweaks.js';
 import { sampleImageEdge } from './edge-colour.js';
-import { icon } from './icons.js';
+import { icon, layoutIcon } from './icons.js';
 import { PALETTE_SLOTS, THEME_ROLES, THEME_ROLE_LABELS, THEME_SHAPES, THEME_SHAPE_LABELS, activeTheme, defaultRole, isLegacyBackground, runtime, themeOf } from './theme.js';
 import { ColourPicker } from './colour-picker.js';
 
@@ -286,12 +286,13 @@ export class Inspector {
       LAYOUTS.map((l) => h('button', {
         type: 'button', role: 'radio', 'data-layout': l,
         onclick: () => this.set('layout', l === 'stack' ? '' : l, { coalesce: false }),
-      }, LAYOUT_LABELS[l])));
+      }, layoutIcon(l), h('span', { class: 'layout-label' }, LAYOUT_LABELS[l]))));
     this.layoutGroup.addEventListener('keydown', (e) => {
-      if (!['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
+      const step = { ArrowRight: 1, ArrowLeft: -1, ArrowDown: 3, ArrowUp: -3 }[e.key];
+      if (!step) return;
       e.preventDefault();
       const i = LAYOUTS.indexOf(layoutOf(this.slide || {}));
-      const next = LAYOUTS[(i + (e.key === 'ArrowRight' ? 1 : LAYOUTS.length - 1)) % LAYOUTS.length];
+      const next = LAYOUTS[(i + step + LAYOUTS.length) % LAYOUTS.length];
       this.set('layout', next === 'stack' ? '' : next, { coalesce: false });
       this.layoutGroup.querySelector(`[data-layout="${next}"]`).focus();
     });
