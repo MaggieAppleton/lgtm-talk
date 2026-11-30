@@ -125,11 +125,13 @@
     for (const el of section.children) {
       if (el.classList.contains('slide-copy') || el.classList.contains('media-pair')) {
         if (!el.classList.contains('is-hidden')) items.push(...el.children);
+      } else if (el.classList.contains('ft-inline')) {
+        items.push(...el.querySelectorAll('h1, h2, h3, p, img, svg, video, [data-ft-clear]'));
       } else items.push(el);
     }
     for (const el of items) {
       if (el.classList.contains('theme-decor') || el.classList.contains('notes')) continue;
-      if (el.matches(BLOCKS)) { text.push(el.getBoundingClientRect()); continue; }
+      if (el.matches(BLOCKS) || el.matches('img, svg, video, [data-ft-clear]')) { text.push(el.getBoundingClientRect()); continue; }
       const range = document.createRange();
       range.selectNodeContents(el);
       text.push(...range.getClientRects());

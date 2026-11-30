@@ -236,6 +236,70 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal section.theme .sub,
 .reveal section.theme .num { color: var(--slide-label); }
 .reveal section.theme .body ul li::marker { color: var(--slide-small-mark, var(--slide-mark)); }
+.reveal section.theme .body .body-accent { color: var(--slide-label); font-weight: 500; }
+
+/* Inline themed scenes (.ft-slide): faithful ported compositions rendered directly in the slide DOM so live
+   typography (--font-display/--font-sub/--font-body), colour tokens (--slide-*, --theme-*, --diag-*),
+   Reveal data-auto-animate, and .fragment reveals work seamlessly across editor, presenter, and export. */
+.reveal .custom-html.ft-inline {
+  display: block;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  z-index: 1;
+}
+.reveal section.layout-media-bleed > .custom-html.ft-inline {
+  position: absolute;
+  inset: 0;
+  width: 1280px;
+  height: 720px;
+  padding: 0;
+}
+.reveal .ft-slide {
+  --font-display: var(--font-heading);
+  width: 1280px;
+  height: 720px;
+  box-sizing: border-box;
+  position: relative;
+  background: transparent;
+  color: var(--slide-fg, var(--ink));
+  font-family: var(--font-body);
+  line-height: 1.35;
+  text-align: left;
+}
+.reveal .ft-slide *, .reveal .ft-slide *::before, .reveal .ft-slide *::after {
+  box-sizing: border-box;
+}
+.reveal .ft-slide h1,
+.reveal .ft-slide h2,
+.reveal .ft-slide h3 {
+  margin: 0;
+  max-width: none;
+  white-space: normal;
+  text-transform: none;
+  font-family: var(--font-display);
+  font-variation-settings: var(--heading-axes);
+}
+.reveal .ft-slide p {
+  margin: 0;
+}
+.reveal .ft-slide img,
+.reveal .ft-slide svg,
+.reveal .ft-slide video {
+  margin: 0;
+  max-width: none;
+  max-height: none;
+  border: 0;
+  box-shadow: none;
+}
+.reveal .ft-slide .slide-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: #000;
+}
 
 /* Diagram tokens: semantic colours for assets/diagrams/*.svg, from the slide's ground and the deck palette.
    --theme-a3-fill and --theme-on-* come from js/theme-runtime.js themeVars() under a deck.theme; without one the

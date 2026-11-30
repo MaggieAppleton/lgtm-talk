@@ -17,8 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from deck import BODY_STYLE_RANGES, HEADING_STYLE_RANGES, SUB_STYLE_RANGES, ConflictError, DeckStore, migrate, validate
 from build import (LAYOUTS, body_style_vars, box_vars, css_number, deck_type_vars, heading_style_vars, inline_diagram,
-                   is_diagram_svg, layout_classes, layout_of, render, slide_markup, style_attrs, style_classes,
-                   style_vars, sub_style_vars, text_hidden)
+                   is_diagram_svg, is_inline_scene, layout_classes, layout_of, render, slide_markup, style_attrs,
+                   style_classes, style_vars, sub_style_vars, text_hidden)
 from server import SlideServer, asset_name, public_path
 from theme import resolve_deck_theme
 
@@ -241,12 +241,15 @@ class Outline(HTMLParser):
         if style:
             node[1]["style"] = style
         self.stack[-1][2].append(node)
-        if tag not in self.VOID:
+        if "ft-inline" in classes:
+            self.skip += 1
+        elif tag not in self.VOID:
             self.stack.append(node)
 
     def handle_endtag(self, tag):
         if self.skip:
-            self.skip -= 1
+            if tag not in self.VOID:
+                self.skip -= 1
         elif tag not in self.VOID:
             self.stack.pop()
 
@@ -289,6 +292,10 @@ LAYOUT_SLIDES = [
      "body": "- Futures cone — map possible futures\n- Weak signals – spot <themes> & patterns\n- Next order: ask what happens — then what\n- Title only item"},
     {"id": "h", "kind": "visual", "title": "Hidden", "sub": "Gone", "notes": "", "hideText": True,
      "html": "<svg></svg>", "media": "Diagram"},
+    {"id": "ft", "kind": "visual", "title": "Ported scene", "notes": "", "layout": "media-bleed", "hideText": True,
+     "html": '<div class="ft-slide"><h2>Hello</h2><p class="fragment">World</p></div>'},
+    {"id": "ba", "kind": "text", "title": "Accent body", "notes": "",
+     "body": "We need to ==think like fortune tellers== right now."},
     {"id": "u", "kind": "text", "title": "Unknown layout", "notes": "", "layout": "nonsense"},
 ]
 
@@ -464,6 +471,41 @@ class LayoutTests(unittest.TestCase):
         ):
             with self.subTest(bad=bad), self.assertRaises(ValueError):
                 validate(self.deck(theme=bad))
+
+    def test_inline_scene_and_body_accent_security_and_parity(self):
+        safe = '<div class="ft-slide"><h2>Title</h2><img src="assets/a.webp" alt=""></div>'
+        self.assertTrue(is_inline_scene(safe))
+        self.assertIn('<div class="custom-html ft-inline"><div class="ft-slide"><h2>Title</h2>', slide_markup({
+            "id": "ft1", "kind": "visual", "title": "T", "notes": "", "layout": "media-bleed", "hideText": True, "html": safe
+        }))
+        unsafe_cases = [
+            "<svg></svg>",
+            '<div class="ft-slide"><script>alert(1)</script></div>',
+            '<div class="ft-slide"><style>body{}</style></div>',
+            '<div class="ft-slide"><img src="x" onerror="alert(1)"></div>',
+            '<div class="ft-slide"><a href="javascript:alert(1)">x</a></div>',
+            '<div class="ft-slide"><iframe src="https://x.test"></iframe></div>',
+            '<div class="other">x</div>',
+        ]
+        for bad in unsafe_cases:
+            with self.subTest(bad=bad):
+                self.assertFalse(is_inline_scene(bad))
+                m = slide_markup({"id": "bad", "kind": "visual", "title": "T", "notes": "", "html": bad})
+                self.assertIn('<iframe sandbox=""', m)
+                self.assertNotIn("ft-inline", m)
+        accented = slide_markup({"id": "ba1", "kind": "text", "title": "T", "notes": "",
+                                 "body": "Keep ==fortune <tellers>== crisp."})
+        self.assertIn('<p>Keep <span class="body-accent">fortune &lt;tellers&gt;</span> crisp.</p>', accented)
+        if shutil.which("node"):
+            script = (
+                "import { isInlineScene } from './js/slides.js';"
+                "const cases = JSON.parse(process.argv[1]);"
+                "console.log(JSON.stringify(cases.map((c) => isInlineScene(c))));"
+            )
+            cases = [safe, *unsafe_cases]
+            out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(cases)],
+                                 capture_output=True, text=True, check=True, cwd=ROOT)
+            self.assertEqual(json.loads(out.stdout), [is_inline_scene(c) for c in cases])
 
     def test_inline_subtitle_stars_use_distinct_jig_svg_and_escape_html(self):
         slide = {"id": "slide-1-1", "kind": "title", "title": "Talk",

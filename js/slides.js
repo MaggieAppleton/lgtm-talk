@@ -504,6 +504,19 @@ export function splitCardItem(text) {
   return [text.trim(), null];
 }
 
+function appendInlineAccent(parent, text) {
+  let cursor = 0;
+  for (const match of text.matchAll(/==([^=\n]+)==/g)) {
+    if (match.index > cursor) parent.append(text.slice(cursor, match.index));
+    const span = document.createElement('span');
+    span.className = 'body-accent';
+    span.textContent = match[1];
+    parent.append(span);
+    cursor = match.index + match[0].length;
+  }
+  if (cursor < text.length) parent.append(text.slice(cursor));
+}
+
 function renderBody(text, { cards = false } = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'body';
@@ -526,18 +539,18 @@ function renderBody(text, { cards = false } = {}) {
           if (desc) {
             const descEl = document.createElement('span');
             descEl.className = 'card-desc';
-            descEl.textContent = desc;
+            appendInlineAccent(descEl, desc);
             li.append(descEl);
           }
         } else {
-          li.textContent = raw;
+          appendInlineAccent(li, raw);
         }
         ul.append(li);
       }
       wrap.append(ul);
     } else {
       const p = document.createElement('p');
-      lines.forEach((l, i) => { if (i) p.append(document.createElement('br')); p.append(l); });
+      lines.forEach((l, i) => { if (i) p.append(document.createElement('br')); appendInlineAccent(p, l); });
       wrap.append(p);
     }
   }
@@ -606,10 +619,27 @@ function mountDiagram(frame, img, src, label) {
 // --- media -------------------------------------------------------------------------
 // One media slot: custom HTML (main slot only; it wins over media), an image or video, or a labelled placeholder.
 // With `always`, an empty slot still renders a placeholder (two-up keeps both halves visible).
+// Safe ported slide scenes (<div class="ft-slide"...>...</div> with no scripts, styles, embeds, or event handlers)
+// render inline so live theme tokens, fonts, Reveal auto-animate, and fragments work; all other HTML stays in a
+// sandboxed iframe. Mirrors is_inline_scene() in build.py.
+const INLINE_SCENE_START = /^<div\s+class="ft-slide(?:\s[^"]*)?"/;
+const INLINE_SCENE_END = /<\/div>\s*$/;
+const INLINE_SCENE_FORBIDDEN = /<(?:script|style|iframe|object|embed|link|meta|base|form|foreignobject)\b|\son[a-z]+\s*=|\bsrcdoc\s*=|(?:javascript|vbscript):|data:text\/html/i;
+
+export function isInlineScene(html) {
+  if (typeof html !== 'string') return false;
+  const trimmed = html.trim();
+  return INLINE_SCENE_START.test(trimmed) && INLINE_SCENE_END.test(trimmed) && !INLINE_SCENE_FORBIDDEN.test(trimmed);
+}
 
 function mediaSlot(slide, slot, ctx, always, animate = false) {
   if (!slot && slide.html) {
     const custom = document.createElement('div');
+    if (isInlineScene(slide.html)) {
+      custom.className = 'custom-html ft-inline';
+      custom.insertAdjacentHTML('beforeend', slide.html.trim());
+      return custom;
+    }
     custom.className = 'custom-html';
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', '');

@@ -47,6 +47,18 @@ def split_card_item(text):
     return text.strip(), None
 
 
+def accent_markup(text):
+    """Inline ==phrase== highlight inside body text. Mirrors appendInlineAccent() in js/slides.js."""
+    parts = []
+    cursor = 0
+    for match in re.finditer(r"==([^=\n]+)==", text):
+        parts.append(e(text[cursor:match.start()]))
+        parts.append(f'<span class="body-accent">{e(match[1])}</span>')
+        cursor = match.end()
+    parts.append(e(text[cursor:]))
+    return "".join(parts)
+
+
 def body_markup(text, slide=None, animate=False):
     cards = layout_of(slide) == "cards" if slide else False
     blocks = []
@@ -62,13 +74,13 @@ def body_markup(text, slide=None, animate=False):
                     title, desc = split_card_item(raw)
                     inner = f'<span class="card-title">{e(title)}</span>'
                     if desc:
-                        inner += f'<span class="card-desc">{e(desc)}</span>'
+                        inner += f'<span class="card-desc">{accent_markup(desc)}</span>'
                     items.append(f"<li>{inner}</li>")
                 blocks.append(f'<ul data-cards="{len(raw_items)}">' + "".join(items) + "</ul>")
             else:
-                blocks.append("<ul>" + "".join(f"<li>{e(item)}</li>" for item in raw_items) + "</ul>")
+                blocks.append("<ul>" + "".join(f"<li>{accent_markup(item)}</li>" for item in raw_items) + "</ul>")
         else:
-            blocks.append("<p>" + "<br>".join(e(line) for line in lines) + "</p>")
+            blocks.append("<p>" + "<br>".join(accent_markup(line) for line in lines) + "</p>")
     plain = str(not bool(re.search(r"^\s*[-*]\s+", text, re.MULTILINE))).lower()
     classes, style = box_attrs(slide or {}, "body")
     data_id = ' data-id="body"' if animate else ""
@@ -350,10 +362,33 @@ def inline_diagram(src, label=""):
     return "<svg" + extra + text[4:]
 
 
+INLINE_SCENE_START = re.compile(r'^<div\s+class="ft-slide(?:\s[^"]*)?"')
+INLINE_SCENE_END = re.compile(r"</div>\s*$")
+INLINE_SCENE_FORBIDDEN = re.compile(
+    r"<(?:script|style|iframe|object|embed|link|meta|base|form|foreignobject)\b"
+    r"|\son[a-z]+\s*=|\bsrcdoc\s*=|(?:javascript|vbscript):|data:text/html",
+    re.IGNORECASE,
+)
+
+
+def is_inline_scene(html):
+    """Safe ported .ft-slide scenes render inline for live theming & Reveal transitions. Mirrors isInlineScene() in js/slides.js."""
+    if not isinstance(html, str):
+        return False
+    trimmed = html.strip()
+    return (
+        bool(INLINE_SCENE_START.match(trimmed))
+        and bool(INLINE_SCENE_END.search(trimmed))
+        and not bool(INLINE_SCENE_FORBIDDEN.search(trimmed))
+    )
+
+
 def media_slot_markup(slide, slot="", always=False, animate=False):
     """One media slot, as mediaSlot() in js/slides.js renders it for the presenter."""
     key = f"media{slot}"
     if not slot and slide.get("html"):
+        if is_inline_scene(slide["html"]):
+            return with_box("div", ["custom-html", "ft-inline"], slide, key) + slide["html"].strip() + "</div>"
         document = CUSTOM_DOCUMENT + slide["html"]
         title = e(slide.get("media") or "Slide visual")
         return (with_box("div", ["custom-html"], slide, key)
