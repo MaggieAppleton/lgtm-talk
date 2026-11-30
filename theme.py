@@ -158,7 +158,11 @@ def default_grounds(base=None):
 
 
 def normalize_deck_theme(theme, base=None):
-    """The smallest equivalent deck.theme, or None for the default."""
+    """The smallest equivalent deck.theme, or None for the default.
+
+    Per-scheme slot edits live under `palettes[preset]`. Legacy flat `palette`
+    is accepted on input and folded into `palettes[preset]`.
+    """
     base = base or THEME
     if not isinstance(theme, dict):
         return None
@@ -166,12 +170,22 @@ def normalize_deck_theme(theme, base=None):
     preset = theme.get("preset") if isinstance(theme.get("preset"), str) and theme.get("preset") in PRESETS else "default"
     if preset != "default":
         out["preset"] = preset
-    source = preset_palette(preset, base)
-    given = theme.get("palette") if isinstance(theme.get("palette"), dict) else {}
-    palette = {k: given[k].upper() for k in SLOTS
-               if is_hex(given.get(k)) and given[k].upper() != (source.get(k) or "").upper()}
-    if palette:
-        out["palette"] = palette
+    palettes = {}
+    given_palettes = theme.get("palettes") if isinstance(theme.get("palettes"), dict) else {}
+    legacy_palette = theme.get("palette") if isinstance(theme.get("palette"), dict) else {}
+    for key in PRESETS:
+        combined = {}
+        if key == preset and legacy_palette:
+            combined.update(legacy_palette)
+        if isinstance(given_palettes.get(key), dict):
+            combined.update(given_palettes[key])
+        source = preset_palette(key, base)
+        edited = {k: combined[k].upper() for k in SLOTS
+                  if is_hex(combined.get(k)) and combined[k].upper() != (source.get(k) or "").upper()}
+        if edited:
+            palettes[key] = edited
+    if palettes:
+        out["palettes"] = palettes
     fallback = default_grounds(base)
     given = theme.get("grounds") if isinstance(theme.get("grounds"), dict) else {}
     grounds = {}
@@ -187,6 +201,21 @@ def normalize_deck_theme(theme, base=None):
     return out or None
 
 
+def scheme_palette(key, deck_theme=None, base=None):
+    """The effective palette for any preset, applying that scheme's saved customisations."""
+    base = base or THEME
+    preset = key if isinstance(key, str) and key in PRESETS else "default"
+    normal = normalize_deck_theme(deck_theme, base)
+    source = preset_palette(preset, base)
+    edited = (normal or {}).get("palettes", {}).get(preset, {})
+    palette = {}
+    for k in SLOTS:
+        value = norm_hex(edited.get(k) or source.get(k))
+        if value:
+            palette[k] = value
+    return palette
+
+
 def _mix(a, b, t):
     def channel(i):
         return math.floor(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t + 0.5)
@@ -200,9 +229,10 @@ def resolve_deck_theme(deck_theme, base=None):
     theme = normal or {}
     preset = theme.get("preset", "default")
     source = preset_palette(preset, base)
+    active_edited = theme.get("palettes", {}).get(preset, {})
     palette = {}
     for k in SLOTS:
-        value = norm_hex(theme.get("palette", {}).get(k) or source.get(k))
+        value = norm_hex(active_edited.get(k) or source.get(k))
         if value:
             palette[k] = value
     grounds = {**default_grounds(base), **theme.get("grounds", {})}
@@ -226,7 +256,8 @@ def resolve_deck_theme(deck_theme, base=None):
     grain = spec.get("grain", {})
     grain = {"dark": palette.get(grain.get("tint")) or palette["a1"],
              "light": palette.get(grain.get("lightTint")) or palette["paper"]}
-    return {**base, "preset": preset, "name": PRESETS[preset]["name"], "custom": normal is not None,
+    custom = preset != "default" or bool(active_edited) or bool(theme.get("grounds"))
+    return {**base, "preset": preset, "name": PRESETS[preset]["name"], "custom": custom,
             "palette": palette, "grounds": grounds, "roles": roles, "placeholders": placeholders, "grain": grain}
 
 

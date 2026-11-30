@@ -411,9 +411,13 @@ addEventListener('drop', (e) => e.preventDefault());
 
 addEventListener('beforeunload', (e) => {
   if (store.deck && (store.dirty || store.inFlight)) {
-    store.save();
+    store.save({ keepalive: true });
     e.preventDefault();
   }
+});
+
+addEventListener('pagehide', () => {
+  if (store.deck && store.dirty && !store.inFlight) store.save({ keepalive: true });
 });
 
 // --- boot -------------------------------------------------------------------------------

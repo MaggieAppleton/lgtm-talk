@@ -296,9 +296,9 @@ def deck_theme_parts(deck):
     """The <html> attribute, <style> block and runtime call for deck.theme; all empty for the approved default.
     deck.theme is validated to preset keys, slot keys and #RRGGBB, so its JSON is safe inside a script."""
     normal = normalize_deck_theme(deck.get("theme"))
-    if not normal:
+    resolved = resolve_deck_theme(normal) if normal else None
+    if not resolved or not resolved["custom"]:
         return None, "", "", "for(const section of sections) DeckThemeRuntime.applyCustom(section);"
-    resolved = resolve_deck_theme(normal)
     style = (f'<style id="deck-theme">\n[data-deck-theme] {{ {declarations(theme_vars(resolved))} }}\n</style>\n')
     payload = json.dumps(normal, separators=(",", ":")).replace("<", "\\u003c")
     script = f"DeckThemeRuntime.applyDeckTheme(document.documentElement,{payload});"

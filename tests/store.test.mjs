@@ -158,6 +158,22 @@ test('a copied sessionStorage id gets a new owner if the original tab is live', 
   assert.notEqual(a.readRecovery().recoveryKey, b.readRecovery().recoveryKey);
 });
 
+test('save({ keepalive: true }) enables fetch keepalive for payloads under 60 KB and omits it when oversized', async () => {
+  const { store } = await tab();
+  const seen = [];
+  globalThis.fetch = async (_, options) => {
+    seen.push(options);
+    return response({ revision: `r${seen.length}` });
+  };
+  store.change((deck) => { deck.title = 'Quick colour tweak'; });
+  await store.save({ keepalive: true });
+  assert.equal(seen[0].keepalive, true);
+
+  store.change((deck) => { deck.slides[0].notes = 'x'.repeat(65000); });
+  await store.save({ keepalive: true });
+  assert.equal(seen[1].keepalive, undefined);
+});
+
 test('flush rejects rather than silently returning when edits never settle', async () => {
   const { store } = await tab();
   store.change((deck) => { deck.title = 'Pending'; });

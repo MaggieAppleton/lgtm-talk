@@ -13,7 +13,7 @@ sys.path.insert(0, str(ROOT))
 from build import slide_markup
 from deck import validate
 from theme import (PRESETS, SLOTS, THEME, _mix, decor_markup, normalize_deck_theme, on_colour, ratio, resolve_deck_theme,
-                   theme_of, theme_vars)
+                   scheme_palette, theme_of, theme_vars)
 
 SLIDES = [
     {"id": "t", "kind": "title", "title": "Talk", "sub": "Maggie", "background": "#ffffff"},
@@ -127,14 +127,19 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(json.loads(out), python)
 
 
-# deck.theme cases for JS/Python parity: presets, slot and hex grounds, palette edits, missing slots, junk.
+# deck.theme cases for JS/Python parity: presets, per-scheme palettes, legacy palette migration, slot/hex grounds, junk.
 DECK_THEMES = [
     None, {}, {"preset": "default"},
     {"preset": "pine"}, {"preset": "stone", "grounds": {"title": "a3", "content": "a1"}},
     {"preset": "oxblood", "palette": {"paper": "#fafafa", "a2": "#123456"}, "grounds": {"section": "#0a1b2c"}},
+    {"preset": "walnut", "palette": {"a2": "#87C3C4"}},
+    {"preset": "pine", "palettes": {"walnut": {"a2": "#87C3C4"}, "pine": {"a1": "#336655"}, "stone": {"a3": "#cc9955"}}},
+    {"preset": "default", "palettes": {"walnut": {"a2": "#87C3C4"}}},
+    {"preset": "walnut", "palette": {"a2": "#112233"}, "palettes": {"walnut": {"a2": "#87C3C4", "paper": "#fbfaf7"}, "clay": {"ink": "#101010"}}},
     {"preset": "slate", "grounds": {"title": "paper", "section": "paper", "transition": "paper", "content": "ink", "diagram": "ink"}},
     {"palette": {"paper": "#1A1A1A"}}, {"preset": "desert", "grounds": {"diagram": "a2", "content": "#FFFFFF"}},
-    {"preset": "bogus", "palette": {"ink": "red", "zz": "#000000"}, "grounds": {"content": "a9", "nope": "ink"}},
+    {"preset": "bogus", "palette": {"ink": "red", "zz": "#000000"}, "palettes": {"bogus": {"a1": "#111111"}, "pine": {"a1": "nope"}},
+     "grounds": {"content": "a9", "nope": "ink"}},
 ]
 
 
@@ -184,6 +189,24 @@ class DeckThemeTests(unittest.TestCase):
                 self.assertIn(f"--diag-on-{slot}: var(--theme-on-{slot}, var(--theme-{fallback}));", css)
                 self.assertEqual(on_colour(palette[slot], palette), palette[fallback])
 
+    def test_per_scheme_palettes_survive_switching_and_migrate_legacy_palette(self):
+        # Legacy flat palette maps onto the active preset without losing edits (e.g. Maggie's walnut teal).
+        legacy = {"preset": "walnut", "palette": {"a2": "#87c3c4"}}
+        normal = normalize_deck_theme(legacy)
+        self.assertEqual(normal, {"preset": "walnut", "palettes": {"walnut": {"a2": "#87C3C4"}}})
+        self.assertEqual(resolve_deck_theme(legacy)["palette"]["a2"], "#87C3C4")
+        # Switching to pine and editing pine preserves walnut's edit; switching back restores it.
+        on_pine = normalize_deck_theme({**normal, "preset": "pine", "palettes": {**normal["palettes"], "pine": {"a1": "#124433"}}})
+        self.assertEqual(on_pine["palettes"], {"pine": {"a1": "#124433"}, "walnut": {"a2": "#87C3C4"}})
+        self.assertEqual(scheme_palette("walnut", on_pine)["a2"], "#87C3C4")
+        self.assertEqual(scheme_palette("pine", on_pine)["a1"], "#124433")
+        back_walnut = resolve_deck_theme({**on_pine, "preset": "walnut"})
+        self.assertEqual(back_walnut["palette"]["a2"], "#87C3C4")
+        # Inactive-scheme edits leave the default scheme uncustomized for rendering.
+        on_default = resolve_deck_theme({"preset": "default", "palettes": {"walnut": {"a2": "#87C3C4"}}})
+        self.assertFalse(on_default["custom"])
+        self.assertEqual(on_default["palette"], THEME["palette"])
+
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_javascript_and_python_resolve_deck_themes_identically(self):
         script = ("import {runtime} from './js/theme.js';"
@@ -192,7 +215,8 @@ class DeckThemeTests(unittest.TestCase):
                   " roles: r.roles, placeholders: r.placeholders, grain: r.grain});"
                   "console.log(JSON.stringify({presets: runtime.PRESETS, slots: runtime.SLOTS,"
                   " cases: cases.map((t) => { const r = runtime.resolveDeckTheme(t);"
-                  " return {normal: runtime.normalizeDeckTheme(t), resolved: pick(r), vars: runtime.themeVars(r)}; })}));")
+                  " const strips = Object.fromEntries(Object.keys(runtime.PRESETS).map((k) => [k, runtime.schemePalette(k, t)]));"
+                  " return {normal: runtime.normalizeDeckTheme(t), resolved: pick(r), vars: runtime.themeVars(r), strips}; })}));")
         out = subprocess.run(["node", "--input-type=module", "-e", script, json.dumps(DECK_THEMES)],
                              cwd=ROOT, capture_output=True, text=True, check=True).stdout
         js = json.loads(out)
@@ -205,6 +229,7 @@ class DeckThemeTests(unittest.TestCase):
                 self.assertEqual(case["normal"], normalize_deck_theme(theme))
                 self.assertEqual(case["resolved"], {k: resolved[k] for k in keys})
                 self.assertEqual([tuple(v) for v in case["vars"]], theme_vars(resolved))
+                self.assertEqual(case["strips"], {k: scheme_palette(k, theme) for k in PRESETS})
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { THEME, runtime } from '../js/theme.js';
 
-const { PRESETS, RHYTHMS, SLOTS, resolveDeckTheme, normalizeDeckTheme, themeVars, applyDeckTheme, ratio } = runtime;
+const { PRESETS, RHYTHMS, SLOTS, resolveDeckTheme, normalizeDeckTheme, schemePalette, themeVars, applyDeckTheme, ratio } = runtime;
 const ROLES = THEME.roleOrder;
 
 test('no deck.theme resolves to exactly the generated default', () => {
@@ -74,13 +74,46 @@ test('a palette edit recalculates contrast on every role that uses it', () => {
   assert.equal(resolveDeckTheme({ palette: { a2: '#FFCC00' } }).roles.title.label, '#FFCC00');
 });
 
-test('normalizeDeckTheme keeps only what differs from the preset and default rhythm', () => {
+test('normalizeDeckTheme keeps only what differs from each preset and default rhythm, migrating legacy palette', () => {
   assert.equal(normalizeDeckTheme(null), null);
   assert.equal(normalizeDeckTheme({ preset: 'default', palette: { ink: '#2b201a' }, grounds: { title: 'ink' } }), null);
-  assert.deepEqual(normalizeDeckTheme({ preset: 'pine', palette: { paper: '#ece9dd', a1: '#abcdef' }, grounds: { content: 'ink', title: 'ink', diagram: '#aabbcc' } }),
-    { preset: 'pine', palette: { a1: '#ABCDEF' }, grounds: { content: 'ink', diagram: '#AABBCC' } });
+  assert.deepEqual(
+    normalizeDeckTheme({ preset: 'pine', palette: { paper: '#ece9dd', a1: '#abcdef' }, grounds: { content: 'ink', title: 'ink', diagram: '#aabbcc' } }),
+    { preset: 'pine', palettes: { pine: { a1: '#ABCDEF' } }, grounds: { content: 'ink', diagram: '#AABBCC' } },
+  );
+  // Existing slides.json with flat palette (like Maggie's walnut teal) migrates cleanly into palettes[preset].
+  assert.deepEqual(
+    normalizeDeckTheme({ preset: 'walnut', palette: { a2: '#87c3c4' } }),
+    { preset: 'walnut', palettes: { walnut: { a2: '#87C3C4' } } },
+  );
   // Unknown or invalid parts are dropped.
-  assert.deepEqual(normalizeDeckTheme({ preset: 'nope', palette: { paper: 'red', x: '#000000' }, grounds: { content: 'a9', foo: 'ink', section: '#fff' }, extra: 1 }), null);
+  assert.deepEqual(
+    normalizeDeckTheme({ preset: 'nope', palette: { paper: 'red', x: '#000000' }, palettes: { nope: { a1: '#111111' } }, grounds: { content: 'a9', foo: 'ink', section: '#fff' }, extra: 1 }),
+    null,
+  );
+});
+
+test('per-scheme colour edits survive switching presets and drive each preset preview strip', () => {
+  // Start with legacy walnut edit, switch to pine, edit pine, switch back to walnut.
+  let theme = normalizeDeckTheme({ preset: 'walnut', palette: { a2: '#87C3C4' } });
+  theme = normalizeDeckTheme({ ...theme, preset: 'pine' });
+  assert.equal(resolveDeckTheme(theme).palette.a2, PRESETS.pine.palette.a2);
+  assert.equal(schemePalette('walnut', theme).a2, '#87C3C4');
+
+  theme = normalizeDeckTheme({ ...theme, palettes: { ...theme.palettes, pine: { paper: '#FBF9F4', a1: '#2A5C48' } } });
+  assert.equal(schemePalette('pine', theme).paper, '#FBF9F4');
+  assert.equal(schemePalette('walnut', theme).a2, '#87C3C4');
+
+  theme = normalizeDeckTheme({ ...theme, preset: 'walnut' });
+  const resolvedWalnut = resolveDeckTheme(theme);
+  assert.equal(resolvedWalnut.palette.a2, '#87C3C4');
+  assert.equal(resolvedWalnut.custom, true);
+
+  // Switching to untouched default keeps inactive edits saved, while resolving as default (custom: false).
+  const onDefault = normalizeDeckTheme({ ...theme, preset: 'default' });
+  assert.deepEqual(onDefault, { palettes: { pine: { paper: '#FBF9F4', a1: '#2A5C48' }, walnut: { a2: '#87C3C4' } } });
+  assert.equal(resolveDeckTheme(onDefault).custom, false);
+  assert.deepEqual(resolveDeckTheme(onDefault).palette, THEME.palette);
 });
 
 test('themeVars lists palette, placeholders, grain and every role', () => {

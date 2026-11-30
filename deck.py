@@ -56,14 +56,14 @@ def validate_heading_style(deck):
 
 
 def validate_theme(deck):
-    """deck.theme: an optional preset, palette slot overrides and role grounds (see js/theme-runtime.js)."""
+    """deck.theme: an optional preset, per-scheme palette overrides (or legacy flat palette) and role grounds."""
     if "theme" not in deck:
         return
     theme = deck["theme"]
     if not isinstance(theme, dict):
         raise ValueError("Deck theme must be an object.")
     for key in theme:
-        if key not in {"preset", "palette", "grounds"}:
+        if key not in {"preset", "palette", "palettes", "grounds"}:
             raise ValueError(f"Deck theme has an unknown setting: {str(key)[:40]}.")
     if "preset" in theme and (not isinstance(theme["preset"], str) or theme["preset"] not in THEME_PRESETS):
         raise ValueError(f"Deck theme preset must be one of {', '.join(THEME_PRESETS)}.")
@@ -80,6 +80,20 @@ def validate_theme(deck):
                 raise ValueError(f"Deck theme {key} has an unknown entry: {str(name)[:40]}.")
             if not check(colour):
                 raise ValueError(f"Deck theme {key} {name} must be {kind}.")
+    if "palettes" in theme:
+        palettes = theme["palettes"]
+        if not isinstance(palettes, dict):
+            raise ValueError("Deck theme palettes must be an object.")
+        for preset_name, slots in palettes.items():
+            if preset_name not in THEME_PRESETS:
+                raise ValueError(f"Deck theme palettes has an unknown preset: {str(preset_name)[:40]}.")
+            if not isinstance(slots, dict):
+                raise ValueError(f"Deck theme palettes {preset_name} must be an object.")
+            for name, colour in slots.items():
+                if name not in THEME_SLOTS:
+                    raise ValueError(f"Deck theme palettes {preset_name} has an unknown entry: {str(name)[:40]}.")
+                if not is_hex(colour):
+                    raise ValueError(f"Deck theme palettes {preset_name} {name} must be a #RRGGBB colour.")
 
 
 def validate_tweaks(slide, label):

@@ -106,9 +106,11 @@
   }
 
   // ---- Deck colour schemes (deck.theme) ----
-  // deck.theme = { preset?, palette?: { slot: '#RRGGBB' }, grounds?: { role: slot | '#RRGGBB' } }, all optional and
-  // absent when the deck uses the approved default (theme/spec.json). theme.py mirrors PRESETS,
-  // normalizeDeckTheme(), resolveDeckTheme() and themeVars(); tests/test_theme.py compares them.
+  // deck.theme = { preset?, palettes?: { preset: { slot: '#RRGGBB' } }, grounds?: { role: slot | '#RRGGBB' } },
+  // all optional and absent when the deck uses the approved default (theme/spec.json). Legacy `palette` (a flat
+  // slot map for the active preset) is still accepted on input and normalized into `palettes[preset]`.
+  // theme.py mirrors PRESETS, normalizeDeckTheme(), resolveDeckTheme(), schemePalette() and themeVars();
+  // tests/test_theme.py compares them.
   const SLOTS = ['paper', 'ink', 'a1', 'a2', 'a3'];
   const SLOT_LABELS = { paper: 'Paper', ink: 'Ink', a1: 'Accent 1', a2: 'Accent 2', a3: 'Accent 3' };
   const pal = (paper, ink, a1, a2, a3) => (a3 ? { paper, ink, a1, a2, a3 } : { paper, ink, a1, a2 });
@@ -144,19 +146,32 @@
   const rhythmGrounds = (key, base = root.DECK_THEME) => ({ ...(RHYTHMS[key]?.grounds || defaultGrounds(base)) });
 
   // The smallest equivalent deck.theme, or null for the default: unknown or invalid parts are dropped, hex is
-  // upper case, and anything equal to what the preset or the default rhythm already gives is left out.
+  // upper case, legacy `palette` is folded into `palettes[preset]`, and anything equal to what each preset or
+  // the default rhythm already gives is left out.
   function normalizeDeckTheme(theme, base = root.DECK_THEME) {
     if (!isObject(theme)) return null;
     const out = {};
     const preset = Object.prototype.hasOwnProperty.call(PRESETS, theme.preset) ? theme.preset : 'default';
     if (preset !== 'default') out.preset = preset;
-    const from = presetPalette(preset, base);
-    const palette = {};
-    for (const k of SLOTS) {
-      const v = theme.palette?.[k];
-      if (typeof v === 'string' && STRICT_HEX.test(v) && v.toUpperCase() !== (from[k] || '').toUpperCase()) palette[k] = v.toUpperCase();
+    const palettes = {};
+    const givenPalettes = isObject(theme.palettes) ? theme.palettes : null;
+    const legacyPalette = isObject(theme.palette) ? theme.palette : null;
+    for (const key of Object.keys(PRESETS)) {
+      const source = {
+        ...(key === preset && legacyPalette ? legacyPalette : {}),
+        ...(isObject(givenPalettes?.[key]) ? givenPalettes[key] : {}),
+      };
+      const from = presetPalette(key, base);
+      const edited = {};
+      for (const k of SLOTS) {
+        const v = source[k];
+        if (typeof v === 'string' && STRICT_HEX.test(v) && v.toUpperCase() !== (from[k] || '').toUpperCase()) {
+          edited[k] = v.toUpperCase();
+        }
+      }
+      if (Object.keys(edited).length) palettes[key] = edited;
     }
-    if (Object.keys(palette).length) out.palette = palette;
+    if (Object.keys(palettes).length) out.palettes = palettes;
     const fallback = defaultGrounds(base);
     const grounds = {};
     for (const r of base.roleOrder) {
@@ -169,20 +184,36 @@
     return Object.keys(out).length ? out : null;
   }
 
+  // The effective palette for any preset, applying that scheme's saved customisations over its built-in colours.
+  function schemePalette(key, deckTheme, base = root.DECK_THEME) {
+    const k = Object.prototype.hasOwnProperty.call(PRESETS, key) ? key : 'default';
+    const normal = normalizeDeckTheme(deckTheme, base);
+    const from = presetPalette(k, base);
+    const edited = normal?.palettes?.[k] || {};
+    const palette = {};
+    for (const slot of SLOTS) {
+      const v = normHex(edited[slot] || from[slot]);
+      if (v) palette[slot] = v;
+    }
+    return palette;
+  }
+
   // Mix two #RRGGBB colours, t of the way from a to b (as theme/build.mjs does for placeholders).
   const mix = (a, b, t) => '#' + [1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('').toUpperCase();
 
   // Resolve deck.theme against the generated default (DECK_THEME): palette, every role's ground, text, label and
   // mark by the same contrast rules as theme/build.mjs, placeholder tints and grain tints. The result has the
   // shape of DECK_THEME, so applyCustom(), clearMarks() and themeOf() accept it. A ground naming a slot the palette
-  // lacks (a3 in a four-colour palette) falls back to paper.
+  // lacks (a3 in a four-colour palette) falls back to paper. `custom` is true when the active scheme's rendered
+  // appearance differs from the approved default (saved edits on inactive presets alone leave `custom` false).
   function resolveDeckTheme(deckTheme, base = root.DECK_THEME) {
     const theme = normalizeDeckTheme(deckTheme, base) || {};
     const preset = theme.preset || 'default';
     const from = presetPalette(preset, base);
+    const activeEdited = theme.palettes?.[preset] || {};
     const palette = {};
     for (const k of SLOTS) {
-      const v = normHex(theme.palette?.[k] || from[k]);
+      const v = normHex(activeEdited[k] || from[k]);
       if (v) palette[k] = v;
     }
     const grounds = { ...defaultGrounds(base), ...theme.grounds };
@@ -202,8 +233,9 @@
       placeholders[k] = { bg: mix(palette.paper, accent, v.tint / 100), edge: mix(accent, palette.ink, v.edge / 100) };
     }
     const grain = { dark: palette[spec.grain?.tint] || palette.a1, light: palette[spec.grain?.lightTint] || palette.paper };
+    const custom = preset !== 'default' || Object.keys(activeEdited).length > 0 || Boolean(theme.grounds && Object.keys(theme.grounds).length > 0);
     return {
-      ...base, preset, name: PRESETS[preset].name, custom: Boolean(deckTheme && normalizeDeckTheme(deckTheme, base)),
+      ...base, preset, name: PRESETS[preset].name, custom,
       palette, grounds, roles, placeholders, grain,
     };
   }
@@ -259,6 +291,6 @@
 
   root.DeckThemeRuntime = {
     normHex, hexOf, lum, ratio, isDark, colours, applyCustom, clearMarks,
-    SLOTS, SLOT_LABELS, PRESETS, RHYTHMS, presetPalette, rhythmGrounds, normalizeDeckTheme, resolveDeckTheme, themeVars, applyDeckTheme,
+    SLOTS, SLOT_LABELS, PRESETS, RHYTHMS, presetPalette, schemePalette, rhythmGrounds, normalizeDeckTheme, resolveDeckTheme, themeVars, applyDeckTheme,
   };
 })(globalThis);

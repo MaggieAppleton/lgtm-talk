@@ -251,19 +251,22 @@ export class Store extends EventTarget {
 
   get dirty() { return this.version !== this.savedVersion; }
 
-  async save() {
+  async save({ keepalive = false } = {}) {
     clearTimeout(this.timer);
     if (this.inFlight) return this.inFlight;
     if (!this.dirty || this.status === 'conflict') return;
     const version = this.version;
     const deck = JSON.parse(JSON.stringify(this.deck));
+    const body = JSON.stringify({ deck, revision: this.revision });
+    const useKeepalive = keepalive && new TextEncoder().encode(body).length <= 60 * 1024;
     this.setStatus('saving');
     this.inFlight = (async () => {
       try {
         const res = await api('/api/deck', {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ deck, revision: this.revision }),
+          body,
+          ...(useKeepalive ? { keepalive: true } : {}),
         });
         this.revision = res.revision;
         this.savedVersion = version;

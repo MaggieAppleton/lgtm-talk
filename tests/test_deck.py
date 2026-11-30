@@ -333,13 +333,18 @@ class LayoutTests(unittest.TestCase):
 
     def test_deck_theme_is_validated(self):
         good = [{}, {"preset": "pine"}, {"preset": "default"}, {"palette": {"paper": "#ABCDEF", "a3": "#abcdef"}},
+                {"palettes": {"walnut": {"a2": "#87C3C4"}, "pine": {"paper": "#fbfaf7"}}},
                 {"grounds": {"title": "a3", "content": "#112233"}},
-                {"preset": "stone", "palette": {"ink": "#000000"}, "grounds": {"section": "paper"}}]
+                {"preset": "stone", "palette": {"ink": "#000000"}, "grounds": {"section": "paper"}},
+                {"preset": "walnut", "palettes": {"walnut": {"a2": "#87C3C4"}}, "grounds": {"section": "paper"}}]
         for theme in good:
             validate(self.deck(theme=theme))
         bad = [[], "pine", {"preset": "teal"}, {"preset": 3}, {"rhythm": "dark"}, {"palette": []},
                {"palette": {"paper": "red"}}, {"palette": {"paper": "#fff"}}, {"palette": {"a4": "#000000"}},
-               {"palette": {"paper": "#12345G"}}, {"grounds": {"title": "accent"}}, {"grounds": {"slide": "ink"}},
+               {"palette": {"paper": "#12345G"}}, {"palettes": []}, {"palettes": {"teal": {"paper": "#112233"}}},
+               {"palettes": {"pine": []}}, {"palettes": {"pine": {"a4": "#000000"}}},
+               {"palettes": {"pine": {"a1": "red"}}}, {"palettes": {"pine": {"a1": "#fff"}}},
+               {"grounds": {"title": "accent"}}, {"grounds": {"slide": "ink"}},
                {"grounds": {"content": "#abc"}}, {"grounds": {"content": None}}, {"grounds": "dark"}]
         for theme in bad:
             with self.subTest(theme=theme), self.assertRaises(ValueError):
@@ -352,8 +357,9 @@ class LayoutTests(unittest.TestCase):
         self.assertNotIn('id="deck-theme"', page)
         self.assertNotIn("applyDeckTheme", page)
         self.assertIn("for(const section of sections) DeckThemeRuntime.applyCustom(section);", page)
-        # A theme that changes nothing renders the identical page.
-        for theme in ({}, {"preset": "default"}, {"grounds": {"title": "ink"}}):
+        # A theme that changes nothing renders the identical page (including saved edits on inactive presets).
+        for theme in ({}, {"preset": "default"}, {"grounds": {"title": "ink"}},
+                      {"preset": "default", "palettes": {"walnut": {"a2": "#87C3C4"}}}):
             self.assertEqual(render(self.deck(theme=theme)), page)
 
     def test_deck_theme_recolours_the_generated_page(self):
@@ -367,7 +373,7 @@ class LayoutTests(unittest.TestCase):
         self.assertIn("--role-content-bg: #22271F; --role-content-fg: #ECE9DD;", style[1])
         self.assertIn("--role-section-bg: #123456;", style[1])
         self.assertIn('DeckThemeRuntime.applyDeckTheme(document.documentElement,'
-                      '{"preset":"pine","palette":{"a2":"#C0FFEE"},"grounds":{"section":"#123456","content":"ink"}});', page)
+                      '{"preset":"pine","palettes":{"pine":{"a2":"#C0FFEE"}},"grounds":{"section":"#123456","content":"ink"}});', page)
         self.assertNotIn("DeckThemeRuntime.applyCustom(section)", page)
         # Static grounds and contrast classes follow the scheme.
         self.assertIn('theme role-content mark-sub on-dark" data-slide-id="s" data-theme-role="content"'
