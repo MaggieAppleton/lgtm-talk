@@ -197,6 +197,110 @@ def default_grounds(base=None):
     return {r: spec_roles.get(r, {}).get("ground") or base["roles"][r]["ground"] for r in base["roleOrder"]}
 
 
+# ---- Per-tone grain tuning (deck.theme.grain) ----
+# Independent controls for light slides (.on-light) and dark slides (.on-dark).
+GRAIN_SIDES = ("light", "dark")
+GRAIN_BLENDS = ("soft-light", "multiply", "normal")
+GRAIN_TINTS = SLOTS
+GRAIN_BASE_TILE = 256 * (2 / 3)  # 170.6667px at 1280x720 (matches theme/build.mjs)
+GRAIN_RANGES = {"amount": (0, 100), "light": (0, 100), "scale": (50, 250)}
+
+
+def _is_grain_num(value, bounds):
+    return (isinstance(value, (int, float)) and not isinstance(value, bool)
+            and math.isfinite(value) and bounds[0] <= value <= bounds[1])
+
+
+def _grain_round(value, places=1):
+    factor = 10 ** places
+    rounded = math.floor(value * factor + 0.5) / factor + 0.0
+    return int(rounded) if rounded.is_integer() else rounded
+
+
+def _grain_num(value, places=4):
+    return str(_grain_round(value, places))
+
+
+def grain_defaults(base=None):
+    base = base or THEME
+    g = (base.get("spec") or {}).get("grain") or {}
+    raw_amount = g.get("amount")
+    amount = raw_amount if isinstance(raw_amount, (int, float)) and not isinstance(raw_amount, bool) else 30
+    raw_light = g.get("light")
+    light = (math.floor(amount * raw_light + 0.5) / 100
+             if isinstance(raw_light, (int, float)) and not isinstance(raw_light, bool) else 10.8)
+    blend = g.get("blend") if g.get("blend") in GRAIN_BLENDS else "soft-light"
+    tint = g.get("tint") if g.get("tint") in GRAIN_TINTS else "a1"
+    light_tint = g.get("lightTint") if g.get("lightTint") in GRAIN_TINTS else "paper"
+    return {"amount": amount, "light": light, "blend": blend, "tint": tint, "lightTint": light_tint, "scale": 100}
+
+
+def _normalize_grain_side(side, defs):
+    if not isinstance(side, dict):
+        return None
+    out = {}
+    if _is_grain_num(side.get("amount"), GRAIN_RANGES["amount"]):
+        v = _grain_round(side["amount"], 1)
+        if v != defs["amount"]:
+            out["amount"] = v
+    if _is_grain_num(side.get("light"), GRAIN_RANGES["light"]):
+        v = _grain_round(side["light"], 1)
+        if v != defs["light"]:
+            out["light"] = v
+    if side.get("blend") in GRAIN_BLENDS and side["blend"] != defs["blend"]:
+        out["blend"] = side["blend"]
+    if side.get("tint") in GRAIN_TINTS and side["tint"] != defs["tint"]:
+        out["tint"] = side["tint"]
+    if side.get("lightTint") in GRAIN_TINTS and side["lightTint"] != defs["lightTint"]:
+        out["lightTint"] = side["lightTint"]
+    if _is_grain_num(side.get("scale"), GRAIN_RANGES["scale"]):
+        v = _grain_round(side["scale"], 1)
+        if v != defs["scale"]:
+            out["scale"] = v
+    return out or None
+
+
+def normalize_grain(grain, base=None):
+    if not isinstance(grain, dict):
+        return None
+    defs = grain_defaults(base)
+    out = {}
+    for side in GRAIN_SIDES:
+        norm = _normalize_grain_side(grain.get(side), defs)
+        if norm:
+            out[side] = norm
+    return out or None
+
+
+def resolve_grain(grain, palette, base=None):
+    defs = grain_defaults(base)
+    norm = normalize_grain(grain, base) or {}
+    out = {}
+    for side in GRAIN_SIDES:
+        s = {**defs, **(norm.get(side) or {})}
+        out[side] = {
+            **s,
+            "darkColour": palette.get(s["tint"]) or palette["a1"],
+            "lightColour": palette.get(s["lightTint"]) or palette["paper"],
+        }
+    return out
+
+
+def grain_vars(tuning):
+    out = []
+    for side in GRAIN_SIDES:
+        g = tuning[side]
+        out += [
+            (f"--grain-{side}-scale", f"{_grain_num(GRAIN_BASE_TILE * (g['scale'] / 100), 4)}px"),
+            (f"--grain-{side}-dark-tint", g["darkColour"]),
+            (f"--grain-{side}-dark-opacity", _grain_num(g["amount"] / 100, 4)),
+            (f"--grain-{side}-blend", g["blend"]),
+            (f"--grain-{side}-light-tint", g["lightColour"]),
+            (f"--grain-{side}-light-opacity", _grain_num(g["light"] / 100, 4)),
+        ]
+    return out
+
+
 def normalize_deck_theme(theme, base=None):
     """The smallest equivalent deck.theme, or None for the default.
 
@@ -238,6 +342,9 @@ def normalize_deck_theme(theme, base=None):
             grounds[role] = value
     if grounds:
         out["grounds"] = grounds
+    grain = normalize_grain(theme.get("grain"), base)
+    if grain:
+        out["grain"] = grain
     return out or None
 
 
@@ -296,9 +403,11 @@ def resolve_deck_theme(deck_theme, base=None):
     grain = spec.get("grain", {})
     grain = {"dark": palette.get(grain.get("tint")) or palette["a1"],
              "light": palette.get(grain.get("lightTint")) or palette["paper"]}
-    custom = preset != "default" or bool(active_edited) or bool(theme.get("grounds"))
+    grain_tuning = resolve_grain(theme.get("grain"), palette, base)
+    custom = preset != "default" or bool(active_edited) or bool(theme.get("grounds")) or bool(theme.get("grain"))
     return {**base, "preset": preset, "name": PRESETS[preset]["name"], "custom": custom,
-            "palette": palette, "grounds": grounds, "roles": roles, "placeholders": placeholders, "grain": grain}
+            "palette": palette, "grounds": grounds, "roles": roles, "placeholders": placeholders, "grain": grain,
+            "grainTuning": grain_tuning}
 
 
 def accent_fill(palette):
@@ -323,6 +432,8 @@ def theme_vars(theme):
         if key in theme["placeholders"]:
             out += [(f"--{key}", theme["placeholders"][key]["bg"]), (f"--{key}-edge", theme["placeholders"][key]["edge"])]
     out += [("--grain-dark", theme["grain"]["dark"]), ("--grain-light", theme["grain"]["light"])]
+    if theme.get("grainTuning"):
+        out += grain_vars(theme["grainTuning"])
     for role in theme["roleOrder"]:
         c = theme["roles"][role]
         out += [(f"--role-{role}-bg", c["bg"]), (f"--role-{role}-fg", c["fg"]),

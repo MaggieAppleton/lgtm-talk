@@ -200,3 +200,55 @@ test('applyDeckTheme dynamically resolves data-background-slot slides across sch
   assert.ok(slotA2.classList.has('on-light'));
   assert.equal(slotA3.dataset.backgroundColor, THEME.palette.a3);
 });
+
+test('deck.theme.grain normalizes, resolves per-tone grain variables, and cleans up on reset', () => {
+  // All-default grain drops out completely.
+  assert.equal(
+    normalizeDeckTheme({
+      grain: { light: { amount: 30, light: 10.8, blend: 'soft-light', tint: 'a1', lightTint: 'paper', scale: 100 } },
+    }),
+    null,
+  );
+  // Only non-default settings are persisted.
+  const norm = normalizeDeckTheme({
+    grain: {
+      light: { amount: 55, light: 0, blend: 'multiply', tint: 'ink', scale: 100 },
+      dark: { amount: 30, light: 18, blend: 'soft-light', lightTint: 'a2', scale: 150 },
+    },
+  });
+  assert.deepEqual(norm, {
+    grain: {
+      light: { amount: 55, light: 0, blend: 'multiply', tint: 'ink' },
+      dark: { light: 18, lightTint: 'a2', scale: 150 },
+    },
+  });
+
+  // Resolving grain-only theme marks custom: true and keeps legacy r.grain intact.
+  const resolved = resolveDeckTheme(norm);
+  assert.equal(resolved.custom, true);
+  assert.deepEqual(resolved.grain, { dark: THEME.palette.a1, light: THEME.palette.paper });
+  assert.equal(resolved.grainTuning.light.darkColour, THEME.palette.ink);
+  assert.equal(resolved.grainTuning.dark.lightColour, THEME.palette.a2);
+
+  // applyDeckTheme sets all 12 per-tone grain vars and removes them cleanly when reset.
+  const root = { ...node([]), querySelectorAll: () => [], matches: () => false };
+  applyDeckTheme(root, norm);
+  assert.equal(root.dataset.deckTheme, 'default');
+  assert.equal(root.props.get('--grain-light-dark-opacity'), '0.55');
+  assert.equal(root.props.get('--grain-light-light-opacity'), '0');
+  assert.equal(root.props.get('--grain-light-blend'), 'multiply');
+  assert.equal(root.props.get('--grain-light-dark-tint'), THEME.palette.ink);
+  assert.equal(root.props.get('--grain-light-scale'), '170.6667px');
+  assert.equal(root.props.get('--grain-dark-light-opacity'), '0.18');
+  assert.equal(root.props.get('--grain-dark-light-tint'), THEME.palette.a2);
+  assert.equal(root.props.get('--grain-dark-scale'), '256px');
+
+  // Four-colour palette (stone) gracefully falls back when a3 is selected.
+  const stone = resolveDeckTheme({ preset: 'stone', grain: { light: { tint: 'a3' }, dark: { lightTint: 'a3' } } });
+  assert.equal(stone.grainTuning.light.darkColour, stone.palette.a1);
+  assert.equal(stone.grainTuning.dark.lightColour, stone.palette.paper);
+
+  applyDeckTheme(root, null);
+  assert.equal(root.dataset.deckTheme, undefined);
+  assert.equal(root.props.size, 0);
+});

@@ -9,7 +9,11 @@ import tempfile
 import threading
 from urllib.parse import urlsplit
 
-from theme import PRESETS as THEME_PRESETS, ROLES as THEME_ROLES, SHAPES as THEME_SHAPES, SLOTS as THEME_SLOTS, is_ground, is_hex
+from theme import (
+    GRAIN_BLENDS, GRAIN_RANGES, GRAIN_SIDES,
+    PRESETS as THEME_PRESETS, ROLES as THEME_ROLES, SHAPES as THEME_SHAPES, SLOTS as THEME_SLOTS,
+    is_ground, is_hex,
+)
 
 KINDS = {"title", "divider", "text", "visual", "demo"}
 TEXT_FIELDS = {"title", "sub", "body", "notes", "media", "mediaSrc", "mediaType", "media2", "mediaSrc2", "mediaType2",
@@ -95,15 +99,39 @@ def validate_body_style(deck):
     validate_role_style(deck, "bodyStyle", BODY_STYLE_RANGES, "body")
 
 
+def validate_grain(grain):
+    """deck.theme.grain: optional per-tone (`light`, `dark`) grain tuning objects."""
+    if not isinstance(grain, dict):
+        raise ValueError("Deck theme grain must be an object.")
+    for side, settings in grain.items():
+        if side not in GRAIN_SIDES:
+            raise ValueError(f"Deck theme grain has an unknown side: {str(side)[:40]}.")
+        if not isinstance(settings, dict):
+            raise ValueError(f"Deck theme grain {side} must be an object.")
+        for key, value in settings.items():
+            if key in GRAIN_RANGES:
+                if not in_range(value, GRAIN_RANGES[key]):
+                    low, high = GRAIN_RANGES[key]
+                    raise ValueError(f"Deck theme grain {side} {key} must be a number from {low} to {high}.")
+            elif key == "blend":
+                if not isinstance(value, str) or value not in GRAIN_BLENDS:
+                    raise ValueError(f"Deck theme grain {side} blend must be one of {', '.join(GRAIN_BLENDS)}.")
+            elif key in {"tint", "lightTint"}:
+                if not isinstance(value, str) or value not in THEME_SLOTS:
+                    raise ValueError(f"Deck theme grain {side} {key} must be one of {', '.join(THEME_SLOTS)}.")
+            else:
+                raise ValueError(f"Deck theme grain {side} has an unknown setting: {str(key)[:40]}.")
+
+
 def validate_theme(deck):
-    """deck.theme: an optional preset, per-scheme palette overrides (or legacy flat palette) and role grounds."""
+    """deck.theme: an optional preset, per-scheme palette overrides (or legacy flat palette), role grounds and grain."""
     if "theme" not in deck:
         return
     theme = deck["theme"]
     if not isinstance(theme, dict):
         raise ValueError("Deck theme must be an object.")
     for key in theme:
-        if key not in {"preset", "palette", "palettes", "grounds"}:
+        if key not in {"preset", "palette", "palettes", "grounds", "grain"}:
             raise ValueError(f"Deck theme has an unknown setting: {str(key)[:40]}.")
     if "preset" in theme and (not isinstance(theme["preset"], str) or theme["preset"] not in THEME_PRESETS):
         raise ValueError(f"Deck theme preset must be one of {', '.join(THEME_PRESETS)}.")
@@ -134,6 +162,8 @@ def validate_theme(deck):
                     raise ValueError(f"Deck theme palettes {preset_name} has an unknown entry: {str(name)[:40]}.")
                 if not is_hex(colour):
                     raise ValueError(f"Deck theme palettes {preset_name} {name} must be a #RRGGBB colour.")
+    if "grain" in theme:
+        validate_grain(theme["grain"])
 
 
 def validate_tweaks(slide, label):

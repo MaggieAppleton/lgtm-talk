@@ -401,6 +401,44 @@ class LayoutTests(unittest.TestCase):
                       ' data-background-color="#123456"', page)
         self.assertIn('theme role-diagram mark-free mark-shape-sawtooth on-light" data-slide-id="r"', page)
 
+    def test_deck_theme_grain_validation_and_static_export(self):
+        valid = {
+            "grain": {
+                "light": {"amount": 55, "light": 0, "blend": "multiply", "tint": "ink", "scale": 100},
+                "dark": {"amount": 30, "light": 11, "blend": "soft-light", "lightTint": "paper", "scale": 125},
+            }
+        }
+        validate(self.deck(theme=valid))
+        # Default-only grain produces byte-identical HTML to no deck.theme.
+        baseline = render(self.deck())
+        default_grain = {"grain": {"light": {"amount": 30, "light": 10.8, "blend": "soft-light", "tint": "a1", "lightTint": "paper", "scale": 100}}}
+        self.assertEqual(render(self.deck(theme=default_grain)), baseline)
+        # Customized grain emits [data-deck-theme] and per-tone grain custom properties in index.html.
+        page = render(self.deck(theme=valid))
+        self.assertIn('<html lang="en-GB" data-deck-theme="default">', page)
+        self.assertIn("--grain-light-dark-opacity: 0.55;", page)
+        self.assertIn("--grain-light-light-opacity: 0;", page)
+        self.assertIn("--grain-light-blend: multiply;", page)
+        self.assertIn("--grain-dark-light-opacity: 0.11;", page)
+        self.assertIn("--grain-dark-scale: 213.3333px;", page)
+        # Invalid grain shapes and bounds are rejected cleanly.
+        for bad in (
+            {"grain": "heavy"},
+            {"grain": {"mid": {"amount": 40}}},
+            {"grain": {"light": "multiply"}},
+            {"grain": {"light": {"amount": 101}}},
+            {"grain": {"light": {"amount": True}}},
+            {"grain": {"light": {"light": -1}}},
+            {"grain": {"dark": {"scale": 40}}},
+            {"grain": {"dark": {"scale": 300}}},
+            {"grain": {"light": {"blend": "overlay"}}},
+            {"grain": {"light": {"tint": "#000000"}}},
+            {"grain": {"dark": {"lightTint": "cream"}}},
+            {"grain": {"light": {"unknown": 1}}},
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                validate(self.deck(theme=bad))
+
     def test_inline_subtitle_stars_use_distinct_jig_svg_and_escape_html(self):
         slide = {"id": "slide-1-1", "kind": "title", "title": "Talk",
                  "sub": "Maggie ✦ <GitHub Next> ✦ LGTM Seattle 2026", "notes": ""}

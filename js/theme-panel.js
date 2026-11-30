@@ -222,9 +222,7 @@ export class ColourSchemePanel {
       type: 'button', class: 'type-reset',
       onclick: () => {
         this.picker.close();
-        this.store.breakCoalescing();
-        this.store.change((d) => { delete d.theme; }, { detail: { ids: [] } });
-        if (this.store.dirty) this.store.save();
+        this.update((t) => { delete t.preset; delete t.palettes; delete t.grounds; }, { save: true });
       },
     }, 'Reset');
 
@@ -294,16 +292,18 @@ export class ColourSchemePanel {
     const theme = runtime.normalizeDeckTheme(deck.theme);
     const t = runtime.resolveDeckTheme(deck.theme);
     const p = t.palette;
-    this.trigger.classList.toggle('is-custom', Boolean(t.custom));
-    this.trigger.querySelector('.colour-chips').replaceChildren(...['paper', 'a1', 'a2', 'ink'].filter((k) => p[k]).map((k) => h('i', { style: `background:${p[k]}` })));
-    this.trigger.querySelector('.colour-name').textContent = t.name;
-    this.trigger.dataset.tip = t.custom ? 'Colour scheme (changed)' : 'Colour scheme';
-    this.trigger.setAttribute('aria-label', `Colour scheme: ${t.name}`);
-    this.reset.hidden = !theme;
-    if (!this.isOpen) return;
-
     const allPalettes = theme?.palettes || {};
     const edited = allPalettes[t.preset] || {};
+    const colourCustom = t.preset !== 'default' || Object.keys(edited).length > 0 || Boolean(theme?.grounds && Object.keys(theme.grounds).length > 0);
+    const anyColourOverride = Boolean(theme && (theme.preset || theme.palettes || theme.grounds));
+    this.trigger.classList.toggle('is-custom', colourCustom);
+    this.trigger.querySelector('.colour-chips').replaceChildren(...['paper', 'a1', 'a2', 'ink'].filter((k) => p[k]).map((k) => h('i', { style: `background:${p[k]}` })));
+    this.trigger.querySelector('.colour-name').textContent = t.name;
+    this.trigger.dataset.tip = colourCustom ? 'Colour scheme (changed)' : 'Colour scheme';
+    this.trigger.setAttribute('aria-label', `Colour scheme: ${t.name}`);
+    this.reset.hidden = !anyColourOverride;
+    if (!this.isOpen) return;
+
     this.resetColours.hidden = !Object.keys(edited).length;
 
     for (const b of this.presets) {

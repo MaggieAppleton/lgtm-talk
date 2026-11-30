@@ -185,8 +185,12 @@ DECK_THEMES = [
     {"preset": "walnut", "palette": {"a2": "#112233"}, "palettes": {"walnut": {"a2": "#87C3C4", "paper": "#fbfaf7"}, "clay": {"ink": "#101010"}}},
     {"preset": "slate", "grounds": {"title": "paper", "section": "paper", "transition": "paper", "content": "ink", "diagram": "ink"}},
     {"palette": {"paper": "#1A1A1A"}}, {"preset": "desert", "grounds": {"diagram": "a2", "content": "#FFFFFF"}},
+    {"grain": {"light": {"amount": 55, "light": 0, "blend": "multiply", "tint": "ink", "scale": 100}}},
+    {"grain": {"light": {"amount": 30, "light": 10.8, "blend": "soft-light", "tint": "a1", "lightTint": "paper", "scale": 100}}},
+    {"preset": "stone", "grain": {"light": {"amount": 48, "tint": "a3", "scale": 150}, "dark": {"light": 20, "lightTint": "a2", "blend": "normal", "scale": 75}}},
     {"preset": "bogus", "palette": {"ink": "red", "zz": "#000000"}, "palettes": {"bogus": {"a1": "#111111"}, "pine": {"a1": "nope"}},
-     "grounds": {"content": "a9", "nope": "ink"}},
+     "grounds": {"content": "a9", "nope": "ink"},
+     "grain": {"light": {"amount": 150, "light": -5, "blend": "screen", "tint": "bad", "scale": 20}, "extra": {"amount": 50}}},
 ]
 
 
@@ -289,12 +293,39 @@ class DeckThemeTests(unittest.TestCase):
         self.assertFalse(on_default["custom"])
         self.assertEqual(on_default["palette"], THEME["palette"])
 
+    def test_grain_tuning_normalizes_resolves_and_emits_per_tone_vars(self):
+        # All-default grain normalizes away so untouched decks stay clean.
+        self.assertIsNone(normalize_deck_theme({
+            "grain": {"light": {"amount": 30, "light": 10.8, "blend": "soft-light", "tint": "a1", "lightTint": "paper", "scale": 100}}
+        }))
+        # Light-only tuning sets custom=True without altering dark-slide defaults.
+        tuned = {"grain": {"light": {"amount": 55, "light": 0, "blend": "multiply", "tint": "ink", "scale": 125}}}
+        self.assertEqual(normalize_deck_theme(tuned), tuned)
+        resolved = resolve_deck_theme(tuned)
+        self.assertTrue(resolved["custom"])
+        self.assertEqual(resolved["grain"], {"dark": THEME["palette"]["a1"], "light": THEME["palette"]["paper"]})
+        vars_map = dict(theme_vars(resolved))
+        self.assertEqual(vars_map["--grain-light-dark-opacity"], "0.55")
+        self.assertEqual(vars_map["--grain-light-light-opacity"], "0")
+        self.assertEqual(vars_map["--grain-light-blend"], "multiply")
+        self.assertEqual(vars_map["--grain-light-dark-tint"], THEME["palette"]["ink"])
+        self.assertEqual(vars_map["--grain-light-scale"], "213.3333px")
+        self.assertEqual(vars_map["--grain-dark-dark-opacity"], "0.3")
+        self.assertEqual(vars_map["--grain-dark-light-opacity"], "0.108")
+        self.assertEqual(vars_map["--grain-dark-blend"], "soft-light")
+        self.assertEqual(vars_map["--grain-dark-scale"], "170.6667px")
+        # css/slides.css wires all per-tone grain properties under [data-deck-theme].
+        css = (ROOT / "css" / "slides.css").read_text()
+        for side in ("light", "dark"):
+            for prop in ("scale", "dark-tint", "dark-opacity", "blend", "light-tint", "light-opacity"):
+                self.assertIn(f"--grain-{side}-{prop}", css)
+
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_javascript_and_python_resolve_deck_themes_identically(self):
         script = ("import {runtime} from './js/theme.js';"
                   "const cases = JSON.parse(process.argv[1]);"
                   "const pick = (r) => ({preset: r.preset, name: r.name, custom: r.custom, palette: r.palette, grounds: r.grounds,"
-                  " roles: r.roles, placeholders: r.placeholders, grain: r.grain});"
+                  " roles: r.roles, placeholders: r.placeholders, grain: r.grain, grainTuning: r.grainTuning});"
                   "console.log(JSON.stringify({presets: runtime.PRESETS, slots: runtime.SLOTS,"
                   " cases: cases.map((t) => { const r = runtime.resolveDeckTheme(t);"
                   " const strips = Object.fromEntries(Object.keys(runtime.PRESETS).map((k) => [k, runtime.schemePalette(k, t)]));"
@@ -304,7 +335,7 @@ class DeckThemeTests(unittest.TestCase):
         js = json.loads(out)
         self.assertEqual(js["presets"], PRESETS)
         self.assertEqual(js["slots"], list(SLOTS))
-        keys = ("preset", "name", "custom", "palette", "grounds", "roles", "placeholders", "grain")
+        keys = ("preset", "name", "custom", "palette", "grounds", "roles", "placeholders", "grain", "grainTuning")
         for theme, case in zip(DECK_THEMES, js["cases"]):
             with self.subTest(theme=theme):
                 resolved = resolve_deck_theme(theme)

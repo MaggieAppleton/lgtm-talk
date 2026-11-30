@@ -19,6 +19,7 @@ import {
 } from './slides.js';
 import { HeadingTypePanel } from './heading-type.js';
 import { ColourSchemePanel } from './theme-panel.js';
+import { GrainPanel } from './grain-panel.js';
 import { runtime, setActiveTheme, settleMarks } from './theme.js';
 
 const $ = (id) => document.getElementById(id);
@@ -51,6 +52,7 @@ $('zoom-out').append(icon('minus'));
 $('zoom-in').append(icon('plus'));
 $('cols-icon').append(icon('grid'));
 $('type-tune').append(icon('tune'));
+$('grain-trigger').prepend(icon('grain'));
 if (!isMac) {
   for (const el of document.querySelectorAll('[data-tip]')) el.dataset.tip = el.dataset.tip.replace(/⇧⌘/g, 'Ctrl+Shift+').replace(/⌘/g, 'Ctrl+');
 }
@@ -150,6 +152,7 @@ function syncHeadingType() {
 // Colour scheme: deck.theme, applied to #app as colour variables and to every painted slide in place. Runs before
 // the canvas paints, so slides painted in the same change already use the new scheme.
 const colourPanel = new ColourSchemePanel({ store, group: $('colour-group'), trigger: $('colour-trigger'), panel: $('colour-panel') });
+const grainPanel = new GrainPanel({ store, group: $('grain-group'), trigger: $('grain-trigger'), panel: $('grain-panel') });
 let appliedTheme;
 function syncDeckTheme() {
   const key = JSON.stringify(store.deck?.theme ?? null);
@@ -209,6 +212,7 @@ store.addEventListener('status', renderStatus);
 function syncChrome() {
   syncHeadingType();
   colourPanel.sync();
+  grainPanel.sync();
   $('undo').disabled = !store.canUndo;
   $('redo').disabled = !store.canRedo;
   $('deck-name').textContent = store.deck?.title || 'Untitled deck';

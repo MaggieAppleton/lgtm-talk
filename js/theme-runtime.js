@@ -155,6 +155,93 @@
   const defaultGrounds = (base) => Object.fromEntries(base.roleOrder.map((r) => [r, base.spec?.roles?.[r]?.ground || base.roles[r].ground]));
   const rhythmGrounds = (key, base = root.DECK_THEME) => ({ ...(RHYTHMS[key]?.grounds || defaultGrounds(base)) });
 
+  // ---- Per-tone grain tuning (deck.theme.grain) ----
+  // Independent controls for light slides (.on-light) and dark slides (.on-dark).
+  const GRAIN_SIDES = ['light', 'dark'];
+  const GRAIN_BLENDS = ['soft-light', 'multiply', 'normal'];
+  const GRAIN_TINTS = SLOTS;
+  const GRAIN_BASE_TILE = 256 * (2 / 3); // 170.6667px at 1280x720 (matches theme/build.mjs)
+  const GRAIN_RANGES = { amount: [0, 100], light: [0, 100], scale: [50, 250] };
+  const grainRound = (v, places = 1) => {
+    const f = 10 ** places;
+    return Math.floor(v * f + 0.5) / f + 0;
+  };
+  const grainNum = (v, places = 4) => String(grainRound(v, places));
+  const isGrainNum = (v, [lo, hi]) => typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi;
+
+  function grainDefaults(base = root.DECK_THEME) {
+    const g = base?.spec?.grain || {};
+    const amount = typeof g.amount === 'number' ? g.amount : 30;
+    const light = typeof g.light === 'number' ? Math.floor(amount * g.light + 0.5) / 100 : 10.8;
+    const blend = GRAIN_BLENDS.includes(g.blend) ? g.blend : 'soft-light';
+    const tint = GRAIN_TINTS.includes(g.tint) ? g.tint : 'a1';
+    const lightTint = GRAIN_TINTS.includes(g.lightTint) ? g.lightTint : 'paper';
+    return { amount, light, blend, tint, lightTint, scale: 100 };
+  }
+
+  function normalizeGrainSide(side, defs) {
+    if (!isObject(side)) return null;
+    const out = {};
+    if (isGrainNum(side.amount, GRAIN_RANGES.amount)) {
+      const v = grainRound(side.amount, 1);
+      if (v !== defs.amount) out.amount = v;
+    }
+    if (isGrainNum(side.light, GRAIN_RANGES.light)) {
+      const v = grainRound(side.light, 1);
+      if (v !== defs.light) out.light = v;
+    }
+    if (GRAIN_BLENDS.includes(side.blend) && side.blend !== defs.blend) out.blend = side.blend;
+    if (GRAIN_TINTS.includes(side.tint) && side.tint !== defs.tint) out.tint = side.tint;
+    if (GRAIN_TINTS.includes(side.lightTint) && side.lightTint !== defs.lightTint) out.lightTint = side.lightTint;
+    if (isGrainNum(side.scale, GRAIN_RANGES.scale)) {
+      const v = grainRound(side.scale, 1);
+      if (v !== defs.scale) out.scale = v;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
+  function normalizeGrain(grain, base = root.DECK_THEME) {
+    if (!isObject(grain)) return null;
+    const defs = grainDefaults(base);
+    const out = {};
+    for (const side of GRAIN_SIDES) {
+      const n = normalizeGrainSide(grain[side], defs);
+      if (n) out[side] = n;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
+  function resolveGrain(grain, palette, base = root.DECK_THEME) {
+    const defs = grainDefaults(base);
+    const norm = normalizeGrain(grain, base) || {};
+    const out = {};
+    for (const side of GRAIN_SIDES) {
+      const s = { ...defs, ...(norm[side] || {}) };
+      out[side] = {
+        ...s,
+        darkColour: palette[s.tint] || palette.a1,
+        lightColour: palette[s.lightTint] || palette.paper,
+      };
+    }
+    return out;
+  }
+
+  function grainVars(tuning) {
+    const out = [];
+    for (const side of GRAIN_SIDES) {
+      const g = tuning[side];
+      out.push(
+        [`--grain-${side}-scale`, `${grainNum(GRAIN_BASE_TILE * (g.scale / 100), 4)}px`],
+        [`--grain-${side}-dark-tint`, g.darkColour],
+        [`--grain-${side}-dark-opacity`, grainNum(g.amount / 100, 4)],
+        [`--grain-${side}-blend`, g.blend],
+        [`--grain-${side}-light-tint`, g.lightColour],
+        [`--grain-${side}-light-opacity`, grainNum(g.light / 100, 4)],
+      );
+    }
+    return out;
+  }
+
   // The smallest equivalent deck.theme, or null for the default: unknown or invalid parts are dropped, hex is
   // upper case, legacy `palette` is folded into `palettes[preset]`, and anything equal to what each preset or
   // the default rhythm already gives is left out.
@@ -191,6 +278,8 @@
       if (g !== fallback[r]) grounds[r] = g;
     }
     if (Object.keys(grounds).length) out.grounds = grounds;
+    const grain = normalizeGrain(theme.grain, base);
+    if (grain) out.grain = grain;
     return Object.keys(out).length ? out : null;
   }
 
@@ -243,10 +332,11 @@
       placeholders[k] = { bg: mix(palette.paper, accent, v.tint / 100), edge: mix(accent, palette.ink, v.edge / 100) };
     }
     const grain = { dark: palette[spec.grain?.tint] || palette.a1, light: palette[spec.grain?.lightTint] || palette.paper };
-    const custom = preset !== 'default' || Object.keys(activeEdited).length > 0 || Boolean(theme.grounds && Object.keys(theme.grounds).length > 0);
+    const grainTuning = resolveGrain(theme.grain, palette, base);
+    const custom = preset !== 'default' || Object.keys(activeEdited).length > 0 || Boolean(theme.grounds && Object.keys(theme.grounds).length > 0) || Boolean(theme.grain);
     return {
       ...base, preset, name: PRESETS[preset].name, custom,
-      palette, grounds, roles, placeholders, grain,
+      palette, grounds, roles, placeholders, grain, grainTuning,
     };
   }
 
@@ -267,6 +357,7 @@
       if (t.placeholders[k]) out.push([`--${k}`, t.placeholders[k].bg], [`--${k}-edge`, t.placeholders[k].edge]);
     }
     out.push(['--grain-dark', t.grain.dark], ['--grain-light', t.grain.light]);
+    if (t.grainTuning) out.push(...grainVars(t.grainTuning));
     for (const r of t.roleOrder) {
       const c = t.roles[r];
       out.push([`--role-${r}-bg`, c.bg], [`--role-${r}-fg`, c.fg], [`--role-${r}-label`, c.label], [`--role-${r}-mark`, c.mark]);
@@ -302,5 +393,6 @@
   root.DeckThemeRuntime = {
     normHex, hexOf, lum, ratio, isDark, colours, resolveSlot, applyCustom, clearMarks,
     SLOTS, SLOT_LABELS, PRESETS, RHYTHMS, presetPalette, schemePalette, rhythmGrounds, normalizeDeckTheme, resolveDeckTheme, themeVars, applyDeckTheme,
+    GRAIN_SIDES, GRAIN_BLENDS, GRAIN_TINTS, GRAIN_RANGES, grainDefaults, normalizeGrain, resolveGrain,
   };
 })(globalThis);

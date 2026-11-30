@@ -210,3 +210,30 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 :is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.role-transition { --slide-bg: var(--role-transition-bg); --slide-fg: var(--role-transition-fg); --slide-label: var(--role-transition-label); --slide-mark: var(--role-transition-mark); }
 :is([data-deck-theme] .reveal, .reveal[data-deck-theme]) .theme-grain.is-dark { background: var(--grain-dark); }
 :is([data-deck-theme] .reveal, .reveal[data-deck-theme]) .theme-grain.is-light { background: var(--grain-light); }
+/* Per-tone grain tuning (deck.theme.grain): independent controls for light (.on-light) and dark (.on-dark) slides. */
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.theme.on-light .theme-grain {
+  -webkit-mask-size: var(--grain-light-scale, 170.6667px);
+  mask-size: var(--grain-light-scale, 170.6667px);
+}
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.theme.on-light .theme-grain.is-dark {
+  background: var(--grain-light-dark-tint, var(--grain-dark));
+  opacity: var(--grain-light-dark-opacity, 0.3);
+  mix-blend-mode: var(--grain-light-blend, soft-light);
+}
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.theme.on-light .theme-grain.is-light {
+  background: var(--grain-light-light-tint, var(--grain-light));
+  opacity: var(--grain-light-light-opacity, 0.108);
+}
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.theme.on-dark .theme-grain {
+  -webkit-mask-size: var(--grain-dark-scale, 170.6667px);
+  mask-size: var(--grain-dark-scale, 170.6667px);
+}
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.theme.on-dark .theme-grain.is-dark {
+  background: var(--grain-dark-dark-tint, var(--grain-dark));
+  opacity: var(--grain-dark-dark-opacity, 0.3);
+  mix-blend-mode: var(--grain-dark-blend, soft-light);
+}
+:is([data-deck-theme] .reveal, .reveal[data-deck-theme]) section.theme.on-dark .theme-grain.is-light {
+  background: var(--grain-dark-light-tint, var(--grain-light));
+  opacity: var(--grain-dark-light-opacity, 0.108);
+}

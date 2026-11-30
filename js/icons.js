@@ -15,6 +15,7 @@ const PATHS = {
   notes: '<path d="M3.5 4h9M3.5 7h9M3.5 10h6"/>',
   edit: '<path d="M10.5 3 13 5.5 6 12.5H3.5V10z"/>',
   tune: '<path d="M2.5 5h6M11.5 5h2M2.5 11h2M7.5 11h6"/><circle cx="10" cy="5" r="1.5"/><circle cx="6" cy="11" r="1.5"/>',
+  grain: '<circle cx="4.5" cy="4.5" r="1.15" fill="currentColor" stroke="none"/><circle cx="10.5" cy="3.8" r="0.85" fill="currentColor" stroke="none"/><circle cx="7.6" cy="7.5" r="1.25" fill="currentColor" stroke="none"/><circle cx="12.2" cy="8.2" r="0.95" fill="currentColor" stroke="none"/><circle cx="3.8" cy="10.4" r="0.9" fill="currentColor" stroke="none"/><circle cx="8.4" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="12.4" r="0.75" fill="currentColor" stroke="none"/>',
   reset: '<path d="M4 5.5A4.5 4.5 0 1 1 3.5 9"/><path d="M3.5 2.5v3h3"/>',
   morph: '<rect x="2" y="4.5" width="5" height="7" rx="1"/><rect x="9" y="4.5" width="5" height="7" rx="1"/><path d="M7 8h2"/>',
 };
