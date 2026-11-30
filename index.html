@@ -64,183 +64,101 @@ This is unprecedented in every domain, and software engineering and design are f
 <div class="slide-copy"><h2>Agents finish longer and longer tasks</h2></div>
 <div class="media-frame image diagram-svg" role="img" aria-label="Chart: METR 50% time horizons (2023–2026)"><svg class="diagram-inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 460" width="1088" height="460" role="img" aria-label="Agents finish longer and longer tasks: METR 50% time horizons, 2023 to 2026" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
 <title>Agents finish longer and longer tasks: METR 50% time horizons, 2023 to 2026</title>
-<desc>Log-scale chart of the human-expert task length at which AI agents succeed 50% of the time, by model release date. GPT-4 (March 2023) manages about 4 minutes; GPT-6 Astra (September 2026) about 40 hours. METR fits a frontier trend doubling roughly every 3.6 months (95% CI 2.1 to 4.9) from May 2024 to September 2026.</desc>
+<desc>Linear-scale chart of the human-expert task length at which frontier AI agents succeed 50% of the time, by model release date. GPT-4 (March 2023) manages about 4 minutes; GPT-5 (August 2025) about 3 hours; GPT-6 Astra (September 2026) about 40 hours. Frontier time horizons double roughly every 3.6 months.</desc>
 
 <g id="diag-chart-metr-horizons-grid">
-<path d="M92 394 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="78" y="400" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">1 min</text>
-<path d="M92 302.8 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="78" y="308.8" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">10 min</text>
-<path d="M92 231.8 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="78" y="237.8" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">1 hr</text>
-<path d="M92 149.5 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="78" y="155.5" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">8 hr</text>
-<path d="M92 85.7 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="78" y="91.7" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">40 hr</text>
-<path d="M92 394 H1060" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<path d="M92 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="92" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">2023</text>
-<path d="M334 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="334" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2024</text>
-<path d="M576 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="576" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2025</text>
-<path d="M818 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="818" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2026</text>
-<text x="100" y="171.5" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">a working day</text>
-<text x="100" y="107.7" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">a working week</text>
+<path d="M92 318 H1044" stroke="var(--diag-subtle, #C4BEB5)" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="78" y="324" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">8 hr</text>
+<path d="M92 250 H1044" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="256" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">16 hr</text>
+<path d="M92 182 H1044" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="188" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">24 hr</text>
+<path d="M92 114 H1044" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="78" y="120" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">32 hr</text>
+<path d="M92 46 H1044" stroke="var(--diag-subtle, #C4BEB5)" stroke-width="1" stroke-dasharray="4 4"/>
+<text x="78" y="52" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">40 hr</text>
+<text x="78" y="392" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">0</text>
+<path d="M92 386 H1044" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<path d="M92 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="92" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">2023</text>
+<path d="M341.2 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="341.2" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2024</text>
+<path d="M590.4 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="590.4" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2025</text>
+<path d="M839.6 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="839.6" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2026</text>
+<text x="100" y="310" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">a working day</text>
+<text x="100" y="38" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">a working week</text>
 </g>
-<g id="diag-chart-metr-horizons-th11">
-<circle cx="139.7" cy="339.2" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="296.9" cy="338.7" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="375.7" cy="339.6" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="399.5" cy="341.8" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="421.9" cy="317" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="447.1" cy="297.6" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="502.6" cy="274.7" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="529.1" cy="274.3" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="558.1" cy="249.1" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="611.8" cy="231.6" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="645.6" cy="204.5" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="669.5" cy="211.5" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="719.2" cy="211.4" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="720.5" cy="183.6" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="788.8" cy="179.6" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="789.5" cy="179.7" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="792.8" cy="169" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="804.1" cy="161.7" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="841.2" cy="133.5" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="841.2" cy="162" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="850.5" cy="158.3" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="859.8" cy="162.9" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<circle cx="881.6" cy="118.7" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
+<g id="diag-chart-metr-horizons-curve">
+<path d="M141.2 385.4 L431.8 385 L572 381 L739.3 360.4 L813.7 347 L863.5 331.6 L911.3 314.7 L916.1 291.9 L940 285.3 L948.2 253.6 L978.9 216.7 L1005.6 129.2 L1006.9 43.7" fill="none" stroke="var(--diag-label, #673C34)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
 </g>
-<g id="diag-chart-metr-horizons-trend">
-<path d="M421.9 311.2 L980.4 100.7" stroke="var(--diag-label, #673C34)" stroke-width="2.5" stroke-linecap="round" opacity="0.55"/>
-</g>
-<g id="diag-chart-metr-horizons-fig10">
-<path d="M421.9 333.4 V300" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M558.1 273.3 V236.1" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M720.5 204.4 V172.8" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M792.8 188.5 V155.4" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M841.2 176.1 V142" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M859.8 175.8 V147.7" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M887.6 164.6 V131.8" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M892.3 150.8 V123" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M915.5 150.6 V119.3" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M923.4 137 V107.3" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M943.3 149 V119.8" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M953.3 134.6 V86" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M979.1 125.8 V54.9" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M980.4 120.4 V24.3" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<path d="M993 123.2 V27.6" stroke="var(--diag-label, #673C34)" stroke-width="2" stroke-linecap="round" opacity="0.4"/>
-<circle cx="421.9" cy="316.3" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="558.1" cy="252.9" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="720.5" cy="188.2" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="792.8" cy="171.5" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="841.2" cy="158.3" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="859.8" cy="161.2" r="5" fill="var(--diag-label, #673C34)" opacity="0.4"/>
-<circle cx="887.6" cy="147.6" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="892.3" cy="136.6" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="915.5" cy="133.9" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="923.4" cy="123.1" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="943.3" cy="133.6" r="5" fill="var(--diag-label, #673C34)" opacity="0.4"/>
-<circle cx="953.3" cy="113.4" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="979.1" cy="96.9" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="980.4" cy="85.5" r="5.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="993" cy="86.8" r="5" fill="var(--diag-label, #673C34)" opacity="0.4"/>
-</g>
-<g id="diag-chart-metr-horizons-labels">
-<text x="139.7" y="317.2" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="middle" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-4, 4 min</text>
-<text x="515.1" y="262.3" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Claude 3.5 Sonnet (New)</text>
-<text x="546.1" y="237.1" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">o1</text>
-<text x="625.8" y="253.6" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Claude 3.7 Sonnet</text>
-<text x="633.6" y="192.5" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">o3</text>
-<text x="734.5" y="212.2" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-5</text>
-<text x="867.6" y="108.7" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">Claude Mythos Preview (early)</text>
-<text x="966.4" y="71.5" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-6 Astra, 40 hr</text>
+<g id="diag-chart-metr-horizons-landmarks">
+<circle cx="141.2" cy="385.4" r="4.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<circle cx="739.3" cy="360.4" r="4.5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<circle cx="1006.9" cy="43.7" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<text x="141.2" y="367.4" font-size="17" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="middle" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-4, 4 min</text>
+<text x="725.3" y="348.4" font-size="17" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-5, 3 hr</text>
+<text x="986.9" y="75.7" font-size="25" font-weight="600" fill="var(--diag-label, #673C34)" text-anchor="end" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">40 hr</text>
+<text x="986.9" y="99.7" font-size="17" font-weight="500" fill="var(--diag-muted, #6E655E)" text-anchor="end" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-6 Astra</text>
 </g>
 <g id="diag-chart-metr-horizons-callout">
-<text x="712" y="300" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">Doubling roughly every 3.6 months</text>
-<text x="712" y="326" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">95% CI 2.1 to 4.9 months,</text>
-<text x="712" y="348" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">frontier trend, May 2024 to Sep 2026</text>
+<text x="120" y="144" font-size="25" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">Doubling roughly every 3.6 months</text>
+<text x="120" y="170" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">50% human-expert task horizon, frontier models</text>
 </g>
-<g id="diag-chart-metr-horizons-key">
-<path d="M108 18 V34" stroke="var(--diag-label, #673C34)" stroke-width="2" opacity="0.4"/>
-<circle cx="108" cy="26" r="5.5" fill="var(--diag-label, #673C34)"/>
-<circle cx="108" cy="48" r="5" fill="var(--diag-label, #673C34)" opacity="0.4"/>
-<circle cx="108" cy="70" r="4.5" fill="none" stroke="var(--diag-line, #A59D95)" stroke-width="1.75"/>
-<text x="124" y="32" font-size="18" font-weight="400" fill="var(--diag-fg, #2B201A)" text-anchor="start">Q4 2026 update (TH1.1 + TH2), 80% CI</text>
-<text x="124" y="54" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Q4 2026 update, not frontier at release</text>
-<text x="124" y="76" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Earlier dashboard (TH1.1)</text>
-</g>
-<text x="24" y="452" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Source: METR Time Horizons (TH1.1 + Q4 2026 update, 50% software task success rate)</text>
+<text x="24" y="450" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Source: METR Time Horizons (TH1.1 and Q4 2026 update)</text>
 </svg></div>
 <aside class="notes">METR (Time Horizon 1.1 + 2, Q4 2026): doubling roughly every 3.6 months since May 2024 (95% CI 2.1 to 4.9 months) — earlier TH1.1 estimates were about every 7 months since 2019 and 4 months since 2023. Latest measured: GPT-6 Astra (Sep 2026) at roughly 40 hours (a working week) at 50% success, up from GPT-4 at 4 minutes, with wide error bars (80% CIs shown; 95% CIs run much wider).
 
 This measures software tasks at a 50% success rate, not &#x27;intelligence doubling&#x27;. Think back to May 2024: autocomplete days, tab for the next line, no coding agents or Claude Code yet.</aside></section>
 <section class="k-visual layout-stack has-media theme role-diagram mark-free on-light" data-slide-id="slide-1-5" data-theme-role="diagram" data-background-color="#EDE3D0" style="--slide-title-size: 48px;"><div class="theme-decor" aria-hidden="true"><div class="theme-marks"><svg class="theme-mark is-label" viewBox="-1 -1 2 2" aria-hidden="true"><path d="M-0.002,-0.998L0.181,-0.676L0.499,-0.862L0.496,-0.494L0.863,-0.497L0.676,-0.18L0.993,0.001L0.676,0.182L0.86,0.498L0.495,0.495L0.497,0.861L0.181,0.676L-0.001,0.999L-0.183,0.676L-0.501,0.861L-0.496,0.494L-0.863,0.497L-0.676,0.181L-0.999,0.001L-0.676,-0.181L-0.865,-0.498L-0.496,-0.494L-0.498,-0.859L-0.182,-0.676Z" fill-rule="evenodd" fill="currentColor"/></svg></div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>
 <div class="slide-copy"><h2>The same capability gets far cheaper</h2></div>
-<div class="media-frame image diagram-svg" role="img" aria-label="Chart: Epoch AI, The Plunging Price of Thought (GPQA Diamond)"><svg class="diagram-inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 460" width="1088" height="460" role="img" aria-label="The same capability gets far cheaper: Epoch AI cost per task at fixed benchmark scores" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
-<title>The same capability gets far cheaper: Epoch AI cost per task at fixed benchmark scores</title>
-<desc>Log-scale chart of the lowest cost per question to reach a fixed GPQA Diamond score, by model release date. Reaching 75% fell from $0.30 (o3 (high), January 2025) to $0.0004 (GPT-5.6 Luna (low), July 2026), about 725 times cheaper. Reaching 25% fell from $0.02 to $0.00009. Epoch estimates the cost of fixed performance falls about 13 times a year, 47% a quarter.</desc>
+<div class="media-frame image diagram-svg" role="img" aria-label="Chart: Epoch AI, The Plunging Price of Thought (GPQA Diamond)"><svg class="diagram-inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 460" width="1088" height="460" role="img" aria-label="The same capability gets far cheaper: Epoch AI cost per question at 75% on GPQA Diamond" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
+<title>The same capability gets far cheaper: Epoch AI cost per question at 75% on GPQA Diamond</title>
+<desc>Log-scale chart of the lowest cost per question to score 75% on GPQA Diamond, January 2025 to July 2026. Cost fell from $0.30 (o3 (high), January 2025) to $0.0004 (GPT-5.6 Luna (low), July 2026), 725 times cheaper in 18 months.</desc>
 
 <g id="diag-chart-epoch-price-grid">
-<path d="M92 369.1 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="78" y="375.1" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.0001</text>
-<path d="M92 286.6 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="78" y="292.6" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.001</text>
-<path d="M92 204 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="78" y="210" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.01</text>
-<path d="M92 121.4 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="78" y="127.4" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.10</text>
-<path d="M92 38.9 H1060" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="78" y="44.9" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$1</text>
-<path d="M92 394 H1060" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<path d="M172.7 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="172.7" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2024</text>
-<path d="M495.3 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="495.3" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2025</text>
-<path d="M818 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="818" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">2026</text>
+<text x="90" y="392" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.0001</text>
+<path d="M104 301 H1044" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="90" y="307" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.001</text>
+<path d="M104 216 H1044" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="90" y="222" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.01</text>
+<path d="M104 131 H1044" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="90" y="137" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$0.10</text>
+<path d="M104 46 H1044" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="90" y="52" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">$1</text>
+<path d="M104 386 H1044" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<path d="M104 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="104" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Jan 2025</text>
+<path d="M391.7 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="391.7" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jul 2025</text>
+<path d="M684.2 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="684.2" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jan 2026</text>
+<path d="M972 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="972" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jul 2026</text>
 </g>
-<g id="diag-chart-epoch-price-gpqa25">
-<path d="M123.2 179.8 L212.3 262.8 L265.2 303.5 L352.5 342.7 L408.1 355.8 L477.7 366.4 L516.5 373.3 L686.3 375" fill="none" stroke="var(--diag-muted, #6E655E)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="123.2" cy="179.8" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="212.3" cy="262.8" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="265.2" cy="303.5" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="352.5" cy="342.7" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="408.1" cy="355.8" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="477.7" cy="366.4" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="516.5" cy="373.3" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="686.3" cy="375" r="4.5" fill="var(--diag-muted, #6E655E)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-</g>
-<g id="diag-chart-epoch-price-gpqa75">
-<path d="M521.9 82.2 L568.7 125.6 L632.4 194.8 L790.6 208.5 L856 216.3 L866.6 258.6 L951.5 279.6 L985.1 318.4" fill="none" stroke="var(--diag-label, #673C34)" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="521.9" cy="82.2" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="568.7" cy="125.6" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="632.4" cy="194.8" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="790.6" cy="208.5" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="856" cy="216.3" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="866.6" cy="258.6" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="951.5" cy="279.6" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="985.1" cy="318.4" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<g id="diag-chart-epoch-price-curve">
+<path d="M151.7 90.6 L235.9 135.3 L350.4 206.5 L635 220.6 L752.6 228.6 L771.7 272.2 L924.3 293.9 L984.7 333.7" fill="none" stroke="var(--diag-label, #673C34)" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="151.7" cy="90.6" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<circle cx="235.9" cy="135.3" r="3.75" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<circle cx="350.4" cy="206.5" r="3.75" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<circle cx="635" cy="220.6" r="3.75" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<circle cx="752.6" cy="228.6" r="3.75" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<circle cx="771.7" cy="272.2" r="3.75" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<circle cx="924.3" cy="293.9" r="3.75" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<circle cx="984.7" cy="333.7" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
 </g>
 <g id="diag-chart-epoch-price-labels">
-<path d="M521.9 73.2 V56.2" stroke="var(--diag-label, #673C34)" stroke-width="1.25"/>
-<text x="517.9" y="26.2" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPQA Diamond, 75% correct</text>
-<text x="517.9" y="48.2" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">$0.30 with o3 (high)</text>
-<text x="985.1" y="348.4" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="middle" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">$0.0004</text>
-<text x="985.1" y="370.4" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-5.6 Luna (low)</text>
-<text x="137.2" y="167.8" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPQA Diamond, 25% correct</text>
-<text x="700.3" y="381" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">$0.00009</text>
+<text x="175.7" y="70.6" font-size="19" font-weight="600" fill="var(--diag-label, #673C34)" text-anchor="start" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">$0.30</text>
+<text x="175.7" y="92.6" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">o3 (high)</text>
+<text x="964.7" y="339.7" font-size="19" font-weight="600" fill="var(--diag-label, #673C34)" text-anchor="end" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">$0.0004</text>
+<text x="964.7" y="363.7" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">GPT-5.6 Luna (low)</text>
 </g>
 <g id="diag-chart-epoch-price-callout">
-<text x="108" y="46" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">725× cheaper in 18 months</text>
-<text x="108" y="72" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">to score 75% on GPQA Diamond</text>
-<text x="108" y="108" font-size="18" font-weight="500" fill="var(--diag-fg, #2B201A)" text-anchor="start">Across benchmarks: about 13× cheaper a year</text>
-<text x="108" y="132" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">(47% a quarter) at fixed performance</text>
+<text x="1036" y="86" font-size="25" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="end">725× cheaper in 18 months</text>
+<text x="1036" y="112" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">Cost per question at 75% on GPQA Diamond</text>
 </g>
-<text x="24" y="452" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Source: Epoch AI, The Plunging Price of Thought (Sept 2026)</text>
+<text x="24" y="450" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Source: Epoch AI, The Plunging Price of Thought (Sep 2026), log scale</text>
 </svg></div>
 <aside class="notes">Epoch (Sept 2026, The Plunging Price of Thought): about 13× cheaper a year at a fixed level of performance since 2023 (47% a quarter). On GPQA Diamond 75%, cost per question fell 725× in 18 months — from $0.30 with o3 (high) in Jan 2025 to $0.0004 with GPT-5.6 Luna (low) in Jul 2026. Other estimates: 5–10× a year (Gundlach et al.) and 40× for GPT-4-level science questions (Epoch, 2025) — methods differ, so say so.
 
@@ -249,79 +167,67 @@ Cheaper capability doesn&#x27;t mean smaller bills, because frontier use eats up
 <div class="slide-copy"><h2>…and faster</h2></div>
 <div class="media-frame image diagram-svg" role="img" aria-label="Chart: Artificial Analysis output speed &amp; time per task"><svg class="diagram-inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 460" width="1088" height="460" role="img" aria-label="…and faster: Artificial Analysis output speed and time per task at fixed capability" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
 <title>…and faster: Artificial Analysis output speed and time per task at fixed capability</title>
-<desc>Two panels. Left: the fastest output speed among models at Progress Index 260 or above rose from 73 to 392 tokens per second between July 2025 and October 2026. Right: the shortest time per Intelligence Index task among models at Progress Index 300 or above fell from 10.5 to 1.3 minutes between July and October 2026.</desc>
+<desc>Two panels. Left: fastest output speed among models at Progress Index 260 or above rose from 73 to 392 tokens per second between July 2025 and October 2026. Right: shortest time per Intelligence Index task among models at Progress Index 300 or above fell from 10.5 to 1.3 minutes between July and October 2026.</desc>
 
 <g id="diag-chart-aa-speed-output">
-<text x="64" y="30" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">Output speed at fixed capability</text>
-<text x="64" y="56" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Progress Index ≥ 260, tokens per second</text>
-<path d="M110 394 H500" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="98" y="400" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">0</text>
-<path d="M110 319.5 H500" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="98" y="325.5" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">100</text>
-<path d="M110 245 H500" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="98" y="251" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">200</text>
-<path d="M110 170.5 H500" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="98" y="176.5" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">300</text>
-<path d="M110 96 H500" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="98" y="102" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">400</text>
-<path d="M108.8 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="108.8" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jul 2025</text>
-<path d="M256.3 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="256.3" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jan 2026</text>
-<path d="M401.4 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="401.4" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jul 2026</text>
-<path d="M116 339.9 H138.5 V332.7 H176.1 V304.7 H244.3 V249.1 H407.8 V230.2 H417.4 V164.3 H452.7 V156.5 H486.4 V129.1 H487.2 V102.3" fill="none" stroke="var(--diag-label, #673C34)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="116" cy="339.9" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="138.5" cy="332.7" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="176.1" cy="304.7" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="244.3" cy="249.1" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="407.8" cy="230.2" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="417.4" cy="164.3" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="452.7" cy="156.5" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="486.4" cy="129.1" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="487.2" cy="102.3" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<text x="60" y="34" font-size="21" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">Output speed at fixed capability</text>
+<text x="60" y="58" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Progress Index ≥ 260, tokens per second</text>
+<text x="94" y="392" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">0</text>
+<path d="M108 315.5 H496" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="94" y="321.5" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">100</text>
+<path d="M108 245 H496" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="94" y="251" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">200</text>
+<path d="M108 174.5 H496" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="94" y="180.5" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">300</text>
+<path d="M108 104 H496" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="94" y="110" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">400</text>
+<path d="M108 386 H496" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<path d="M106.8 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="106.8" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jul 2025</text>
+<path d="M253.5 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="253.5" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jan 2026</text>
+<path d="M397.9 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="397.9" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jul 2026</text>
+<path d="M114 334.8 H136.3 V328 H173.8 V301.5 H241.6 V248.9 H404.3 V231 H413.9 V168.6 H448.9 V161.3 H482.4 V135.3 H483.2 V109.9" fill="none" stroke="var(--diag-label, #673C34)" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="114" cy="334.8" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<circle cx="483.2" cy="109.9" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
 </g>
 <g id="diag-chart-aa-speed-task">
-<text x="634" y="30" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">Time per task at high capability</text>
-<text x="634" y="56" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Progress Index ≥ 300, minutes per task</text>
-<path d="M680 394 H1040" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="668" y="400" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">0</text>
-<path d="M680 294.7 H1040" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="668" y="300.7" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">4</text>
-<path d="M680 195.3 H1040" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="668" y="201.3" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">8</text>
-<path d="M680 96 H1040" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
-<text x="668" y="102" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">12</text>
-<path d="M680 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="680" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jul 2026</text>
-<path d="M770 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="770" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Aug</text>
-<path d="M860 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="860" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Sep</text>
-<path d="M947.1 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="947.1" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Oct</text>
-<path d="M1037.1 394 V400" stroke="var(--diag-line, #A59D95)" stroke-width="1.25"/>
-<text x="1037.1" y="422" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Nov</text>
-<path d="M703.2 132.1 H860 V215.9 H865.8 V311.9 H921 V321.9 H938.4 V330.4 H941.3 V340.9 H1019.7 V362.5" fill="none" stroke="var(--diag-label, #673C34)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="703.2" cy="132.1" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="860" cy="215.9" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="865.8" cy="311.9" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="921" cy="321.9" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="938.4" cy="330.4" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="941.3" cy="340.9" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
-<circle cx="1019.7" cy="362.5" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EFEAE1)" stroke-width="2"/>
+<text x="628" y="34" font-size="21" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">Time per task at high capability</text>
+<text x="628" y="58" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Progress Index ≥ 300, minutes per task</text>
+<text x="662" y="392" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">0</text>
+<path d="M676 292 H1044" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="662" y="298" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">4</text>
+<path d="M676 198 H1044" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="662" y="204" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">8</text>
+<path d="M676 104 H1044" stroke="var(--diag-faint, #D7D2C9)" stroke-width="1"/>
+<text x="662" y="110" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">12</text>
+<path d="M676 386 H1044" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<path d="M676 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="676" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Jul 2026</text>
+<path d="M768 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="768" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Aug</text>
+<path d="M860 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="860" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Sep</text>
+<path d="M949 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="949" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Oct</text>
+<path d="M1041 386 V392" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.48" stroke-width="1.5"/>
+<text x="1041" y="414" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="middle">Nov</text>
+<path d="M699.7 138.1 H860 V217.5 H865.9 V308.3 H922.3 V317.8 H940.1 V325.8 H943.1 V335.7 H1023.2 V356.2" fill="none" stroke="var(--diag-label, #673C34)" stroke-width="3.25" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="699.7" cy="138.1" r="5" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
+<circle cx="1023.2" cy="356.2" r="6" fill="var(--diag-label, #673C34)" stroke="var(--diag-bg, #EDE3D0)" stroke-width="2.5"/>
 </g>
 <g id="diag-chart-aa-speed-labels">
-<text x="116" y="323.9" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">73</text>
-<text x="473.2" y="108.3" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">392</text>
-<text x="128" y="132" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">5.4× faster</text>
-<text x="128" y="156" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Jul 2025 to Oct 2026</text>
-<text x="717.2" y="120.1" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">10.5 min</text>
-<text x="1005.7" y="369.5" font-size="18" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="end" stroke="var(--diag-bg, #EFEAE1)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">1.3 min</text>
-<text x="1040" y="194" font-size="22" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="end">8.3× quicker</text>
-<text x="1040" y="218" font-size="18" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">Jul to Oct 2026</text>
+<text x="114" y="318.8" font-size="19" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">73</text>
+<text x="467.2" y="115.9" font-size="19" font-weight="600" fill="var(--diag-label, #673C34)" text-anchor="end" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">392</text>
+<text x="124" y="138" font-size="25" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start">5.4× faster</text>
+<text x="124" y="163" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Jul 2025 to Oct 2026</text>
+<text x="713.7" y="124.1" font-size="19" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="start" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">10.5 min</text>
+<text x="1007.2" y="363.2" font-size="19" font-weight="600" fill="var(--diag-label, #673C34)" text-anchor="end" stroke="var(--diag-bg, #EDE3D0)" stroke-width="5" stroke-linejoin="round" paint-order="stroke">1.3 min</text>
+<text x="1040" y="152" font-size="25" font-weight="600" fill="var(--diag-fg, #2B201A)" text-anchor="end">8.3× quicker</text>
+<text x="1040" y="177" font-size="17" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="end">Jul to Oct 2026</text>
 </g>
-<text x="24" y="452" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Source: Artificial Analysis Trends (2025–2026)</text>
+<text x="24" y="450" font-size="15" font-weight="400" fill="var(--diag-muted, #6E655E)" text-anchor="start">Source: Artificial Analysis Trends (2025–2026)</text>
 </svg></div>
 <aside class="notes">Artificial Analysis trends at fixed capability: fastest output speed among models at Progress Index ≥ 260 rose 5.4× from 73 to 392 tok/s (Jul 2025 to Oct 2026). Shortest time per task among models at Progress Index ≥ 300 fell 8.3× from 10.5 min to 1.3 min (Jul to Oct 2026). Still open: which Krouse / Dwarkesh pieces?
 

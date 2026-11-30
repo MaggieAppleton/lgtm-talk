@@ -1,0 +1,3565 @@
+{
+  "publisher": "Epoch AI",
+  "retrieved_date": "2026-11-27",
+  "report_2026": {
+    "url": "https://epoch.ai/publications/the-plunging-price-of-thought",
+    "authors": [
+      "Luke Emberson",
+      "David Roodman"
+    ],
+    "publication_date": "2026-09-22",
+    "code_and_data_url": "https://github.com/droodman/inference-cost/",
+    "interactive_viewer_url": "https://droodman.github.io/inference-cost/",
+    "headline_estimate": {
+      "data_period_years": [
+        2023,
+        2026
+      ],
+      "quarterly_decline_percent": 47.0,
+      "annual_decline_factor_rounded": 13,
+      "annual_decline_factor_in_figure_1_csv": 12.67,
+      "figure_1_data_url": "https://raw.githubusercontent.com/droodman/inference-cost/main/output/slides/Figure%201.csv",
+      "interpretation": "Estimated decline in cost per benchmark task holding performance fixed, averaged across benchmarks, performance levels and dates. Figure 2 illustrates observed benchmark-specific records."
+    },
+    "figure_2": {
+      "source_csv_url": "https://raw.githubusercontent.com/droodman/inference-cost/main/output/slides/Figure%202.csv",
+      "unit": "USD per benchmark task",
+      "series": [
+        {
+          "benchmark_id": "aime",
+          "benchmark": "AIME (OTIS Mock)",
+          "accuracy_level_as_labeled": 0.25,
+          "points": [
+            {
+              "release_date": "2024-09-12",
+              "model": "o1-mini (medium)",
+              "cost_usd_per_task": 0.015504,
+              "accuracy_as_published": 0.294394394394394,
+              "label_drawn": true,
+              "trace_label": "25% on AIME (OTIS Mock)"
+            },
+            {
+              "release_date": "2024-11-28",
+              "model": "QwQ-32B",
+              "cost_usd_per_task": 0.007491,
+              "accuracy_as_published": 0.486086086086086,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2025-01-20",
+              "model": "DeepSeek-R1-Distill-Qwen-14B",
+              "cost_usd_per_task": 0.001103,
+              "accuracy_as_published": 0.277677677677678,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2025-02-05",
+              "model": "Gemini 2.0 Flash",
+              "cost_usd_per_task": 0.000605,
+              "accuracy_as_published": 0.275975975975976,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2025-08-05",
+              "model": "gpt-oss-20b (low)",
+              "cost_usd_per_task": 0.000232,
+              "accuracy_as_published": 0.283083083083083,
+              "label_drawn": true,
+              "trace_label": null
+            }
+          ]
+        },
+        {
+          "benchmark_id": "aime",
+          "benchmark": "AIME (OTIS Mock)",
+          "accuracy_level_as_labeled": 0.75,
+          "points": [
+            {
+              "release_date": "2025-01-31",
+              "model": "o3-mini (high)",
+              "cost_usd_per_task": 0.056971,
+              "accuracy_as_published": 0.752552552552553,
+              "label_drawn": true,
+              "trace_label": "75% on AIME (OTIS Mock)"
+            },
+            {
+              "release_date": "2025-04-09",
+              "model": "Grok-3 mini (high)",
+              "cost_usd_per_task": 0.010168,
+              "accuracy_as_published": 0.777577577577578,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2025-08-05",
+              "model": "gpt-oss-120b (high)",
+              "cost_usd_per_task": 0.00316,
+              "accuracy_as_published": 0.788888888888889,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-04-02",
+              "model": "Gemma 4 26B A4B (minimal)",
+              "cost_usd_per_task": 0.00194,
+              "accuracy_as_published": 0.822122122122122,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-07-27",
+              "model": "Qwen3.7 Flash",
+              "cost_usd_per_task": 0.000694,
+              "accuracy_as_published": 0.777577577577578,
+              "label_drawn": true,
+              "trace_label": null
+            }
+          ]
+        },
+        {
+          "benchmark_id": "chess",
+          "benchmark": "Chess Puzzles",
+          "accuracy_level_as_labeled": 0.25,
+          "points": [
+            {
+              "release_date": "2025-01-31",
+              "model": "o3 (low)",
+              "cost_usd_per_task": 0.070869,
+              "accuracy_as_published": 0.27,
+              "label_drawn": true,
+              "trace_label": "25% on Chess Puzzles"
+            },
+            {
+              "release_date": "2025-08-07",
+              "model": "GPT-5 nano (high)",
+              "cost_usd_per_task": 0.01369,
+              "accuracy_as_published": 0.27,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-03-03",
+              "model": "Gemini 3.1 Flash-Lite (low)",
+              "cost_usd_per_task": 0.000726,
+              "accuracy_as_published": 0.25,
+              "label_drawn": true,
+              "trace_label": null
+            }
+          ]
+        },
+        {
+          "benchmark_id": "fm13",
+          "benchmark": "FrontierMath, tiers 1–3",
+          "accuracy_level_as_labeled": 0.25,
+          "points": [
+            {
+              "release_date": "2025-01-31",
+              "model": "o3 (medium)",
+              "cost_usd_per_task": 0.553446,
+              "accuracy_as_published": 0.2632,
+              "label_drawn": true,
+              "trace_label": "25% on FrontierMath, tiers 1–3"
+            },
+            {
+              "release_date": "2025-04-16",
+              "model": "o4-mini (medium)",
+              "cost_usd_per_task": 0.129372,
+              "accuracy_as_published": 0.2596,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2025-08-07",
+              "model": "GPT-5 mini (high)",
+              "cost_usd_per_task": 0.098754,
+              "accuracy_as_published": 0.3053,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-02-13",
+              "model": "Qwen3.5 397B-A17B",
+              "cost_usd_per_task": 0.092397,
+              "accuracy_as_published": 0.2561,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-02-17",
+              "model": "Grok 4.20",
+              "cost_usd_per_task": 0.07904,
+              "accuracy_as_published": 0.2842,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-03-17",
+              "model": "GPT-5.4 Nano (high)",
+              "cost_usd_per_task": 0.074218,
+              "accuracy_as_published": 0.2842,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-05-05",
+              "model": "GPT-5.5 Instant",
+              "cost_usd_per_task": 0.066726,
+              "accuracy_as_published": 0.2526,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-06-02",
+              "model": "Qwen3.7-Plus",
+              "cost_usd_per_task": 0.046288,
+              "accuracy_as_published": 0.2807,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-07-09",
+              "model": "GPT-5.6 Luna",
+              "cost_usd_per_task": 0.001468,
+              "accuracy_as_published": 0.2526,
+              "label_drawn": true,
+              "trace_label": null
+            }
+          ]
+        },
+        {
+          "benchmark_id": "fm13",
+          "benchmark": "FrontierMath, tiers 1–3",
+          "accuracy_level_as_labeled": 0.75,
+          "points": [
+            {
+              "release_date": "2026-03-05",
+              "model": "GPT-5.4 (xhigh)",
+              "cost_usd_per_task": 2.152405,
+              "accuracy_as_published": 0.786,
+              "label_drawn": true,
+              "trace_label": "75% on FrontierMath, tiers 1–3"
+            },
+            {
+              "release_date": "2026-07-09",
+              "model": "GPT-5.6 Luna (max)",
+              "cost_usd_per_task": 0.218951,
+              "accuracy_as_published": 0.8211,
+              "label_drawn": true,
+              "trace_label": null
+            }
+          ]
+        },
+        {
+          "benchmark_id": "gpqa",
+          "benchmark": "GPQA Diamond",
+          "accuracy_level_as_labeled": 0.25,
+          "points": [
+            {
+              "release_date": "2023-11-06",
+              "model": "GPT-4 Turbo (Nov 2023)",
+              "cost_usd_per_task": 0.019652,
+              "accuracy_as_published": 0.2856,
+              "label_drawn": true,
+              "trace_label": "25% on GPQA Diamond"
+            },
+            {
+              "release_date": "2024-02-15",
+              "model": "Gemini 1.5 Pro",
+              "cost_usd_per_task": 0.00194,
+              "accuracy_as_published": 0.256,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2024-04-15",
+              "model": "WizardLM-2 8x22B",
+              "cost_usd_per_task": 0.000623,
+              "accuracy_as_published": 0.256133333333333,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2024-07-23",
+              "model": "Llama 3.1-70B",
+              "cost_usd_per_task": 0.000209,
+              "accuracy_as_published": 0.250133333333333,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2024-09-24",
+              "model": "Gemini 1.5 Flash",
+              "cost_usd_per_task": 0.000145,
+              "accuracy_as_published": 0.296666666666667,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2024-12-12",
+              "model": "Phi-4",
+              "cost_usd_per_task": 0.000108,
+              "accuracy_as_published": 0.3828,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2025-01-25",
+              "model": "Mistral Small 3",
+              "cost_usd_per_task": 8.9e-05,
+              "accuracy_as_published": 0.257466666666667,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2025-08-05",
+              "model": "gpt-oss-20b (low)",
+              "cost_usd_per_task": 8.5e-05,
+              "accuracy_as_published": 0.330533333333333,
+              "label_drawn": true,
+              "trace_label": null
+            }
+          ]
+        },
+        {
+          "benchmark_id": "gpqa",
+          "benchmark": "GPQA Diamond",
+          "accuracy_level_as_labeled": 0.75,
+          "points": [
+            {
+              "release_date": "2025-01-31",
+              "model": "o3 (high)",
+              "cost_usd_per_task": 0.298906,
+              "accuracy_as_published": 0.7576,
+              "label_drawn": true,
+              "trace_label": "75% on GPQA Diamond"
+            },
+            {
+              "release_date": "2025-03-25",
+              "model": "Gemini 2.5 Pro (Jun 2025)",
+              "cost_usd_per_task": 0.089116,
+              "accuracy_as_published": 0.8036,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2025-06-05",
+              "model": "Gemini 2.5 Pro (Jun 2025)",
+              "cost_usd_per_task": 0.012932,
+              "accuracy_as_published": 0.777733333333333,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2025-12-01",
+              "model": "DeepSeek-V3.2",
+              "cost_usd_per_task": 0.008821,
+              "accuracy_as_published": 0.7772,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-02-13",
+              "model": "Qwen3.5 397B-A17B",
+              "cost_usd_per_task": 0.007102,
+              "accuracy_as_published": 0.798,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-02-25",
+              "model": "Qwen 3.5 Flash (hosted 35B-A3B)",
+              "cost_usd_per_task": 0.0021805,
+              "accuracy_as_published": 0.7624,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-06-01",
+              "model": "MiniMax-M3",
+              "cost_usd_per_task": 0.001213,
+              "accuracy_as_published": 0.7508,
+              "label_drawn": true,
+              "trace_label": null
+            },
+            {
+              "release_date": "2026-07-09",
+              "model": "GPT-5.6 Luna (low)",
+              "cost_usd_per_task": 0.000412,
+              "accuracy_as_published": 0.752533333333333,
+              "label_drawn": true,
+              "trace_label": null
+            }
+          ]
+        }
+      ],
+      "gpqa_75_percent_article_decline_factor": 725,
+      "notes": [
+        "Release dates, chart labels, cost and accuracy fields are carried through as published in the authors’ Figure 2 CSV.",
+        "The authors describe the labeled GPQA 75% level as chance-adjusted. Their footnote maps this to 81.25% raw accuracy. The CSV accuracy field is preserved as supplied.",
+        "Cost per task captures token use and token price. Frontier records represent the cheapest observed qualifying model/configuration. Benchmark gains and switching behavior affect real-world applicability."
+      ]
+    }
+  },
+  "insight_2025": {
+    "url": "https://epoch.ai/data-insights/llm-inference-price-trends",
+    "authors": [
+      "Ben Cottier",
+      "Ben Snodin",
+      "David Owen",
+      "Tom Adamczewski"
+    ],
+    "publication_date": "2025-03-12",
+    "csv_updated_date": "2025-11-20",
+    "frontier_csv_url": "https://epoch.ai/data/charts/llm-inference-price-trends/lowest_price_models_data.csv",
+    "other_models_csv_url": "https://epoch.ai/data/charts/llm-inference-price-trends/other_models_data.csv",
+    "unit": "USD per 1 million tokens",
+    "notes": [
+      "Input and output prices are blended assuming a 3:1 input-to-output token ratio. A null upper bound represents the source’s unbounded ELO range.",
+      "The source column named Predicted log price contains predicted prices on the dollar scale, as can be seen in its numerical values. Field values are copied unchanged.",
+      "The reported 40× per year is a fitted estimate for the GPT-4-0314 benchmark level. It is distinct from the total observed change between the first and last plotted frontier point."
+    ],
+    "series": [
+      {
+        "benchmark": "MMLU",
+        "threshold_model": "GPT-3",
+        "score_range": [
+          43.9,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2021-11-20",
+            "model": "GPT-3",
+            "price_usd_per_million_tokens": 60.0,
+            "benchmark_score_as_published": 43.9,
+            "predicted_price_as_published": 60.18506522402149
+          },
+          {
+            "release_date": "2022-09-01",
+            "model": "GPT-3",
+            "price_usd_per_million_tokens": 20.0,
+            "benchmark_score_as_published": 43.9,
+            "predicted_price_as_published": 8.776477618564474
+          },
+          {
+            "release_date": "2023-03-06",
+            "model": "GPT-3.5 Turbo",
+            "price_usd_per_million_tokens": 2.0,
+            "benchmark_score_as_published": 68.0,
+            "predicted_price_as_published": 2.4981027096259245
+          },
+          {
+            "release_date": "2023-07-18",
+            "model": "Llama-2-Chat-13B",
+            "price_usd_per_million_tokens": 0.56,
+            "benchmark_score_as_published": 45.0,
+            "predicted_price_as_published": 1.0103326917473903
+          },
+          {
+            "release_date": "2023-12-01",
+            "model": "Llama 2-7B",
+            "price_usd_per_million_tokens": 0.2,
+            "benchmark_score_as_published": 45.3,
+            "predicted_price_as_published": 0.403135155212311
+          },
+          {
+            "release_date": "2024-04-14",
+            "model": "Llama 2-7B",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 45.3,
+            "predicted_price_as_published": 0.1619462377470186
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-8B",
+            "price_usd_per_million_tokens": 0.1,
+            "benchmark_score_as_published": 71.0,
+            "predicted_price_as_published": 0.08240971495475764
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Llama-3.2-Instruct-3B",
+            "price_usd_per_million_tokens": 0.08,
+            "benchmark_score_as_published": 64.0,
+            "predicted_price_as_published": 0.053844477592512346
+          },
+          {
+            "release_date": "2024-10-03",
+            "model": "Gemini-1.5-Flash-8B",
+            "price_usd_per_million_tokens": 0.07,
+            "benchmark_score_as_published": 75.0,
+            "predicted_price_as_published": 0.05066824328029649
+          }
+        ]
+      },
+      {
+        "benchmark": "MMLU",
+        "threshold_model": "GPT-3.5",
+        "score_range": [
+          64.8,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2022-11-30",
+            "model": "GPT-3.5",
+            "price_usd_per_million_tokens": 20.0,
+            "benchmark_score_as_published": 64.8,
+            "predicted_price_as_published": 10.005324256244808
+          },
+          {
+            "release_date": "2023-03-06",
+            "model": "GPT-3.5 Turbo",
+            "price_usd_per_million_tokens": 2.0,
+            "benchmark_score_as_published": 68.0,
+            "predicted_price_as_published": 4.838877810589961
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-3.5-Turbo-2023-11",
+            "price_usd_per_million_tokens": 0.75,
+            "benchmark_score_as_published": 68.0,
+            "predicted_price_as_published": 0.7578736114262563
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Haiku",
+            "price_usd_per_million_tokens": 0.5,
+            "benchmark_score_as_published": 71.0,
+            "predicted_price_as_published": 0.3079817361983056
+          },
+          {
+            "release_date": "2024-05-10",
+            "model": "Gemini-1.5-Flash-2024-05",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 79.0,
+            "predicted_price_as_published": 0.1854990406191638
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-8B",
+            "price_usd_per_million_tokens": 0.1,
+            "benchmark_score_as_published": 71.0,
+            "predicted_price_as_published": 0.1059629761975539
+          },
+          {
+            "release_date": "2024-10-03",
+            "model": "Gemini-1.5-Flash-8B",
+            "price_usd_per_million_tokens": 0.07,
+            "benchmark_score_as_published": 75.0,
+            "predicted_price_as_published": 0.06145245870247992
+          }
+        ]
+      },
+      {
+        "benchmark": "MMLU",
+        "threshold_model": "GPT-3.5 Turbo",
+        "score_range": [
+          68.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-03-06",
+            "model": "GPT-3.5 Turbo",
+            "price_usd_per_million_tokens": 2.0,
+            "benchmark_score_as_published": 68.0,
+            "predicted_price_as_published": 2.587583053564357
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-3.5-Turbo-2023-11",
+            "price_usd_per_million_tokens": 0.75,
+            "benchmark_score_as_published": 68.0,
+            "predicted_price_as_published": 0.5772173975128928
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Haiku",
+            "price_usd_per_million_tokens": 0.5,
+            "benchmark_score_as_published": 71.0,
+            "predicted_price_as_published": 0.27852866425647577
+          },
+          {
+            "release_date": "2024-05-10",
+            "model": "Gemini-1.5-Flash-2024-05",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 79.0,
+            "predicted_price_as_published": 0.18479472953267684
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-8B",
+            "price_usd_per_million_tokens": 0.1,
+            "benchmark_score_as_published": 71.0,
+            "predicted_price_as_published": 0.11746092351942101
+          },
+          {
+            "release_date": "2024-10-03",
+            "model": "Gemini-1.5-Flash-8B",
+            "price_usd_per_million_tokens": 0.07,
+            "benchmark_score_as_published": 75.0,
+            "predicted_price_as_published": 0.07558159574661118
+          }
+        ]
+      },
+      {
+        "benchmark": "MMLU",
+        "threshold_model": "GPT-4-0314",
+        "score_range": [
+          86.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-03-14",
+            "model": "GPT-4-0314",
+            "price_usd_per_million_tokens": 37.5,
+            "benchmark_score_as_published": 86.0,
+            "predicted_price_as_published": 66.20683541044728
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0,
+            "benchmark_score_as_published": 87.0,
+            "predicted_price_as_published": 11.004884076125416
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5,
+            "benchmark_score_as_published": 87.0,
+            "predicted_price_as_published": 2.6309012140350614
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19,
+            "benchmark_score_as_published": 86.0,
+            "predicted_price_as_published": 2.439057014986802
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175,
+            "benchmark_score_as_published": 88.0,
+            "predicted_price_as_published": 0.34582083736647057
+          }
+        ]
+      },
+      {
+        "benchmark": "MMLU",
+        "threshold_model": "GPT-4 Turbo",
+        "score_range": [
+          87.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0,
+            "benchmark_score_as_published": 87.0,
+            "predicted_price_as_published": 30.753920946642545
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5,
+            "benchmark_score_as_published": 87.0,
+            "predicted_price_as_published": 4.823277394204966
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0,
+            "benchmark_score_as_published": 88.0,
+            "predicted_price_as_published": 3.323373896590997
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5,
+            "benchmark_score_as_published": 87.0,
+            "predicted_price_as_published": 2.4049208028496873
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175,
+            "benchmark_score_as_published": 88.0,
+            "predicted_price_as_published": 0.34872826505641785
+          }
+        ]
+      },
+      {
+        "benchmark": "GPQA Diamond",
+        "threshold_model": "GPT-4-0314",
+        "score_range": [
+          33.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-03-14",
+            "model": "GPT-4-0314",
+            "price_usd_per_million_tokens": 37.5,
+            "benchmark_score_as_published": 33.0,
+            "predicted_price_as_published": 53.03051531989006
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0,
+            "benchmark_score_as_published": 50.0,
+            "predicted_price_as_published": 4.681640819983042
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Large-2024-02",
+            "price_usd_per_million_tokens": 6.0,
+            "benchmark_score_as_published": 36.0,
+            "predicted_price_as_published": 1.4867737676929313
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Haiku",
+            "price_usd_per_million_tokens": 0.5,
+            "benchmark_score_as_published": 33.0,
+            "predicted_price_as_published": 1.3839178622741644
+          },
+          {
+            "release_date": "2024-05-10",
+            "model": "Gemini-1.5-Flash-2024-05",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 39.0,
+            "predicted_price_as_published": 0.6967996973317301
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225,
+            "benchmark_score_as_published": 53.0,
+            "predicted_price_as_published": 0.07549811802856932
+          }
+        ]
+      },
+      {
+        "benchmark": "GPQA Diamond",
+        "threshold_model": "GPT-4 Turbo",
+        "score_range": [
+          50.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0,
+            "benchmark_score_as_published": 50.0,
+            "predicted_price_as_published": 34.1148705847694
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5,
+            "benchmark_score_as_published": 53.0,
+            "predicted_price_as_published": 4.685484763911751
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0,
+            "benchmark_score_as_published": 56.0,
+            "predicted_price_as_published": 3.143433815985568
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5,
+            "benchmark_score_as_published": 50.0,
+            "predicted_price_as_published": 2.2226104388321386
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19,
+            "benchmark_score_as_published": 61.0,
+            "predicted_price_as_published": 1.146745251272404
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225,
+            "benchmark_score_as_published": 53.0,
+            "predicted_price_as_published": 0.4949019233727883
+          }
+        ]
+      },
+      {
+        "benchmark": "GPQA Diamond",
+        "threshold_model": "GPT-4o-2024-05",
+        "score_range": [
+          53.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5,
+            "benchmark_score_as_published": 53.0,
+            "predicted_price_as_published": 11.09418171131444
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0,
+            "benchmark_score_as_published": 56.0,
+            "predicted_price_as_published": 5.496078097704327
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19,
+            "benchmark_score_as_published": 61.0,
+            "predicted_price_as_published": 0.932007731873607
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225,
+            "benchmark_score_as_published": 53.0,
+            "predicted_price_as_published": 0.2124344916886354
+          }
+        ]
+      },
+      {
+        "benchmark": "GPQA Diamond",
+        "threshold_model": "Claude-3.5-Sonnet-2024-06",
+        "score_range": [
+          56.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0,
+            "benchmark_score_as_published": 56.0,
+            "predicted_price_as_published": 7.189651000688689
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19,
+            "benchmark_score_as_published": 61.0,
+            "predicted_price_as_published": 1.6806964067383174
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775,
+            "benchmark_score_as_published": 57.0,
+            "predicted_price_as_published": 0.41114623063642014
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175,
+            "benchmark_score_as_published": 62.0,
+            "predicted_price_as_published": 0.22101074871091442
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH-500",
+        "threshold_model": "GPT-3.5-Turbo-2023-06",
+        "score_range": [
+          44.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-06-13",
+            "model": "GPT-3.5-Turbo-2023-06",
+            "price_usd_per_million_tokens": 3.25,
+            "benchmark_score_as_published": 44.0,
+            "predicted_price_as_published": 2.6603981346636654
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-3.5-Turbo-2023-11",
+            "price_usd_per_million_tokens": 0.75,
+            "benchmark_score_as_published": 44.0,
+            "predicted_price_as_published": 0.836662001419071
+          },
+          {
+            "release_date": "2024-05-10",
+            "model": "Gemini-1.5-Flash-2024-05",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 55.0,
+            "predicted_price_as_published": 0.19165076377641438
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-8B",
+            "price_usd_per_million_tokens": 0.1,
+            "benchmark_score_as_published": 50.0,
+            "predicted_price_as_published": 0.1066279812824236
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Llama-3.2-Instruct-3B",
+            "price_usd_per_million_tokens": 0.08,
+            "benchmark_score_as_published": 50.0,
+            "predicted_price_as_published": 0.0647267226438382
+          },
+          {
+            "release_date": "2024-10-03",
+            "model": "Gemini-1.5-Flash-8B",
+            "price_usd_per_million_tokens": 0.07,
+            "benchmark_score_as_published": 70.0,
+            "predicted_price_as_published": 0.06027177267395731
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH-500",
+        "threshold_model": "GPT-4 Turbo",
+        "score_range": [
+          74.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0,
+            "benchmark_score_as_published": 74.0,
+            "predicted_price_as_published": 21.367566551959538
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5,
+            "benchmark_score_as_published": 79.0,
+            "predicted_price_as_published": 1.4853814814383117
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26,
+            "benchmark_score_as_published": 79.0,
+            "predicted_price_as_published": 0.5854448849689556
+          },
+          {
+            "release_date": "2024-09-11",
+            "model": "DeepSeek-Coder-V2 236B",
+            "price_usd_per_million_tokens": 0.175,
+            "benchmark_score_as_published": 74.0,
+            "predicted_price_as_published": 0.26947968118764654
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 83.0,
+            "predicted_price_as_published": 0.22432668371368422
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225,
+            "benchmark_score_as_published": 81.0,
+            "predicted_price_as_published": 0.07257003169449808
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH-500",
+        "threshold_model": "GPT-4o-2024-05",
+        "score_range": [
+          79.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5,
+            "benchmark_score_as_published": 79.0,
+            "predicted_price_as_published": 2.6782610281026753
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26,
+            "benchmark_score_as_published": 79.0,
+            "predicted_price_as_published": 0.8215453701325247
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 83.0,
+            "predicted_price_as_published": 0.24314091181946035
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225,
+            "benchmark_score_as_published": 81.0,
+            "predicted_price_as_published": 0.05804590102486641
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH 5",
+        "threshold_model": "GPT-4-0613",
+        "score_range": [
+          23.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-06-13",
+            "model": "GPT-4-0613",
+            "price_usd_per_million_tokens": 37.5,
+            "benchmark_score_as_published": 23.0,
+            "predicted_price_as_published": 37.04585385765717
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0,
+            "benchmark_score_as_published": 36.0,
+            "predicted_price_as_published": 6.6723689725456925
+          },
+          {
+            "release_date": "2024-04-17",
+            "model": "Mistral-8x22",
+            "price_usd_per_million_tokens": 1.2,
+            "benchmark_score_as_published": 23.0,
+            "predicted_price_as_published": 0.9843212305178836
+          },
+          {
+            "release_date": "2024-05-10",
+            "model": "Gemini-1.5-Flash-2024-05",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 23.0,
+            "predicted_price_as_published": 0.7513788690307809
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225,
+            "benchmark_score_as_published": 65.0,
+            "predicted_price_as_published": 0.05879869954945238
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH 5",
+        "threshold_model": "GPT-4 Turbo",
+        "score_range": [
+          36.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0,
+            "benchmark_score_as_published": 36.0,
+            "predicted_price_as_published": 23.90605625534131
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5,
+            "benchmark_score_as_published": 48.0,
+            "predicted_price_as_published": 1.7291243571454051
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19,
+            "benchmark_score_as_published": 41.0,
+            "predicted_price_as_published": 1.5047789208436055
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26,
+            "benchmark_score_as_published": 48.0,
+            "predicted_price_as_published": 0.6910236853538267
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 58.0,
+            "predicted_price_as_published": 0.2685894391802283
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225,
+            "benchmark_score_as_published": 65.0,
+            "predicted_price_as_published": 0.08836101499488888
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH 5",
+        "threshold_model": "GPT-4o-2024-05",
+        "score_range": [
+          48.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5,
+            "benchmark_score_as_published": 48.0,
+            "predicted_price_as_published": 2.6782610281026753
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26,
+            "benchmark_score_as_published": 48.0,
+            "predicted_price_as_published": 0.8215453701325247
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 58.0,
+            "predicted_price_as_published": 0.24314091181946035
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225,
+            "benchmark_score_as_published": 65.0,
+            "predicted_price_as_published": 0.05804590102486641
+          }
+        ]
+      },
+      {
+        "benchmark": "HumanEval",
+        "threshold_model": "GPT-4-0314",
+        "score_range": [
+          67.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-03-14",
+            "model": "GPT-4-0314",
+            "price_usd_per_million_tokens": 37.5,
+            "benchmark_score_as_published": 67.0,
+            "predicted_price_as_published": 15.72065741592602
+          },
+          {
+            "release_date": "2023-06-13",
+            "model": "GPT-3.5-Turbo-2023-06",
+            "price_usd_per_million_tokens": 3.25,
+            "benchmark_score_as_published": 71.0,
+            "predicted_price_as_published": 6.397571514362263
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-3.5-Turbo-2023-11",
+            "price_usd_per_million_tokens": 0.75,
+            "benchmark_score_as_published": 71.0,
+            "predicted_price_as_published": 1.51206330543973
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Haiku",
+            "price_usd_per_million_tokens": 0.5,
+            "benchmark_score_as_published": 77.0,
+            "predicted_price_as_published": 0.4666317112613756
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-27B",
+            "price_usd_per_million_tokens": 0.26,
+            "benchmark_score_as_published": 76.0,
+            "predicted_price_as_published": 0.15431692716506432
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "Mistral-NeMo",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 71.0,
+            "predicted_price_as_published": 0.12174083544477679
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-8B",
+            "price_usd_per_million_tokens": 0.1,
+            "benchmark_score_as_published": 67.0,
+            "predicted_price_as_published": 0.11587311331404646
+          }
+        ]
+      },
+      {
+        "benchmark": "HumanEval",
+        "threshold_model": "GPT-3.5-Turbo-2023-06",
+        "score_range": [
+          71.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-06-13",
+            "model": "GPT-3.5-Turbo-2023-06",
+            "price_usd_per_million_tokens": 3.25,
+            "benchmark_score_as_published": 71.0,
+            "predicted_price_as_published": 2.4184376944610544
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-3.5-Turbo-2023-11",
+            "price_usd_per_million_tokens": 0.75,
+            "benchmark_score_as_published": 71.0,
+            "predicted_price_as_published": 0.9937140022532409
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Haiku",
+            "price_usd_per_million_tokens": 0.5,
+            "benchmark_score_as_published": 77.0,
+            "predicted_price_as_published": 0.4813068635606939
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-27B",
+            "price_usd_per_million_tokens": 0.26,
+            "benchmark_score_as_published": 76.0,
+            "predicted_price_as_published": 0.24327790228004323
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "Mistral-NeMo",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 71.0,
+            "predicted_price_as_published": 0.21018690229455173
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225,
+            "benchmark_score_as_published": 87.0,
+            "predicted_price_as_published": 0.08531801410939835
+          }
+        ]
+      },
+      {
+        "benchmark": "LMSys Chatbot Arena ELO",
+        "threshold_model": "GPT-3.5 Turbo",
+        "score_range": [
+          1106.0,
+          null
+        ],
+        "points": [
+          {
+            "release_date": "2023-03-06",
+            "model": "GPT-3.5 Turbo",
+            "price_usd_per_million_tokens": 2.0,
+            "benchmark_score_as_published": 1106.0,
+            "predicted_price_as_published": 2.53105982473423
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-3.5-Turbo-2023-11",
+            "price_usd_per_million_tokens": 0.75,
+            "benchmark_score_as_published": 1107.0,
+            "predicted_price_as_published": 0.5543877450733306
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Haiku",
+            "price_usd_per_million_tokens": 0.5,
+            "benchmark_score_as_published": 1179.0,
+            "predicted_price_as_published": 0.26514930643934936
+          },
+          {
+            "release_date": "2024-04-18",
+            "model": "Llama-3-Instruct-8B",
+            "price_usd_per_million_tokens": 0.15,
+            "benchmark_score_as_published": 1152.0,
+            "predicted_price_as_published": 0.20061338298536696
+          },
+          {
+            "release_date": "2024-05-10",
+            "model": "Gemini-1.5-Flash-2024-05",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 1227.0,
+            "predicted_price_as_published": 0.175041287923676
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-8B",
+            "price_usd_per_million_tokens": 0.1,
+            "benchmark_score_as_published": 1172.0,
+            "predicted_price_as_published": 0.11064912093592524
+          },
+          {
+            "release_date": "2024-10-03",
+            "model": "Gemini-1.5-Flash-8B",
+            "price_usd_per_million_tokens": 0.07,
+            "benchmark_score_as_published": 1211.0,
+            "predicted_price_as_published": 0.07081724342839756
+          }
+        ]
+      },
+      {
+        "benchmark": "LMSys Chatbot Arena ELO",
+        "threshold_model": "GPT-4-0314",
+        "score_range": [
+          1186.0,
+          null
+        ],
+        "points": [
+          {
+            "release_date": "2023-03-14",
+            "model": "GPT-4-0314",
+            "price_usd_per_million_tokens": 37.5,
+            "benchmark_score_as_published": 1186.0,
+            "predicted_price_as_published": 87.40141512040913
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0,
+            "benchmark_score_as_published": 1256.0,
+            "predicted_price_as_published": 5.282232254351241
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Sonnet",
+            "price_usd_per_million_tokens": 6.0,
+            "benchmark_score_as_published": 1201.0,
+            "predicted_price_as_published": 1.290909830017495
+          },
+          {
+            "release_date": "2024-04-18",
+            "model": "Llama-3-Instruct-70B",
+            "price_usd_per_million_tokens": 0.89,
+            "benchmark_score_as_published": 1206.0,
+            "predicted_price_as_published": 0.7576994800402861
+          },
+          {
+            "release_date": "2024-05-10",
+            "model": "Gemini-1.5-Flash-2024-05",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 1227.0,
+            "predicted_price_as_published": 0.5839405424874228
+          },
+          {
+            "release_date": "2024-10-03",
+            "model": "Gemini-1.5-Flash-8B",
+            "price_usd_per_million_tokens": 0.07,
+            "benchmark_score_as_published": 1211.0,
+            "predicted_price_as_published": 0.10365916183253746
+          }
+        ]
+      },
+      {
+        "benchmark": "LMSys Chatbot Arena ELO",
+        "threshold_model": "GPT-4 Turbo",
+        "score_range": [
+          1256.0,
+          null
+        ],
+        "points": [
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0,
+            "benchmark_score_as_published": 1256.0,
+            "predicted_price_as_published": 28.132355579734362
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5,
+            "benchmark_score_as_published": 1285.0,
+            "predicted_price_as_published": 1.62781451236301
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19,
+            "benchmark_score_as_published": 1260.0,
+            "predicted_price_as_published": 1.39998496609322
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26,
+            "benchmark_score_as_published": 1273.0,
+            "predicted_price_as_published": 0.6017647240512152
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13,
+            "benchmark_score_as_published": 1271.0,
+            "predicted_price_as_published": 0.21585008602903238
+          }
+        ]
+      },
+      {
+        "benchmark": "LMSys Chatbot Arena ELO",
+        "threshold_model": "GPT-4o-2024-05",
+        "score_range": [
+          1285.0,
+          null
+        ],
+        "points": [
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5,
+            "benchmark_score_as_published": 1285.0,
+            "predicted_price_as_published": 10.845292769015972
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38,
+            "benchmark_score_as_published": 1337.0,
+            "predicted_price_as_published": 3.2491012556323997
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19,
+            "benchmark_score_as_published": 1301.0,
+            "predicted_price_as_published": 1.621786031966235
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775,
+            "benchmark_score_as_published": 1318.0,
+            "predicted_price_as_published": 0.4337575032942908
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175,
+            "benchmark_score_as_published": 1358.0,
+            "predicted_price_as_published": 0.24251903470923378
+          }
+        ]
+      }
+    ],
+    "other_models_by_threshold": [
+      {
+        "benchmark": "MMLU",
+        "threshold_model": "GPT-3",
+        "score_range": [
+          43.9,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2022-11-30",
+            "model": "GPT-3.5",
+            "price_usd_per_million_tokens": 20.0
+          },
+          {
+            "release_date": "2023-03-14",
+            "model": "GPT-4-0314",
+            "price_usd_per_million_tokens": 37.5
+          },
+          {
+            "release_date": "2023-06-13",
+            "model": "GPT-3.5-Turbo-2023-06",
+            "price_usd_per_million_tokens": 3.25
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-3.5-Turbo-2023-11",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0
+          },
+          {
+            "release_date": "2023-12-01",
+            "model": "Llama 2-70B Chat",
+            "price_usd_per_million_tokens": 0.7625
+          },
+          {
+            "release_date": "2023-12-08",
+            "model": "Llama 2-13B",
+            "price_usd_per_million_tokens": 0.35
+          },
+          {
+            "release_date": "2024-01-25",
+            "model": "GPT-3.5-Turbo-2024-01",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Large-2024-02",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Small-2024-02",
+            "price_usd_per_million_tokens": 1.5
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Haiku",
+            "price_usd_per_million_tokens": 0.5
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Sonnet",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Opus",
+            "price_usd_per_million_tokens": 30.0
+          },
+          {
+            "release_date": "2024-04-14",
+            "model": "Llama 2-13B",
+            "price_usd_per_million_tokens": 0.22
+          },
+          {
+            "release_date": "2024-04-17",
+            "model": "Mistral-8x22",
+            "price_usd_per_million_tokens": 1.2
+          },
+          {
+            "release_date": "2024-04-18",
+            "model": "Llama-3-Instruct-70B",
+            "price_usd_per_million_tokens": 0.89
+          },
+          {
+            "release_date": "2024-04-18",
+            "model": "Llama-3-Instruct-8B",
+            "price_usd_per_million_tokens": 0.15
+          },
+          {
+            "release_date": "2024-05-10",
+            "model": "Gemini-1.5-Flash-2024-05",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-9B",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-27B",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "Mistral-NeMo",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-70B",
+            "price_usd_per_million_tokens": 0.72
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-07-24",
+            "model": "Mistral-Large-2-2024-07",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-08-12",
+            "model": "Claude 2",
+            "price_usd_per_million_tokens": 12.0
+          },
+          {
+            "release_date": "2024-08-12",
+            "model": "Gemini 1.0 Pro",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-08-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-09-11",
+            "model": "DeepSeek-Coder-V2 236B",
+            "price_usd_per_million_tokens": 0.175
+          },
+          {
+            "release_date": "2024-09-12",
+            "model": "Jamba 1.5-Large",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-09-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 4.375
+          },
+          {
+            "release_date": "2024-09-14",
+            "model": "Mistral 7B",
+            "price_usd_per_million_tokens": 0.25
+          },
+          {
+            "release_date": "2024-09-14",
+            "model": "Reka Core",
+            "price_usd_per_million_tokens": 4.0
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Haiku",
+            "price_usd_per_million_tokens": 1.6
+          },
+          {
+            "release_date": "2024-11-18",
+            "model": "Mistral-Large-2-2024-11",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "MMLU",
+        "threshold_model": "GPT-3.5",
+        "score_range": [
+          64.8,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-03-14",
+            "model": "GPT-4-0314",
+            "price_usd_per_million_tokens": 37.5
+          },
+          {
+            "release_date": "2023-06-13",
+            "model": "GPT-3.5-Turbo-2023-06",
+            "price_usd_per_million_tokens": 3.25
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0
+          },
+          {
+            "release_date": "2023-12-01",
+            "model": "Llama 2-70B Chat",
+            "price_usd_per_million_tokens": 0.7625
+          },
+          {
+            "release_date": "2024-01-25",
+            "model": "GPT-3.5-Turbo-2024-01",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Large-2024-02",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Small-2024-02",
+            "price_usd_per_million_tokens": 1.5
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Sonnet",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Opus",
+            "price_usd_per_million_tokens": 30.0
+          },
+          {
+            "release_date": "2024-04-17",
+            "model": "Mistral-8x22",
+            "price_usd_per_million_tokens": 1.2
+          },
+          {
+            "release_date": "2024-04-18",
+            "model": "Llama-3-Instruct-70B",
+            "price_usd_per_million_tokens": 0.89
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-9B",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-27B",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "Mistral-NeMo",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-70B",
+            "price_usd_per_million_tokens": 0.72
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-07-24",
+            "model": "Mistral-Large-2-2024-07",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-08-12",
+            "model": "Claude 2",
+            "price_usd_per_million_tokens": 12.0
+          },
+          {
+            "release_date": "2024-08-12",
+            "model": "Gemini 1.0 Pro",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-08-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-09-11",
+            "model": "DeepSeek-Coder-V2 236B",
+            "price_usd_per_million_tokens": 0.175
+          },
+          {
+            "release_date": "2024-09-12",
+            "model": "Jamba 1.5-Large",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-09-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 4.375
+          },
+          {
+            "release_date": "2024-09-14",
+            "model": "Reka Core",
+            "price_usd_per_million_tokens": 4.0
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Haiku",
+            "price_usd_per_million_tokens": 1.6
+          },
+          {
+            "release_date": "2024-11-18",
+            "model": "Mistral-Large-2-2024-11",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "MMLU",
+        "threshold_model": "GPT-3.5 Turbo",
+        "score_range": [
+          68.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-03-14",
+            "model": "GPT-4-0314",
+            "price_usd_per_million_tokens": 37.5
+          },
+          {
+            "release_date": "2023-06-13",
+            "model": "GPT-3.5-Turbo-2023-06",
+            "price_usd_per_million_tokens": 3.25
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0
+          },
+          {
+            "release_date": "2023-12-01",
+            "model": "Llama 2-70B Chat",
+            "price_usd_per_million_tokens": 0.7625
+          },
+          {
+            "release_date": "2024-01-25",
+            "model": "GPT-3.5-Turbo-2024-01",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Large-2024-02",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Small-2024-02",
+            "price_usd_per_million_tokens": 1.5
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Sonnet",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Opus",
+            "price_usd_per_million_tokens": 30.0
+          },
+          {
+            "release_date": "2024-04-17",
+            "model": "Mistral-8x22",
+            "price_usd_per_million_tokens": 1.2
+          },
+          {
+            "release_date": "2024-04-18",
+            "model": "Llama-3-Instruct-70B",
+            "price_usd_per_million_tokens": 0.89
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-9B",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-27B",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-70B",
+            "price_usd_per_million_tokens": 0.72
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-07-24",
+            "model": "Mistral-Large-2-2024-07",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-08-12",
+            "model": "Claude 2",
+            "price_usd_per_million_tokens": 12.0
+          },
+          {
+            "release_date": "2024-08-12",
+            "model": "Gemini 1.0 Pro",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-08-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-09-11",
+            "model": "DeepSeek-Coder-V2 236B",
+            "price_usd_per_million_tokens": 0.175
+          },
+          {
+            "release_date": "2024-09-12",
+            "model": "Jamba 1.5-Large",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-09-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 4.375
+          },
+          {
+            "release_date": "2024-09-14",
+            "model": "Reka Core",
+            "price_usd_per_million_tokens": 4.0
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Haiku",
+            "price_usd_per_million_tokens": 1.6
+          },
+          {
+            "release_date": "2024-11-18",
+            "model": "Mistral-Large-2-2024-11",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "MMLU",
+        "threshold_model": "GPT-4-0314",
+        "score_range": [
+          86.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          }
+        ]
+      },
+      {
+        "benchmark": "MMLU",
+        "threshold_model": "GPT-4 Turbo",
+        "score_range": [
+          87.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          }
+        ]
+      },
+      {
+        "benchmark": "GPQA Diamond",
+        "threshold_model": "GPT-4-0314",
+        "score_range": [
+          33.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-01-25",
+            "model": "GPT-4-0125",
+            "price_usd_per_million_tokens": 15.0
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Sonnet",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Opus",
+            "price_usd_per_million_tokens": 30.0
+          },
+          {
+            "release_date": "2024-04-17",
+            "model": "Mistral-8x22",
+            "price_usd_per_million_tokens": 1.2
+          },
+          {
+            "release_date": "2024-04-18",
+            "model": "Llama-3-Instruct-70B",
+            "price_usd_per_million_tokens": 0.89
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-27B",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "Mistral-NeMo",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-70B",
+            "price_usd_per_million_tokens": 0.72
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-07-24",
+            "model": "Mistral-Large-2-2024-07",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-08-12",
+            "model": "Claude 2",
+            "price_usd_per_million_tokens": 12.0
+          },
+          {
+            "release_date": "2024-08-12",
+            "model": "Gemini 1.0 Pro",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-08-12",
+            "model": "Claude 2.1",
+            "price_usd_per_million_tokens": 12.0
+          },
+          {
+            "release_date": "2024-08-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-09-12",
+            "model": "Jamba 1.5-Large",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-09-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 4.375
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Haiku",
+            "price_usd_per_million_tokens": 1.6
+          },
+          {
+            "release_date": "2024-11-18",
+            "model": "Mistral-Large-2-2024-11",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "GPQA Diamond",
+        "threshold_model": "GPT-4 Turbo",
+        "score_range": [
+          50.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Opus",
+            "price_usd_per_million_tokens": 30.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "GPQA Diamond",
+        "threshold_model": "GPT-4o-2024-05",
+        "score_range": [
+          53.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "GPQA Diamond",
+        "threshold_model": "Claude-3.5-Sonnet-2024-06",
+        "score_range": [
+          56.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH-500",
+        "threshold_model": "GPT-3.5-Turbo-2023-06",
+        "score_range": [
+          44.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0
+          },
+          {
+            "release_date": "2024-01-25",
+            "model": "GPT-3.5-Turbo-2024-01",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Large-2024-02",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Small-2024-02",
+            "price_usd_per_million_tokens": 1.5
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Opus",
+            "price_usd_per_million_tokens": 30.0
+          },
+          {
+            "release_date": "2024-04-17",
+            "model": "Mistral-8x22",
+            "price_usd_per_million_tokens": 1.2
+          },
+          {
+            "release_date": "2024-04-18",
+            "model": "Llama-3-Instruct-70B",
+            "price_usd_per_million_tokens": 0.89
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-9B",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-27B",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "Mistral-NeMo",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-70B",
+            "price_usd_per_million_tokens": 0.72
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-07-24",
+            "model": "Mistral-Large-2-2024-07",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-09-11",
+            "model": "DeepSeek-Coder-V2 236B",
+            "price_usd_per_million_tokens": 0.175
+          },
+          {
+            "release_date": "2024-09-12",
+            "model": "Jamba 1.5-Large",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-09-14",
+            "model": "Reka Core",
+            "price_usd_per_million_tokens": 4.0
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Haiku",
+            "price_usd_per_million_tokens": 1.6
+          },
+          {
+            "release_date": "2024-11-18",
+            "model": "Mistral-Large-2-2024-11",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH-500",
+        "threshold_model": "GPT-4 Turbo",
+        "score_range": [
+          74.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH-500",
+        "threshold_model": "GPT-4o-2024-05",
+        "score_range": [
+          79.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH 5",
+        "threshold_model": "GPT-4-0613",
+        "score_range": [
+          23.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-01-25",
+            "model": "GPT-4-0125",
+            "price_usd_per_million_tokens": 15.0
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Opus",
+            "price_usd_per_million_tokens": 30.0
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-27B",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-70B",
+            "price_usd_per_million_tokens": 0.72
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-07-24",
+            "model": "Mistral-Large-2-2024-07",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH 5",
+        "threshold_model": "GPT-4 Turbo",
+        "score_range": [
+          36.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-70B",
+            "price_usd_per_million_tokens": 0.72
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-07-24",
+            "model": "Mistral-Large-2-2024-07",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "MATH 5",
+        "threshold_model": "GPT-4o-2024-05",
+        "score_range": [
+          48.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "HumanEval",
+        "threshold_model": "GPT-4-0314",
+        "score_range": [
+          67.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0
+          },
+          {
+            "release_date": "2024-01-25",
+            "model": "GPT-3.5-Turbo-2024-01",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Large-2024-02",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Small-2024-02",
+            "price_usd_per_million_tokens": 1.5
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Sonnet",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Opus",
+            "price_usd_per_million_tokens": 30.0
+          },
+          {
+            "release_date": "2024-04-17",
+            "model": "Mistral-8x22",
+            "price_usd_per_million_tokens": 1.2
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-70B",
+            "price_usd_per_million_tokens": 0.72
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-07-24",
+            "model": "Mistral-Large-2-2024-07",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-09-11",
+            "model": "DeepSeek-Coder-V2 236B",
+            "price_usd_per_million_tokens": 0.175
+          },
+          {
+            "release_date": "2024-09-14",
+            "model": "Reka Core",
+            "price_usd_per_million_tokens": 4.0
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Haiku",
+            "price_usd_per_million_tokens": 1.6
+          },
+          {
+            "release_date": "2024-11-18",
+            "model": "Mistral-Large-2-2024-11",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "HumanEval",
+        "threshold_model": "GPT-3.5-Turbo-2023-06",
+        "score_range": [
+          71.0,
+          100
+        ],
+        "points": [
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0
+          },
+          {
+            "release_date": "2024-01-25",
+            "model": "GPT-3.5-Turbo-2024-01",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Small-2024-02",
+            "price_usd_per_million_tokens": 1.5
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Sonnet",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Opus",
+            "price_usd_per_million_tokens": 30.0
+          },
+          {
+            "release_date": "2024-04-17",
+            "model": "Mistral-8x22",
+            "price_usd_per_million_tokens": 1.2
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-70B",
+            "price_usd_per_million_tokens": 0.72
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-07-24",
+            "model": "Mistral-Large-2-2024-07",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-09-11",
+            "model": "DeepSeek-Coder-V2 236B",
+            "price_usd_per_million_tokens": 0.175
+          },
+          {
+            "release_date": "2024-09-14",
+            "model": "Reka Core",
+            "price_usd_per_million_tokens": 4.0
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Haiku",
+            "price_usd_per_million_tokens": 1.6
+          },
+          {
+            "release_date": "2024-11-18",
+            "model": "Mistral-Large-2-2024-11",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "LMSys Chatbot Arena ELO",
+        "threshold_model": "GPT-3.5 Turbo",
+        "score_range": [
+          1106.0,
+          null
+        ],
+        "points": [
+          {
+            "release_date": "2023-03-14",
+            "model": "GPT-4-0314",
+            "price_usd_per_million_tokens": 37.5
+          },
+          {
+            "release_date": "2023-06-13",
+            "model": "GPT-4-0613",
+            "price_usd_per_million_tokens": 37.5
+          },
+          {
+            "release_date": "2023-06-13",
+            "model": "GPT-3.5-Turbo-2023-06",
+            "price_usd_per_million_tokens": 3.25
+          },
+          {
+            "release_date": "2023-11-06",
+            "model": "GPT-4 Turbo",
+            "price_usd_per_million_tokens": 15.0
+          },
+          {
+            "release_date": "2024-01-25",
+            "model": "GPT-4-0125",
+            "price_usd_per_million_tokens": 15.0
+          },
+          {
+            "release_date": "2024-01-25",
+            "model": "GPT-3.5-Turbo-2024-01",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-02-26",
+            "model": "Mistral-Large-2024-02",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Sonnet",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Opus",
+            "price_usd_per_million_tokens": 30.0
+          },
+          {
+            "release_date": "2024-04-17",
+            "model": "Mistral-8x22",
+            "price_usd_per_million_tokens": 1.2
+          },
+          {
+            "release_date": "2024-04-18",
+            "model": "Llama-3-Instruct-70B",
+            "price_usd_per_million_tokens": 0.89
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-9B",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-27B",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-70B",
+            "price_usd_per_million_tokens": 0.72
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-07-24",
+            "model": "Mistral-Large-2-2024-07",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-08-12",
+            "model": "Gemini 1.0 Pro",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-08-13",
+            "model": "Command R",
+            "price_usd_per_million_tokens": 0.75
+          },
+          {
+            "release_date": "2024-08-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-09-11",
+            "model": "DeepSeek-Coder-V2 236B",
+            "price_usd_per_million_tokens": 0.175
+          },
+          {
+            "release_date": "2024-09-12",
+            "model": "Jamba 1.5-Large",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-09-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 4.375
+          },
+          {
+            "release_date": "2024-09-14",
+            "model": "Reka Core",
+            "price_usd_per_million_tokens": 4.0
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Haiku",
+            "price_usd_per_million_tokens": 1.6
+          },
+          {
+            "release_date": "2024-11-18",
+            "model": "Mistral-Large-2-2024-11",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "LMSys Chatbot Arena ELO",
+        "threshold_model": "GPT-4-0314",
+        "score_range": [
+          1186.0,
+          null
+        ],
+        "points": [
+          {
+            "release_date": "2024-01-25",
+            "model": "GPT-4-0125",
+            "price_usd_per_million_tokens": 15.0
+          },
+          {
+            "release_date": "2024-03-04",
+            "model": "Claude-3-Opus",
+            "price_usd_per_million_tokens": 30.0
+          },
+          {
+            "release_date": "2024-05-13",
+            "model": "GPT-4o-2024-05",
+            "price_usd_per_million_tokens": 7.5
+          },
+          {
+            "release_date": "2024-05-23",
+            "model": "Gemini-1.5-Pro-2024-05",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-9B",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-06-24",
+            "model": "Gemma-2-27B",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-18",
+            "model": "GPT-4o-mini",
+            "price_usd_per_million_tokens": 0.26
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-70B",
+            "price_usd_per_million_tokens": 0.72
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-07-24",
+            "model": "Mistral-Large-2-2024-07",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-08-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-09-12",
+            "model": "Jamba 1.5-Large",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-09-13",
+            "model": "Command R+",
+            "price_usd_per_million_tokens": 4.375
+          },
+          {
+            "release_date": "2024-09-14",
+            "model": "Reka Core",
+            "price_usd_per_million_tokens": 4.0
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Flash-2024-09",
+            "price_usd_per_million_tokens": 0.13
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Haiku",
+            "price_usd_per_million_tokens": 1.6
+          },
+          {
+            "release_date": "2024-11-18",
+            "model": "Mistral-Large-2-2024-11",
+            "price_usd_per_million_tokens": 3.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-13",
+            "model": "Phi 4",
+            "price_usd_per_million_tokens": 0.1225
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-01-30",
+            "model": "Mistral Small 3",
+            "price_usd_per_million_tokens": 0.475
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "LMSys Chatbot Arena ELO",
+        "threshold_model": "GPT-4 Turbo",
+        "score_range": [
+          1256.0,
+          null
+        ],
+        "points": [
+          {
+            "release_date": "2024-06-20",
+            "model": "Claude-3.5-Sonnet-2024-06",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-07-23",
+            "model": "Llama-3.1-Instruct-405B",
+            "price_usd_per_million_tokens": 3.5
+          },
+          {
+            "release_date": "2024-08-06",
+            "model": "GPT-4o-2024-08",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-09-24",
+            "model": "Gemini-1.5-Pro-2024-09",
+            "price_usd_per_million_tokens": 2.19
+          },
+          {
+            "release_date": "2024-10-22",
+            "model": "Claude-3.5-Sonnet-2024-10",
+            "price_usd_per_million_tokens": 6.0
+          },
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          },
+          {
+            "release_date": "2024-12-26",
+            "model": "DeepSeek-V3",
+            "price_usd_per_million_tokens": 0.4775
+          },
+          {
+            "release_date": "2025-02-05",
+            "model": "Gemini 2.0 Flash",
+            "price_usd_per_million_tokens": 0.175
+          }
+        ]
+      },
+      {
+        "benchmark": "LMSys Chatbot Arena ELO",
+        "threshold_model": "GPT-4o-2024-05",
+        "score_range": [
+          1285.0,
+          null
+        ],
+        "points": [
+          {
+            "release_date": "2024-11-20",
+            "model": "GPT-4o-2024-11",
+            "price_usd_per_million_tokens": 4.38
+          }
+        ]
+      }
+    ]
+  },
+  "comparison_estimates": [
+    {
+      "study": "Gundlach et al., The Price of Progress",
+      "revision_date": "2026-03-23",
+      "url": "https://arxiv.org/abs/2511.23455v2",
+      "annual_decline_factor_range": [
+        5,
+        10
+      ],
+      "metric": "Cost at fixed benchmark performance across frontier models in knowledge, reasoning, math and software engineering."
+    },
+    {
+      "study": "Epoch AI 2025",
+      "url": "https://epoch.ai/data-insights/llm-inference-price-trends",
+      "annual_decline_factor": 40,
+      "metric": "Price per million tokens at or above GPT-4-0314 performance on GPQA Diamond (33% accuracy).",
+      "annual_decline_range_across_milestones": [
+        9,
+        900
+      ]
+    }
+  ],
+  "visual_references": {
+    "epoch-2026-figure-1.svg": "https://raw.githubusercontent.com/droodman/inference-cost/main/output/slides/Figure%201.svg",
+    "epoch-2026-figure-2.svg": "https://raw.githubusercontent.com/droodman/inference-cost/main/output/slides/Figure%202.svg",
+    "epoch-2025-price-trends.png": "https://epoch.ai/assets/images/data-insights/llm-inference-price-trends/llm-inference-price-trends.png",
+    "epoch-2025-gpqa.png": "https://epoch.ai/assets/images/data-insights/llm-inference-price-trends/llm-inference-price-trends-GPQA.png"
+  }
+}

@@ -1,0 +1,376 @@
+{
+  "publisher": "Artificial Analysis",
+  "retrieved_date": "2026-11-27",
+  "trends_url": "https://artificialanalysis.ai/trends",
+  "progress_index_methodology_url": "https://artificialanalysis.ai/methodology/progress-index",
+  "performance_methodology_url": "https://artificialanalysis.ai/methodology",
+  "output_speed": {
+    "url": "https://artificialanalysis.ai/trends#language-model-output-speed-by-progress-index-threshold-over-time-chart",
+    "unit": "output tokens per second including time to first token",
+    "record_direction": "maximum",
+    "rendering": "step-after",
+    "series": [
+      {
+        "minimum_progress_index_v1": 260,
+        "chart_color": "#4cc35f",
+        "fold_improvement": 5.394595279681628,
+        "points": [
+          {
+            "release_date": "2025-07-10",
+            "value": 72.5904933836078
+          },
+          {
+            "release_date": "2025-08-07",
+            "value": 82.3166776994005
+          },
+          {
+            "release_date": "2025-09-23",
+            "value": 119.874891287466
+          },
+          {
+            "release_date": "2025-12-17",
+            "value": 194.463910785551
+          },
+          {
+            "release_date": "2026-07-09",
+            "value": 219.918869852435
+          },
+          {
+            "release_date": "2026-07-21",
+            "value": 308.300806732206
+          },
+          {
+            "release_date": "2026-09-03",
+            "value": 318.731666323318
+          },
+          {
+            "release_date": "2026-10-15",
+            "value": 355.549548889865
+          },
+          {
+            "release_date": "2026-10-16",
+            "value": 391.596332956971
+          }
+        ]
+      },
+      {
+        "minimum_progress_index_v1": 280,
+        "chart_color": "#ed1372",
+        "fold_improvement": 5.993529012520118,
+        "points": [
+          {
+            "release_date": "2025-11-24",
+            "value": 65.3365207941682
+          },
+          {
+            "release_date": "2025-12-11",
+            "value": 75.0239820521014
+          },
+          {
+            "release_date": "2025-12-17",
+            "value": 194.463910785551
+          },
+          {
+            "release_date": "2026-07-09",
+            "value": 219.918869852435
+          },
+          {
+            "release_date": "2026-09-02",
+            "value": 259.476895025502
+          },
+          {
+            "release_date": "2026-09-03",
+            "value": 318.731666323318
+          },
+          {
+            "release_date": "2026-10-15",
+            "value": 355.549548889865
+          },
+          {
+            "release_date": "2026-10-16",
+            "value": 391.596332956971
+          }
+        ]
+      },
+      {
+        "minimum_progress_index_v1": 300,
+        "chart_color": "#a78bfa",
+        "fold_improvement": 4.313249603339241,
+        "points": [
+          {
+            "release_date": "2026-02-05",
+            "value": 89.6249520014241
+          },
+          {
+            "release_date": "2026-05-19",
+            "value": 175.04330006494
+          },
+          {
+            "release_date": "2026-07-09",
+            "value": 219.918869852435
+          },
+          {
+            "release_date": "2026-09-02",
+            "value": 259.476895025502
+          },
+          {
+            "release_date": "2026-11-09",
+            "value": 386.574788669441
+          }
+        ]
+      },
+      {
+        "minimum_progress_index_v1": 320,
+        "chart_color": "#7c70dd",
+        "fold_improvement": 5.490657437401508,
+        "points": [
+          {
+            "release_date": "2026-04-23",
+            "value": 70.4059200699999
+          },
+          {
+            "release_date": "2026-06-09",
+            "value": 88.7427377915943
+          },
+          {
+            "release_date": "2026-07-09",
+            "value": 109.842684920123
+          },
+          {
+            "release_date": "2026-09-10",
+            "value": 227.228407549207
+          },
+          {
+            "release_date": "2026-10-07",
+            "value": 258.246959496758
+          },
+          {
+            "release_date": "2026-11-09",
+            "value": 386.574788669441
+          }
+        ]
+      },
+      {
+        "minimum_progress_index_v1": 340,
+        "chart_color": "#1e1b4b",
+        "fold_improvement": 2.057135784653106,
+        "points": [
+          {
+            "release_date": "2026-09-01",
+            "value": 88.9828841427279
+          },
+          {
+            "release_date": "2026-09-22",
+            "value": 117.241459935062
+          },
+          {
+            "release_date": "2026-09-28",
+            "value": 153.622450863029
+          },
+          {
+            "release_date": "2026-11-12",
+            "value": 183.049875191647
+          }
+        ]
+      }
+    ]
+  },
+  "time_per_task": {
+    "url": "https://artificialanalysis.ai/trends#language-model-time-per-task-by-progress-index-threshold-over-time-chart",
+    "unit": "minutes per Artificial Analysis Intelligence Index task",
+    "record_direction": "minimum",
+    "rendering": "step-after",
+    "series": [
+      {
+        "minimum_progress_index_v1": 260,
+        "chart_color": "#4cc35f",
+        "fold_improvement": 25.640461440577788,
+        "points": [
+          {
+            "release_date": "2026-06-01",
+            "value": 13.378170938947381
+          },
+          {
+            "release_date": "2026-06-04",
+            "value": 4.444928773310859
+          },
+          {
+            "release_date": "2026-07-21",
+            "value": 1.638047948506021
+          },
+          {
+            "release_date": "2026-09-22",
+            "value": 0.521760147333991
+          }
+        ]
+      },
+      {
+        "minimum_progress_index_v1": 280,
+        "chart_color": "#ed1372",
+        "fold_improvement": 10.5524695378068,
+        "points": [
+          {
+            "release_date": "2026-06-01",
+            "value": 13.378170938947381
+          },
+          {
+            "release_date": "2026-07-09",
+            "value": 10.54737190441824
+          },
+          {
+            "release_date": "2026-07-15",
+            "value": 8.630792792643724
+          },
+          {
+            "release_date": "2026-07-30",
+            "value": 6.324412017855914
+          },
+          {
+            "release_date": "2026-09-03",
+            "value": 3.3051578132364283
+          },
+          {
+            "release_date": "2026-09-22",
+            "value": 2.852285618971888
+          },
+          {
+            "release_date": "2026-09-28",
+            "value": 2.5613848712778036
+          },
+          {
+            "release_date": "2026-09-29",
+            "value": 2.1393846806300276
+          },
+          {
+            "release_date": "2026-10-07",
+            "value": 2.1166296445642128
+          },
+          {
+            "release_date": "2026-10-16",
+            "value": 1.457375769828791
+          },
+          {
+            "release_date": "2026-10-26",
+            "value": 1.2677763144462835
+          }
+        ]
+      },
+      {
+        "minimum_progress_index_v1": 300,
+        "chart_color": "#a78bfa",
+        "fold_improvement": 8.31958428646376,
+        "points": [
+          {
+            "release_date": "2026-07-09",
+            "value": 10.54737190441824
+          },
+          {
+            "release_date": "2026-09-01",
+            "value": 7.171240119917981
+          },
+          {
+            "release_date": "2026-09-03",
+            "value": 3.3051578132364283
+          },
+          {
+            "release_date": "2026-09-22",
+            "value": 2.902344886379872
+          },
+          {
+            "release_date": "2026-09-28",
+            "value": 2.5613848712778036
+          },
+          {
+            "release_date": "2026-09-29",
+            "value": 2.1393846806300276
+          },
+          {
+            "release_date": "2026-10-26",
+            "value": 1.2677763144462835
+          }
+        ]
+      },
+      {
+        "minimum_progress_index_v1": 320,
+        "chart_color": "#7c70dd",
+        "fold_improvement": 6.564876595197643,
+        "points": [
+          {
+            "release_date": "2026-07-09",
+            "value": 11.911464447539254
+          },
+          {
+            "release_date": "2026-09-01",
+            "value": 7.171240119917981
+          },
+          {
+            "release_date": "2026-09-03",
+            "value": 3.3051578132364283
+          },
+          {
+            "release_date": "2026-09-22",
+            "value": 2.902344886379872
+          },
+          {
+            "release_date": "2026-09-29",
+            "value": 2.1393846806300276
+          },
+          {
+            "release_date": "2026-11-17",
+            "value": 1.81442320732316
+          }
+        ]
+      },
+      {
+        "minimum_progress_index_v1": 340,
+        "chart_color": "#1e1b4b",
+        "fold_improvement": 4.665293144029923,
+        "points": [
+          {
+            "release_date": "2026-09-01",
+            "value": 18.682541524716704
+          },
+          {
+            "release_date": "2026-09-03",
+            "value": 6.537146934515344
+          },
+          {
+            "release_date": "2026-11-09",
+            "value": 5.343965740626235
+          },
+          {
+            "release_date": "2026-11-17",
+            "value": 4.004580408548251
+          }
+        ]
+      }
+    ]
+  },
+  "visual_references": {
+    "aa-output-speed.png": "https://artificialanalysis.ai/trends#language-model-output-speed-by-progress-index-threshold-over-time-chart",
+    "aa-time-per-task.png": "https://artificialanalysis.ai/trends#language-model-time-per-task-by-progress-index-threshold-over-time-chart",
+    "aa-2025-q2-speed-report.png": "https://artificialanalysiscdn.com/public-reports/state-of-ai-2025-q2-highlights-artificial-analysis.pdf#page=19"
+  },
+  "historical_reference": {
+    "publisher": "Artificial Analysis",
+    "title": "State of AI Q2 2025 Highlights",
+    "url": "https://artificialanalysiscdn.com/public-reports/state-of-ai-2025-q2-highlights-artificial-analysis.pdf#page=19",
+    "page": 19,
+    "chart": "Language Model Output Speed by Intelligence, Over Time",
+    "scale": "Artificial Analysis Intelligence Index v2",
+    "coverage": "2022–2025 model releases, including March 2023 and later",
+    "notes": "Legacy, non-exhaustive chart. Numeric point labels or an exact point table were not published on this page. The older Intelligence Index groups and earlier measurement method differ from the live Progress Index threshold chart."
+  },
+  "other_source_checked": {
+    "url": "https://www.dwarkesh.com/p/rsi",
+    "publication_date": "2026-11-13",
+    "notes": "Gives an approximate 60 tokens/s frontier-model example and model-versus-human comparisons. It contains no measured inference-speed time series."
+  },
+  "notes": [
+    "Live charts are rendered by JavaScript (Recharts). The PNGs are the publisher’s browser-generated Download chart as image exports. The separate CSV export is gated behind Artificial Analysis Pro.",
+    "Points are the exact coordinates supplied to the publicly rendered chart series, extracted from the client-side chart props. No plot digitization or interpolation was used.",
+    "Lines are running best records among model effort variants meeting a minimum capability threshold. Dates are model release dates. Current endpoint benchmarking and launch-date speed measurements can differ.",
+    "The output-speed chart covers model releases from July 2025 to November 2026. The time-per-task chart covers June to November 2026. The older PDF predates the current benchmark scale and should be shown as a separate reference.",
+    "Time per task is a benchmark-weighted estimate based on output token use and end-to-end endpoint speed, at the model’s own endpoint or median across providers. Separate overheads can affect real workflows."
+  ]
+}
