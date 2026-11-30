@@ -181,7 +181,7 @@ def build_epoch_linear_svg():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--scale", choices=("log", "linear"), default="log",
+    ap.add_argument("--scale", choices=("linear", "log"), default="linear",
                     help="Which version to write to assets/diagrams/chart-epoch-price.svg")
     ap.add_argument("--also-alt", type=Path, default=None,
                     help="Optional path to write the alternate scale SVG for comparison")
