@@ -62,7 +62,7 @@ const CHOICES = [
   { key: 'align', label: 'Align', options: [['left', 'Left'], ['center', 'Center'], ['right', 'Right']] },
   { key: 'valign', label: 'Vertical', options: [['top', 'Top'], ['center', 'Middle'], ['bottom', 'Bottom']] },
   { key: 'mediaFit', label: 'Fit', options: [['contain', 'Contain'], ['cover', 'Cover']] },
-  { key: 'markShape', label: 'Star mark', options: SHAPE_OPTIONS, toggle: true },
+  { key: 'markShape', label: 'Star mark', options: SHAPE_OPTIONS, toggle: true, fit: true },
 ];
 
 const MEDIA_TYPES = /\.(png|jpe?g|gif|webp|svg|mp4|webm|mov|m4v)(\?|#|$)/i;
@@ -411,12 +411,12 @@ export class Inspector {
       this.sliders[key] = { input, value, reset, row, unit };
       rows.push(row);
     }
-    for (const { key, label, options, font, toggle } of CHOICES) {
+    for (const { key, label, options, font, toggle, fit } of CHOICES) {
       const group = h('div', {
-        class: `segmented tweak-choice${font ? ' tweak-font' : ''}`,
+        class: `segmented tweak-choice${font ? ' tweak-font' : ''}${fit ? ' tweak-fit' : ''}`,
         role: 'radiogroup',
         'aria-label': label,
-        style: `grid-template-columns: repeat(${options.length}, 1fr)`,
+        style: fit ? undefined : `grid-template-columns: repeat(${options.length}, minmax(0, 1fr))`,
       },
         options.map(([value, text]) => h('button', {
           type: 'button', role: 'radio', 'data-value': value,

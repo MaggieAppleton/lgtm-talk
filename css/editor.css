@@ -595,10 +595,12 @@ button { cursor: pointer; }
 .tweak-rows { display: flex; flex-direction: column; gap: 6px; }
 .tweak-row { display: grid; grid-template-columns: 68px minmax(0, 1fr) 44px 20px; align-items: center; gap: 8px; min-height: 28px; }
 .tweak-row > label, .tweak-row > .label { color: var(--muted); font-weight: 500; white-space: nowrap; }
-.tweak-row > .segmented { grid-column: 2 / -1; }
+.tweak-row > .segmented { grid-column: 2 / -1; min-width: 0; }
 .tweak-row > .swatches { grid-column: 2 / -1; gap: 6px; }
 .tweak-row .swatch { width: 20px; height: 20px; flex: none; }
-.tweak-font button { padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tweak-choice button { min-width: 0; padding: 0 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tweak-choice.tweak-fit { display: flex; }
+.tweak-choice.tweak-fit button { flex: 1 1 auto; }
 .tweak-font button[data-value="allo"] { font-family: "Allo", Inter, sans-serif; }
 .tweak-font button[data-value="lyon"] { font-family: "Lyon Text", Georgia, serif; font-weight: 400; }
 .tweak-font button[data-value="family"] { font-family: "Test Family", Georgia, serif; font-weight: 400; }
