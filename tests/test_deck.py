@@ -1236,6 +1236,14 @@ class AnimateTests(unittest.TestCase):
     def deck(self, slides):
         return {"version": 2, "title": "T", "slides": slides}
 
+    def test_rise_fragments_fade_up_in_deck_motion_and_respect_reduced_motion(self):
+        css = (ROOT / "css" / "slides.css").read_text()
+        rule = css[css.index(".reveal .fragment.rise {"):].split("}", 1)[0]
+        self.assertIn("0.75s cubic-bezier(0.22, 1, 0.36, 1)", rule)
+        self.assertIn("translateY(", rule)
+        reduced = css[css.index(".reveal .fragment.rise {"):]
+        self.assertRegex(reduced, r"prefers-reduced-motion: reduce\)\s*\{\s*\.reveal \.fragment\.rise \{ transform: none")
+
     def test_animate_field_is_validated(self):
         for good in [True, False, "scout", "stage-1", "a" * 40, "Scout vs. ostrich"]:
             with self.subTest(good=good):

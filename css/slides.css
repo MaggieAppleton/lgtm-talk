@@ -675,6 +675,20 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
   .reveal .carousel-track, .reveal .carousel-item, .reveal .carousel-caption { transition: none; }
 }
 
+/* --- Rise (one-by-one reveals) -----------------------------------------------------------------------------------
+   class="fragment rise" on any element in an inline scene: it waits hidden (its space kept, so nothing shifts) and
+   fades up into place on the next arrow press, in the deck's motion. Outside Reveal (the editor) it is just visible. */
+.reveal .fragment.rise {
+  transform: translateY(16px);
+  transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0s linear 0.75s;
+}
+.reveal .fragment.rise.visible { transform: none; transition-delay: 0s; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal .fragment.rise { transform: none; transition: opacity 0.2s linear, visibility 0s linear 0.2s; }
+  .reveal .fragment.rise.visible { transition-delay: 0s; }
+}
+
 /* --- Dividers ----------------------------------------------------------------------------------------------------
    One balanced layout for every section divider. The title block sits above the optical centre (more room below
    than above), at one size and a balanced measure, so short and long titles land in the same place. An authored
