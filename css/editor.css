@@ -779,3 +779,32 @@ button { cursor: pointer; }
   .card, .drop-slot, .card-surface, .banner, .toast, [data-tip]::after, .disclosure-panel, .disclosure-trigger .icon { transition-property: opacity, color, background-color, box-shadow !important; }
   .card.dragging .card-surface { transform: none; }
 }
+
+/* Comment markers (js/annotation-pins.js): inside each card, so they pan and zoom with it,
+   and sized against --z so they stay the same on screen at any zoom. */
+.is-annotating .card .slides section,
+.is-annotating .card .slides section video,
+.is-annotating .card .slides section img,
+.is-annotating .card .slides section .diagram-svg > svg { pointer-events: auto; }
+.note-pins { position: absolute; inset: 0; pointer-events: none; z-index: 3; }
+.note-pin {
+  position: absolute; width: calc(22px / var(--z)); height: calc(22px / var(--z));
+  transform: translate(-50%, -50%); pointer-events: auto;
+  display: grid; place-items: center; padding: 0;
+  border: 0; border-radius: 50%;
+  background: var(--accent); color: #fff;
+  font: 600 calc(11px / var(--z)) / 1 Inter, system-ui, sans-serif;
+  box-shadow: 0 calc(1px / var(--z)) calc(4px / var(--z)) rgba(22, 24, 29, 0.25);
+  cursor: pointer;
+}
+.note-pin:hover { background: #1f5cb8; }
+.note-popover {
+  position: fixed; z-index: var(--z-toast); width: 260px; padding: 8px;
+  background: var(--chrome); border-radius: 8px; box-shadow: var(--shadow-6);
+}
+.note-popover textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; padding: 6px 8px;
+  border: 1px solid var(--line-strong); border-radius: 6px; font: inherit; color: var(--text); background: #fff;
+}
+.note-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+.note-actions .link-btn { color: var(--danger); }

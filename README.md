@@ -38,13 +38,13 @@ The two stay in step over a `BroadcastChannel` (`js/present-sync.js`); either ca
 
 The editor has an [Agentation](https://agentation.com) toolbar (bottom right). It never loads in `present.html`, the speaker view or `index.html`.
 
-1. Open a slide up close, then press ⌘⇧F (or click the toolbar icon) to start annotating. While it's on, clicks pick elements instead of selecting or dragging them.
-2. Click an element (a title, image, caption or chart), type the change and press Enter. Click a numbered marker to edit or delete a comment.
+1. Press ⌘⇧F (or click the toolbar icon) to start annotating, on the overview or up close. While it's on, clicks pick elements on a slide instead of selecting or dragging them; clicks off every slide are ignored.
+2. Click an element (a title, image, caption or chart), type the change and press Enter. Its numbered marker sits on that element inside the slide, so it moves with the slide as you pan, zoom or reorder. Click a marker to edit or delete the comment.
 3. Press ⌘⇧F again to go back to editing.
 
-Each comment saves straight to `annotations.json` (gitignored) with its `slideId`, `slideNumber`, `slideTitle`, `box` (title, sub, body, media…), `slot` for diagram parts, the element and the comment. An agent reads the file, or `GET http://127.0.0.1:8766/api/annotations`, and removes one it has finished with `DELETE /api/annotations/<id>` (or `DELETE /api/annotations` for all, with header `Origin: http://127.0.0.1:8766`). The toolbar keeps its markers until you clear them.
+Each comment saves straight to `annotations.json` (gitignored) with its `slideId`, `slideNumber`, `slideTitle`, `box` (title, sub, body, media…), `slot` for diagram parts, `anchor` (where on the element and the slide, as fractions), the element and the comment. `slideNumber` and `slideTitle` are as they were when the comment was made; `slideId` is the one to trust. An agent reads the file, or `GET http://127.0.0.1:8766/api/annotations`, and removes one it has finished with `DELETE /api/annotations/<id>` (or `DELETE /api/annotations` for all, with header `Origin: http://127.0.0.1:8766`). Markers come from `annotations.json`, so they stay until a comment is deleted there or from its marker.
 
-The toolbar is a prebuilt bundle, `vendor/agentation/agentation.js`, built from `scripts/agentation/entry.js`. Rebuild with `npm ci --ignore-scripts && npm run build:agentation`.
+Agentation's own markers are hidden: they sit in viewport space and can't follow the canvas transform. The slide markers are drawn by `js/annotation-pins.js`. The toolbar is a prebuilt bundle, `vendor/agentation/agentation.js`, built from `scripts/agentation/entry.js`. Rebuild with `npm ci --ignore-scripts && npm run build:agentation`.
 
 ## Files
 
