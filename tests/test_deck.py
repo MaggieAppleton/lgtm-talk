@@ -1400,6 +1400,23 @@ class HttpTests(unittest.TestCase):
         self.assertEqual(self.request("POST", "/api/assets", b"bad",
                                      {"X-Filename": "bad.html"})[0], 400)
 
+    def test_annotations_upsert_delete_and_stay_private(self):
+        self.assertEqual(json.loads(self.request("GET", "/api/annotations")[1]), {"annotations": []})
+        note = {"id": "a1", "comment": "Too big", "slideId": "one", "box": "title"}
+        status, raw = self.request("POST", "/api/annotations", json.dumps({"annotations": [note]}))
+        self.assertEqual(status, 200)
+        edited = dict(note, comment="Smaller title")
+        self.request("POST", "/api/annotations", json.dumps({"annotations": [edited, {"id": "a2", "comment": "x"}]}))
+        saved = json.loads((self.root / "annotations.json").read_text())["annotations"]
+        self.assertEqual([a["id"] for a in saved], ["a1", "a2"])
+        self.assertEqual(saved[0]["comment"], "Smaller title")
+        self.assertEqual(json.loads(self.request("DELETE", "/api/annotations/a1")[1])["annotations"][0]["id"], "a2")
+        self.assertEqual(json.loads(self.request("DELETE", "/api/annotations")[1]), {"annotations": []})
+        self.assertEqual(self.request("POST", "/api/annotations", json.dumps({"annotations": [{"comment": "no id"}]}))[0], 400)
+        self.assertEqual(self.request("POST", "/api/annotations", json.dumps({"annotations": [note]}),
+                                      {"Origin": "https://example.com"})[0], 403)
+        self.assertEqual(self.request("GET", "/annotations.json")[0], 404)
+
 
 if __name__ == "__main__":
     unittest.main()

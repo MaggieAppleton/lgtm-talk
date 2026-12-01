@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 from pathlib import Path
 import re
+import threading
 from urllib.parse import unquote, urlsplit
 import uuid
 
@@ -12,6 +13,8 @@ from deck import ConflictError, DeckStore, atomic_write
 ROOT = Path(__file__).resolve().parent
 MAX_DECK = 8 * 1024 * 1024
 MAX_ASSET = 250 * 1024 * 1024
+MAX_ANNOTATION = 256 * 1024
+ANNOTATIONS_FILE = "annotations.json"
 ASSET_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".mp4", ".webm", ".mov"}
 PUBLIC_FILES = {"editor.html", "present.html", "speaker.html", "index.html", "favicon.ico"}
 PUBLIC_FOLDERS = {"css", "js", "vendor", "assets", "design"}
@@ -47,12 +50,59 @@ def asset_name(filename):
     return f"{stem}-{uuid.uuid4().hex[:12]}{extension}"
 
 
+class AnnotationStore:
+    """Editor feedback from the Agentation toolbar, kept in annotations.json for agents to read."""
+
+    def __init__(self, root):
+        self.path = Path(root) / ANNOTATIONS_FILE
+        self.lock = threading.Lock()
+
+    def read(self):
+        try:
+            data = json.loads(self.path.read_text())
+        except FileNotFoundError:
+            return []
+        return data.get("annotations", []) if isinstance(data, dict) else []
+
+    def write(self, annotations):
+        body = json.dumps({"annotations": annotations}, ensure_ascii=False, indent=2) + "\n"
+        atomic_write(self.path, body.encode())
+
+    def upsert(self, items):
+        if not isinstance(items, list) or not items:
+            raise ValueError("Send one or more annotations.")
+        for item in items:
+            if not isinstance(item, dict) or not isinstance(item.get("id"), str) or not item["id"]:
+                raise ValueError("Each annotation needs an id.")
+            if not isinstance(item.get("comment", ""), str):
+                raise ValueError("An annotation's comment must be text.")
+        with self.lock:
+            annotations = self.read()
+            index = {a.get("id"): i for i, a in enumerate(annotations)}
+            for item in items:
+                if item["id"] in index:
+                    annotations[index[item["id"]]] = item
+                else:
+                    index[item["id"]] = len(annotations)
+                    annotations.append(item)
+            self.write(annotations)
+            return annotations
+
+    def delete(self, annotation_id=None):
+        with self.lock:
+            annotations = [] if annotation_id is None else [
+                a for a in self.read() if a.get("id") != annotation_id]
+            self.write(annotations)
+            return annotations
+
+
 class SlideServer(ThreadingHTTPServer):
     daemon_threads = True
 
     def __init__(self, address, root=ROOT):
         self.root = Path(root).resolve()
         self.store = DeckStore(self.root)
+        self.annotations = AnnotationStore(self.root)
         super().__init__(address, SlideHandler)
 
 
@@ -139,6 +189,12 @@ class SlideHandler(SimpleHTTPRequestHandler):
             except (ValueError, OSError) as error:
                 self.json_response(500, {"error": str(error)})
             return
+        if request_path == "/api/annotations":
+            try:
+                self.json_response(200, {"annotations": self.server.annotations.read()})
+            except (ValueError, OSError) as error:
+                self.json_response(500, {"error": str(error)})
+            return
         path = public_path(self.server.root, self.path)
         if path is None or not path.is_file():
             self.send_error(404, "File not found")
@@ -177,8 +233,31 @@ class SlideHandler(SimpleHTTPRequestHandler):
         except OSError:
             self.json_response(500, {"error": "Could not save the deck. Your previous source is intact; export your edits and retry."})
 
+    def do_DELETE(self):
+        if not self.write_allowed():
+            return
+        path = urlsplit(self.path).path
+        if path != "/api/annotations" and not path.startswith("/api/annotations/"):
+            self.json_response(404, {"error": "Unknown endpoint."})
+            return
+        annotation_id = unquote(path[len("/api/annotations/"):]) if path != "/api/annotations" else None
+        try:
+            self.json_response(200, {"annotations": self.server.annotations.delete(annotation_id)})
+        except OSError:
+            self.json_response(500, {"error": "Could not save annotations."})
+
     def do_POST(self):
         if not self.write_allowed():
+            return
+        if urlsplit(self.path).path == "/api/annotations":
+            try:
+                payload = json.loads(self.read_body(MAX_ANNOTATION))
+                items = payload.get("annotations") if isinstance(payload, dict) else None
+                self.json_response(200, {"annotations": self.server.annotations.upsert(items)})
+            except (ValueError, UnicodeError) as error:
+                self.json_response(400, {"error": str(error)})
+            except OSError:
+                self.json_response(500, {"error": "Could not save annotations."})
             return
         if urlsplit(self.path).path != "/api/assets":
             self.json_response(404, {"error": "Unknown endpoint."})
