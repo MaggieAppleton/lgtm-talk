@@ -629,3 +629,24 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 @media (prefers-reduced-motion: reduce) {
   .reveal .carousel-track, .reveal .carousel-item, .reveal .carousel-caption { transition: none; }
 }
+
+/* --- Dividers ----------------------------------------------------------------------------------------------------
+   One balanced layout for every section divider. The title block sits above the optical centre (more room below
+   than above), at one size and a balanced measure, so short and long titles land in the same place. An authored
+   section number is a quiet label top left, level with the corner mark; authored words sit under the title; the
+   automatic number (no subtitle) is not shown. Per-slide titleSize still wins. */
+.reveal .slides section.divider {
+  justify-content: center; align-items: flex-start; gap: 24px;
+  padding-bottom: calc(var(--slide-pad-bottom) + 120px);
+}
+.reveal section.divider h2 {
+  order: 1; font-size: var(--slide-title-size, var(--divider-title-size, 80px));
+  max-width: 17ch; text-wrap: balance;
+}
+.reveal section.divider .num { order: 2; }
+.reveal section.divider .num.is-text { font-family: var(--font-sub); font-size: var(--slide-sub-size, var(--sub-size)); max-width: 40ch; }
+.reveal section.divider .num.is-number {
+  position: absolute; left: var(--slide-pad-x); top: 13%; translate: 0 -50%;
+  font-family: var(--font-body); font-size: var(--body-size); font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.reveal section.divider .num.is-auto { display: none; }

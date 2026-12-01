@@ -340,6 +340,14 @@ def style_vars(slide):
     return out
 
 
+def divider_kicker_class(sub):
+    """Mirrors dividerKickerClass() in js/slides.js."""
+    text = str(sub or "").strip()
+    if not text:
+        return "is-auto"
+    return "is-number" if re.fullmatch(r"\d+", text) else "is-text"
+
+
 def style_classes(slide):
     style = slide.get("style")
     if slide.get("kind") == "divider" or not isinstance(style, dict):
@@ -607,7 +615,7 @@ def slide_markup(slide, number=None, deck_theme=None):
         decor = apply_decor_animate_ids(decor)
     parts = [decor]
     if kind == "divider":
-        parts.append(with_box("p", ["num"], slide, "sub", data_id=text_data_id("sub"))
+        parts.append(with_box("p", ["num", divider_kicker_class(slide.get("sub"))], slide, "sub", data_id=text_data_id("sub"))
                      + f'{e(slide.get("sub") or str(number or ""))}</p>')
         parts.append(with_box("h2", [], slide, "title", data_id=text_data_id("title"))
                      + f'{heading_markup(slide["title"])}</h2>')

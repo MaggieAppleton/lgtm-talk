@@ -141,7 +141,7 @@ class DeckTests(unittest.TestCase):
         markup = slide_markup(slide, 3)
         # The old white default is a legacy value: the divider takes the section role's ground.
         self.assertIn('class="k-divider divider theme role-section mark-margin mark-shape-print on-dark"', markup)
-        self.assertIn('<p class="num">3</p>', markup)
+        self.assertIn('<p class="num is-auto">3</p>', markup)
         self.assertIn('data-background-color="#673C34"', markup)
         self.assertNotIn('has-media', markup)
         self.assertNotIn('Not displayed', markup)
@@ -905,7 +905,7 @@ class TweakTests(unittest.TestCase):
         self.assertEqual(style_attrs(by_id["td"]), [("data-title-font", "lyon")])
         self.assertIn('data-title-font="lyon"', divider)
         self.assertNotIn("data-body-font", divider)
-        self.assertIn('<p class="num has-box" style="--box-y: 8px;">2</p>', divider)
+        self.assertIn('<p class="num is-auto has-box" style="--box-y: 8px;">2</p>', divider)
         self.assertIn('<h2 class="has-box" style="--box-x: 20px;">', divider)
         # Per-slide title and body font attributes appear in both slide_markup and rendered HTML.
         fonts = slide_markup(by_id["tf"])

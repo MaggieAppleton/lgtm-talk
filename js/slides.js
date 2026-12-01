@@ -341,6 +341,15 @@ export function renderSubtitle(node, text, markShape) {
   node.replaceChildren(...parts);
 }
 
+// A divider's kicker: an authored number sits top left (is-number), authored words sit under the title (is-text),
+// and with no subtitle the automatic section number is kept in the markup but not shown (is-auto).
+// Mirrors divider_kicker_class() in build.py.
+export function dividerKickerClass(sub) {
+  const text = String(sub || '').trim();
+  if (!text) return 'is-auto';
+  return /^\d+$/.test(text) ? 'is-number' : 'is-text';
+}
+
 // Section numbers for dividers: the nth divider in deck order is section n.
 export function dividerNumbers(slides) {
   const nums = new Map();
@@ -963,7 +972,7 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   if (kind === 'divider') {
     // A divider's subtitle is its kicker (the migrated deck stores the section
     // number there); with no subtitle it shows its position among dividers.
-    applyBox(el('p', 'num', slide.sub ? 'sub' : null, slide.sub || String(ctx.number ?? ''), s, textDataId('sub')), flat, 'sub');
+    applyBox(el('p', `num ${dividerKickerClass(slide.sub)}`, slide.sub ? 'sub' : null, slide.sub || String(ctx.number ?? ''), s, textDataId('sub')), flat, 'sub');
     applyBox(el('h2', null, 'title', slide.title || '', s, textDataId('title')), flat, 'title');
   } else {
     // Text sits in one wrapper so split and centred compositions can place it as a block.
