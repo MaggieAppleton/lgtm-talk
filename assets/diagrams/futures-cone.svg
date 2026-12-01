@@ -1,13 +1,13 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1088 460" width="1088" height="460" role="img" aria-label="The futures cone: possible, plausible, probable and preferable futures widening out from now" font-family="var(--font-slide, Allo, system-ui, sans-serif)">
 <title>The futures cone: possible, plausible, probable and preferable futures widening out from now</title>
-<path d="M150 230 L700 33.2 L700 426.8 Z" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 32%, var(--diag-bg, #EFEAE1))"/>
-<ellipse cx="700" cy="230.0" rx="61" ry="196.8" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 32%, var(--diag-bg, #EFEAE1))"/>
-<path d="M150 230 L700 89.0 L700 371.0 Z" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 62%, var(--diag-bg, #EFEAE1))"/>
-<ellipse cx="700" cy="230.0" rx="44" ry="141.0" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 62%, var(--diag-bg, #EFEAE1))"/>
-<path d="M150 230 L700 148.0 L700 312.0 Z" fill="var(--diag-a3, #C9C27F)"/>
-<ellipse cx="700" cy="230.0" rx="28" ry="82.0" fill="var(--diag-a3, #C9C27F)"/>
-<path d="M150 230 L700 233.3 L700 279.2 Z" fill="oklch(from var(--diag-a3, #C9C27F) calc(l * 0.68) calc(c * 1.15) h)"/>
-<ellipse cx="700" cy="256.2" rx="9" ry="23.0" fill="oklch(from var(--diag-a3, #C9C27F) calc(l * 0.68) calc(c * 1.15) h)"/>
+<path d="M150 230 L700 33.2 L700 426.8 Z" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 20%, var(--diag-bg, #EFEAE1))"/>
+<ellipse cx="700" cy="230.0" rx="61" ry="196.8" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 20%, var(--diag-bg, #EFEAE1))"/>
+<path d="M150 230 L700 89.0 L700 371.0 Z" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 40%, var(--diag-bg, #EFEAE1))"/>
+<ellipse cx="700" cy="230.0" rx="44" ry="141.0" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 40%, var(--diag-bg, #EFEAE1))"/>
+<path d="M150 230 L700 148.0 L700 312.0 Z" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 60%, var(--diag-bg, #EFEAE1))"/>
+<ellipse cx="700" cy="230.0" rx="28" ry="82.0" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 60%, var(--diag-bg, #EFEAE1))"/>
+<path d="M150 230 L700 233.3 L700 279.2 Z" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 80%, var(--diag-bg, #EFEAE1))"/>
+<ellipse cx="700" cy="256.2" rx="9" ry="23.0" fill="color-mix(in srgb, var(--diag-a3, #C9C27F) 80%, var(--diag-bg, #EFEAE1))"/>
 <ellipse cx="700" cy="230.0" rx="61" ry="196.8" fill="none" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.20" stroke-width="1.25"/>
 <ellipse cx="700" cy="230.0" rx="44" ry="141.0" fill="none" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.20" stroke-width="1.25"/>
 <ellipse cx="700" cy="230.0" rx="28" ry="82.0" fill="none" stroke="var(--diag-fg, #2B201A)" stroke-opacity="0.20" stroke-width="1.25"/>
