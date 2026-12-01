@@ -3,6 +3,10 @@ id: 01M8REXMNW44TFKHXEEMGKXQBB
 anchor: function renderSection
 created: 2026-12-01T09:28:07Z
 norm: '1'
+sig: 02d5a6c459bcf980
+body_hash: 8cf7b5df24ba4aa3
+raw_hash: 23b8a76713718ec6
+lines: 909-994
 supersedes: 01M8P59JXJPP70ARH2EE5D5JTA
 ---
 
