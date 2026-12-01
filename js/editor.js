@@ -21,11 +21,13 @@ import { HeadingTypePanel } from './heading-type.js';
 import { ColourSchemePanel } from './theme-panel.js';
 import { GrainPanel } from './grain-panel.js';
 import { runtime, setActiveTheme, settleMarks } from './theme.js';
+import { SlideClipboard, hasSelectedText, isTypingTarget, slideClipboardAction } from './slide-clipboard.js';
 
 const $ = (id) => document.getElementById(id);
 const app = $('app');
-const isTyping = (el) => el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName));
+const isTyping = isTypingTarget;
 const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+const slideClipboard = new SlideClipboard();
 const UPLOAD_TYPES = /\.(png|jpe?g|gif|webp|svg|mp4|webm|mov)$/i;
 const prefs = {
   get(k, d) { try { return JSON.parse(localStorage.getItem(`lgtm-editor:${k}`)) ?? d; } catch { return d; } },
@@ -283,6 +285,26 @@ function duplicate(id = canvas.selectedId) {
   announce(`Duplicated to position ${at + 2}`);
 }
 
+function copySlide(id = canvas.selectedId) {
+  if (!id || !store.deck) return false;
+  const at = store.indexOf(id);
+  if (at < 0) return false;
+  if (!slideClipboard.copy(store.slides[at])) return false;
+  toast('Copied slide');
+  announce(`Copied slide ${at + 1}`);
+  return true;
+}
+
+function pasteSlide() {
+  const result = slideClipboard.paste({ store, selectedId: canvas.selectedId, makeId: newId });
+  if (!result) return false;
+  if (canvas.focusedId) canvas.focus(result.slide.id);
+  else canvas.select(result.slide.id, { reveal: true });
+  toast('Pasted slide', { action: 'Undo', run: () => store.undo() });
+  announce(`Pasted slide at position ${result.index + 1}`);
+  return true;
+}
+
 function remove(id = canvas.selectedId) {
   if (!id || store.slides.length <= 1) return;
   const at = store.indexOf(id);
@@ -396,9 +418,22 @@ addEventListener('keydown', (e) => {
   }
   if (!store.deck) return;
 
-  if (mod && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? store.redo() : store.undo(); return; }
-  if (mod && k.toLowerCase() === 'y') { e.preventDefault(); store.redo(); return; }
-  if (mod && k.toLowerCase() === 'd') { e.preventDefault(); duplicate(); return; }
+  const anyMod = (e.metaKey || e.ctrlKey) && !e.altKey;
+  const clipAction = slideClipboardAction(e, { typing, selectedText: hasSelectedText() });
+  if (clipAction === 'copy' && canvas.selectedId) {
+    e.preventDefault();
+    if (!e.repeat) copySlide();
+    return;
+  }
+  if (clipAction === 'paste' && slideClipboard.hasSlide) {
+    e.preventDefault();
+    if (!e.repeat) pasteSlide();
+    return;
+  }
+
+  if (anyMod && k.toLowerCase() === 'z') { e.preventDefault(); e.shiftKey ? store.redo() : store.undo(); return; }
+  if (anyMod && !e.shiftKey && k.toLowerCase() === 'y') { e.preventDefault(); store.redo(); return; }
+  if (anyMod && !e.shiftKey && k.toLowerCase() === 'd') { e.preventDefault(); duplicate(); return; }
   if (mod || e.ctrlKey) return;
   if (e.target.closest('button, a, [role="radio"]')) return;
 
