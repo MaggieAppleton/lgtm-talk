@@ -124,7 +124,7 @@ class DeckTests(unittest.TestCase):
         slide.update(media="Description", mediaSrc="assets/demo.MP4?version=1")
         markup = slide_markup(slide)
         self.assertIn('class="media-frame video"', markup)
-        self.assertIn('controls playsinline', markup)
+        self.assertIn('muted loop playsinline preload="auto" data-autoplay', markup)
         slide["mediaType"] = "image"
         self.assertIn('class="media-frame image"', slide_markup(slide))
         slide["html"] = '<style>svg {color: red;}</style><svg></svg>'
@@ -202,7 +202,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUTLINE_KEEP = ["class", "data-slide-id", "data-theme-role", "data-background-slot", "data-title-font",
                 "data-body-font", "data-plain", "data-cards", "data-auto-animate", "data-auto-animate-id",
                 "data-auto-animate-easing", "data-auto-animate-duration", "data-id", "src", "alt", "title",
-                "aria-label", "role", "sandbox", "srcdoc", "controls"]
+                "aria-label", "role", "sandbox", "srcdoc", "muted", "loop", "playsinline", "data-autoplay"]
 
 
 STYLE_PROPS = re.compile(r"^--(slide-(title-size|sub-size|body-size|split|media-pad|media-bg)|box-(x|y|w|scale))$")
@@ -370,7 +370,7 @@ class LayoutTests(unittest.TestCase):
         by_id = {s["id"]: s for s in LAYOUT_SLIDES}
         markup = slide_markup(by_id["2"])
         self.assertIn('<div class="media-pair"><div class="media-frame image"><img src="assets/a.png"', markup)
-        self.assertIn('<video src="assets/b.webm" controls playsinline preload="metadata" aria-label="Second" data-id="media:assets/b.webm">', markup)
+        self.assertIn('<video src="assets/b.webm" muted loop playsinline preload="auto" data-autoplay aria-label="Second" data-id="media:assets/b.webm">', markup)
         empty = slide_markup(by_id["2e"])
         self.assertEqual(empty.count('class="media demo is-empty"'), 2)
         self.assertIn('<span data-field="media2"></span>', empty)

@@ -862,10 +862,15 @@ function mediaSlot(slide, slot, ctx, always, animate = false, markShape = null) 
     if (type === 'video') {
       const v = document.createElement('video');
       v.src = src;
+      // Silent loops: muted (attribute and property, so autoplay policy allows play()) and preload auto, since
+      // WebKit paints no frame with preload metadata. In present mode Reveal plays [data-autoplay] media when its
+      // slide becomes current and pauses it when the slide leaves. Mirrors build.py media_slot_markup().
+      v.setAttribute('muted', '');
+      v.muted = true;
       v.playsInline = true;
-      v.muted = ctx.mode !== 'present';
-      v.preload = 'metadata';
-      if (ctx.mode === 'present') v.controls = true;
+      v.setAttribute('playsinline', '');
+      v.preload = 'auto';
+      if (ctx.mode === 'present') { v.setAttribute('loop', ''); v.setAttribute('data-autoplay', ''); }
       if (label) v.setAttribute('aria-label', label);
       if (mediaId) v.setAttribute('data-id', mediaId);
       frame.append(v);

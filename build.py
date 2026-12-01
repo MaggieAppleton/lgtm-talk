@@ -562,7 +562,7 @@ def media_slot_markup(slide, slot="", always=False, animate=False, mark_shape=No
         if media_type == "video":
             aria = f' aria-label="{e(label)}"' if label else ""
             return (with_box("div", ["media-frame", "video"], slide, key)
-                    + f'<video src="{source}" controls playsinline preload="metadata"{aria}{media_id_attr}></video></div>')
+                    + f'<video src="{source}" muted loop playsinline preload="auto" data-autoplay{aria}{media_id_attr}></video></div>')
         if not is_diagram_svg(raw_src):
             img = f'<img src="{source}" alt="{e(label)}" decoding="async" draggable="false"{media_id_attr}>'
             return with_box("div", ["media-frame", "image"], slide, key) + img + "</div>"
