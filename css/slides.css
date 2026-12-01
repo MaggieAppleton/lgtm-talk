@@ -7,16 +7,20 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal .body p { margin: 0; }
 .reveal .body ul,
 .reveal .body ol { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
-/* Star bullet markers: match the slide's active jig mark shape, hang-indented cleanly on wrapped lines. */
+/* Star bullet markers: match the slide's active jig mark shape, hang-indented cleanly on wrapped lines.
+   The star sits inline on the first line, centred on its x-height (vertical-align: 0.5ex less half the star),
+   so it stays level with the text in any body font or line height. slide.style.bulletSize sets its size. */
 .reveal section.theme .body ul { list-style: none; padding-left: 0; }
 .reveal section.theme .body ul li { position: relative; padding-left: 1.25em; }
 .reveal section.theme .body ul li::before {
+  --bullet: var(--slide-bullet-size, 0.6em);
   content: "";
-  position: absolute;
-  left: 0;
-  top: calc(var(--body-leading, 1.38) * 0.5em - 0.3em);
-  width: 0.6em;
-  height: 0.6em;
+  display: inline-block;
+  width: var(--bullet);
+  height: var(--bullet);
+  margin-left: -1.25em;
+  margin-right: calc(1.25em - var(--bullet));
+  vertical-align: calc(0.5ex - var(--bullet) / 2);
   background: var(--slide-small-mark, var(--slide-mark));
   -webkit-mask: var(--mark-mask) center / contain no-repeat;
   mask: var(--mark-mask) center / contain no-repeat;
@@ -210,6 +214,9 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
   grid-row: 1;
   width: 16px;
   height: 16px;
+  margin-left: 0;
+  margin-right: 0;
+  vertical-align: baseline;
   margin-top: 0.56em;
   opacity: 0.92;
 }
@@ -381,6 +388,7 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal section.theme.on-dark { --slide-body: var(--slide-fg); }
 .reveal section.theme .body,
 .reveal section.theme .ft-slide :is([data-slot="body"], [data-slot="body-item"]) { color: var(--slide-body, var(--slide-fg)); }
+.reveal section.theme .body { opacity: var(--slide-body-opacity, 1); }
 .reveal section.theme .sub,
 .reveal section.theme .num { color: var(--slide-label); }
 .reveal section.theme .body ul li::marker { color: var(--slide-small-mark, var(--slide-mark)); }

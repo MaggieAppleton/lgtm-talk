@@ -723,6 +723,8 @@ TWEAK_SLIDES = [
      "style": {"smallMarkColor": "a1", "labelColor": "a3"}},
     {"id": "tcd", "kind": "divider", "title": "Styled divider", "notes": "",
      "style": {"smallMarkColor": "a2", "labelColor": "ink"}},
+    {"id": "tbody", "kind": "text", "title": "Ink body, faded, big stars", "body": "- One\n- Two", "notes": "",
+     "style": {"bodyColor": "ink", "bodyOpacity": 80, "bulletSize": 75}},
 ]
 
 
@@ -911,6 +913,9 @@ class TweakTests(unittest.TestCase):
                             "background": "ink", "style": {"smallMarkColor": "a3", "labelColor": "paper"}})
         self.assertIn("--slide-small-mark: var(--theme-a3-fill, var(--theme-a3));", tc2)
         self.assertIn("--slide-label: var(--theme-paper);", tc2)
+        # Per-slide body colour, body opacity and bullet star size.
+        self.assertEqual(style_vars(by_id["tbody"]), [("--slide-body", "var(--theme-ink)"),
+                                                      ("--slide-body-opacity", "0.8"), ("--slide-bullet-size", "0.75em")])
         tcd = slide_markup(by_id["tcd"], 3)
         self.assertIn("--slide-small-mark: var(--theme-a2);", tcd)
         self.assertIn("--slide-label: var(--theme-ink);", tcd)

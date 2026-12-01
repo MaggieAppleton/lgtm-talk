@@ -331,6 +331,12 @@ def style_vars(slide):
     if slide.get("kind") == "divider":
         return out
     number("bodySize", "--slide-body-size", "px")
+    if style.get("bodyColor") in STYLE_CHOICES["bodyColor"]:
+        out.append(("--slide-body", slot_css(style["bodyColor"])))
+    if in_range(style.get("bodyOpacity"), STYLE_NUMBERS["bodyOpacity"]):
+        out.append(("--slide-body-opacity", css_number(style["bodyOpacity"] / 100, 2)))
+    if in_range(style.get("bulletSize"), STYLE_NUMBERS["bulletSize"]):
+        out.append(("--slide-bullet-size", css_number(style["bulletSize"] / 100, 2) + "em"))
     if layout_of(slide) in ("split-right", "split-left"):
         number("splitRatio", "--slide-split", "%")
         if is_media_bg(style.get("mediaBg")):

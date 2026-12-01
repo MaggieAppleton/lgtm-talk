@@ -25,7 +25,7 @@ ANIMATE_MAX = 40
 
 # Per-slide fine tuning. Mirrors STYLE_NUMBERS, STYLE_CHOICES and BOX_RANGES in js/slides.js.
 STYLE_NUMBERS = {"titleSize": (28, 160), "subSize": (14, 72), "bodySize": (14, 56), "splitRatio": (25, 75),
-                 "mediaPad": (0, 120)}
+                 "mediaPad": (0, 120), "bodyOpacity": (20, 100), "bulletSize": (40, 100)}
 STYLE_CHOICES = {
     "align": {"left", "center", "right"},
     "bodyAlign": {"left", "center", "right"},
@@ -36,6 +36,7 @@ STYLE_CHOICES = {
     "markShape": set(THEME_SHAPES),
     "smallMarkColor": set(THEME_SLOTS),
     "labelColor": set(THEME_SLOTS),
+    "bodyColor": set(THEME_SLOTS),
     "mark": {"none"},
     "mediaStyle": {"framed"},
     "mediaEdge": {"bleed"},

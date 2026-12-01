@@ -37,6 +37,7 @@ const SLOT_SWATCHES = [
 const COLOUR_TWEAKS = [
   { key: 'smallMarkColor', label: 'Small stars', autoTip: 'Deck default (Accent 3)' },
   { key: 'labelColor', label: 'Subtitle', autoTip: 'Role default' },
+  { key: 'bodyColor', label: 'Body text', autoTip: 'Role default (Accent 1 on light grounds)' },
 ];
 
 // What each tweak reads as when the slide doesn't set it, from the composition, #app deck tokens and css/talk.css.
@@ -51,6 +52,8 @@ export const TWEAK_DEFAULTS = {
   bodySize: (s) => slottedDefaultSize(s, 'body') ?? (layoutOf(s) === 'cards' ? 19 : cssPx('--body-size', 24)),
   splitRatio: (s) => (isSplitPanel(s) ? 50 : layoutOf(s) === 'split-left' ? 55 : 45),
   mediaPad: (s) => (isSplitPanel(s) ? 48 : 0),
+  bodyOpacity: () => 100,
+  bulletSize: () => 60,
   align: (s) => (layoutOf(s) === 'center' ? 'center' : 'left'),
   bodyAlign: () => '',
   valign: (s) => (layoutOf(s) === 'two-up' || layoutOf(s) === 'media-overlay' || layoutOf(s) === 'cards' || (layoutOf(s) === 'stack' && (s.media || s.mediaSrc || s.html)) ? 'top' : 'center'),
@@ -88,12 +91,17 @@ export function visibleTweaks(s) {
     mediaEdge: isSplit && Boolean(mediaTypeOf(s)),
     smallMarkColor: true,
     labelColor: divider || textOn,
+    bodyColor: textOn && Boolean(s.body),
+    bodyOpacity: textOn && Boolean(s.body),
+    bulletSize: textOn && /^\s*[-*] /m.test(s.body || ''),
   };
 }
 const SLIDERS = [
   { key: 'titleSize', label: 'Title', unit: 'px' },
   { key: 'subSize', label: 'Subtitle', unit: 'px' },
   { key: 'bodySize', label: 'Body', unit: 'px' },
+  { key: 'bodyOpacity', label: 'Body opacity', unit: '%' },
+  { key: 'bulletSize', label: 'Bullet stars', unit: '%' },
   { key: 'splitRatio', label: 'Split', unit: '%' },
   { key: 'mediaPad', label: 'Padding', unit: 'px' },
 ];
@@ -447,7 +455,7 @@ export class Inspector {
       const input = h('input', { type: 'range', id: `f-style-${key}`, min, max, step: 1 });
       const value = h('output', { class: 'tweak-value', for: `f-style-${key}` });
       const reset = h('button', {
-        type: 'button', class: 'icon-btn tweak-reset', 'aria-label': `Reset ${label.toLowerCase()} ${key === 'mediaPad' ? 'padding' : 'size'}`,
+        type: 'button', class: 'icon-btn tweak-reset', 'aria-label': `Reset ${label.toLowerCase()}${key === 'mediaPad' ? ' padding' : key === 'bodyOpacity' ? '' : ' size'}`,
         onclick: () => { this.store.breakCoalescing(); this.setStyle({ [key]: null }); },
       }, icon('reset'));
       input.addEventListener('input', () => this.chooseStyle(key, Number(input.value), `style:${this.id}:${key}`));
@@ -573,10 +581,10 @@ export class Inspector {
     // Rows in reading order: per-slide typefaces, text sizes, alignment, then the composition's split, media and star.
     const order = [
       this.choices.titleFont, this.choices.bodyFont,
-      this.sliders.titleSize, this.sliders.subSize, this.sliders.bodySize,
+      this.sliders.titleSize, this.sliders.subSize, this.sliders.bodySize, this.sliders.bodyOpacity, this.sliders.bulletSize,
       this.choices.align, this.choices.bodyAlign, this.choices.valign,
       this.sliders.splitRatio, { row: this.mediaBgRow }, this.choices.mediaFit, this.choices.mediaStyle, this.choices.mediaEdge, this.sliders.mediaPad,
-      this.choices.markShape, this.choices.mark, this.colourTweaks.smallMarkColor, this.colourTweaks.labelColor,
+      this.choices.markShape, this.choices.mark, this.colourTweaks.smallMarkColor, this.colourTweaks.labelColor, this.colourTweaks.bodyColor,
     ].map((r) => r.row);
     this.resetTweaksBtn = h('button', {
       type: 'button', class: 'link-btn disclosure-action',

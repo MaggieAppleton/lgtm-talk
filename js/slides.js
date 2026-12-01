@@ -383,7 +383,7 @@ export function layoutClasses(slide) {
 // deck.py validates the same ranges; build.py style_vars(), style_classes() and box_vars() mirror these.
 // Only validated numbers reach CSS, formatted by cssNumber(); strings are never interpolated.
 
-export const STYLE_NUMBERS = { titleSize: [28, 160], subSize: [14, 72], bodySize: [14, 56], splitRatio: [25, 75], mediaPad: [0, 120] };
+export const STYLE_NUMBERS = { titleSize: [28, 160], subSize: [14, 72], bodySize: [14, 56], splitRatio: [25, 75], mediaPad: [0, 120], bodyOpacity: [20, 100], bulletSize: [40, 100] };
 export const STYLE_CHOICES = {
   align: ['left', 'center', 'right'],
   bodyAlign: ['left', 'center', 'right'],
@@ -394,6 +394,7 @@ export const STYLE_CHOICES = {
   markShape: THEME_SHAPES,
   smallMarkColor: PALETTE_SLOTS,
   labelColor: PALETTE_SLOTS,
+  bodyColor: PALETTE_SLOTS,
   mark: ['none'],
   mediaStyle: ['framed'],
   mediaEdge: ['bleed'],
@@ -433,6 +434,9 @@ export function styleVars(slide) {
   if (STYLE_CHOICES.labelColor.includes(st.labelColor)) out.push(['--slide-label', slotCss(st.labelColor)]);
   if (slide.kind === 'divider') return out;
   num('bodySize', '--slide-body-size', 'px');
+  if (STYLE_CHOICES.bodyColor.includes(st.bodyColor)) out.push(['--slide-body', slotCss(st.bodyColor)]);
+  if (inRange(st.bodyOpacity, STYLE_NUMBERS.bodyOpacity)) out.push(['--slide-body-opacity', cssNumber(st.bodyOpacity / 100, 2)]);
+  if (inRange(st.bulletSize, STYLE_NUMBERS.bulletSize)) out.push(['--slide-bullet-size', cssNumber(st.bulletSize / 100, 2) + 'em']);
   if (SPLITS.includes(layoutOf(slide))) {
     num('splitRatio', '--slide-split', '%');
     if (isMediaBg(st.mediaBg)) out.push(['--slide-media-bg', mediaBgCss(st.mediaBg)]);
