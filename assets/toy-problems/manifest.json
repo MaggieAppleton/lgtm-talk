@@ -1,0 +1,50 @@
+{
+  "project": "LGTM keynote visual references (toy-problems, 1 Dec 2026)",
+  "assets": [
+    {
+      "slide_id": "slide-3-1",
+      "filename": "chatgpt-desktop-fridge-dinner.jpg",
+      "width": 2000,
+      "height": 1249,
+      "format": "JPEG",
+      "creator": "OpenAI",
+      "title": "ChatGPT overview (product page)",
+      "year": 2026,
+      "caption": "ChatGPT on chatgpt.com in desktop Chrome. Prompt: “Can you help me figure out dinner tonight? i don't want to go to the grocery story so only want to use what's in my fridge”, answered with a Garlic Lime Chicken Stir-Fry. Sidebar recents include “Plan my next vacation” and “Plan a fun weekend”.",
+      "source_url": "https://openai.com/chatgpt/overview/",
+      "asset_url": "https://images.ctfassets.net/8su2tbn87fck/1HKIsAZ11GjpEEyopYfLIW/094b52522ff5edf1b2b7d1b0200fd1be/Chat.png",
+      "acquisition": "Downloaded the 2562x1642 PNG from the page's Contentful CDN, cropped the bottom 42px (faded cut-off text), resized to 2000px wide.",
+      "sha256": "334b4d06b06229dda463dd1fadd5765f66c3b66654bb7c3de9e306c6565ab339"
+    },
+    {
+      "slide_id": "slide-3-1",
+      "filename": "gemini-desktop-rome-trip.jpg",
+      "width": 1660,
+      "height": 1010,
+      "format": "JPEG",
+      "creator": "Google",
+      "title": "A new era of intelligence with Gemini 3 (Gemini app post, visual layout demo)",
+      "year": 2025,
+      "caption": "Gemini web app with Visual layout. Prompt: “Help me plan a 3 day trip to Rome for next summer”, answered with “Your 3-Day Roman Adventure in Summer”.",
+      "source_url": "https://blog.google/products/gemini/gemini-3-gemini-app/",
+      "asset_url": "https://storage.googleapis.com/gweb-uniblog-publish-prod/original_videos/Visual_Layout_Blog_1920x1080_1.mp4",
+      "acquisition": "ffmpeg frame at 00:00:10 of the 1920x1080 embedded video, cropped to the app window (1660x1010 at +130+70), native resolution.",
+      "sha256": "5333e3e3023496a5e223e476b5a0caac409d2bd815726127b450bf5fcfc2a592"
+    },
+    {
+      "slide_id": "slide-3-1",
+      "filename": "claude-desktop-space-junk-tracker.jpg",
+      "width": 1952,
+      "height": 1282,
+      "format": "JPEG",
+      "creator": "Anthropic",
+      "title": "Turn artifacts into Mac and Windows apps (Install as app launch)",
+      "year": 2026,
+      "caption": "Claude for Mac. Prompt: “Build me an app that tracks every piece of space junk in orbit.” Claude: “Here's your space junk tracker.” Fallback pick: a hobby toy, not an everyday errand. No official desktop Claude shot of an everyday request was found.",
+      "source_url": "https://claude.com/resources/articles/install-as-app",
+      "asset_url": "https://www.youtube.com/watch?v=vBDP--QD_Og",
+      "acquisition": "Frame at 00:00:06.3 of the official YouTube video embedded in the article, played at 2160p in a 3840x2160 Playwright viewport and screenshotted, cropped to the Mac window with a small margin (3130x2073 at +210+42), resized to 2000px wide. Trimmed to the window edge (24px left, 26px top) to drop the terracotta backdrop.",
+      "sha256": "566cff231732bde5eb56db6ea638cea65565e86cd61642a4339b32eab5b7b23e"
+    }
+  ]
+}
