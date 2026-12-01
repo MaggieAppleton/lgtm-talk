@@ -41,6 +41,10 @@ function tagBoxes(section) {
   } else if (section.classList.contains('divider')) {
     tag(section.querySelector(':scope > h2'), 'title');
     tag(section.querySelector(':scope > .num'), 'sub');
+  } else {
+    // A slotted inline scene: its title, subtitle and body slots move like the copy they stand in for.
+    const scene = section.querySelector('.custom-html.ft-inline');
+    if (scene) for (const key of TEXT_BOXES) tag(scene.querySelector(`[data-slot="${key}"]`), key);
   }
   const pair = section.querySelector(':scope > .media-pair');
   if (pair) { tag(pair.children[0], 'media'); tag(pair.children[1], 'media2'); }

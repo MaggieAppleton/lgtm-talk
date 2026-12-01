@@ -486,6 +486,32 @@ def is_slotted_scene(html):
 
 
 SLOT_OPEN_RE = re.compile(r'<(h[1-6]|p|div|span)\b([^>]*\bdata-slot="([^"]+)"[^>]*)>', re.IGNORECASE)
+SLOT_BOX_KEYS = ("title", "sub", "body")
+
+
+def slot_box_tag(open_tag, slide, key):
+    """Add slide.boxes[key] to a slotted element's opening tag (classes, then --box-* after its inline style).
+    Mirrors slotBoxTag() in js/slides.js."""
+    classes = box_classes(slide, key) if slide else []
+    if not classes:
+        return open_tag
+    cls = " ".join(classes)
+    decls = "; ".join(f"{k}: {v}" for k, v in box_vars(slide, key))
+    tag = open_tag
+    if re.search(r'\sclass="', tag):
+        tag = re.sub(r'(\s)class="([^"]*)"', lambda m: f'{m[1]}class="{(m[2].strip() + " ") if m[2].strip() else ""}{cls}"', tag, count=1)
+    else:
+        tag = re.sub(r">$", f' class="{cls}">', tag, count=1)
+    if re.search(r'\sstyle="', tag):
+        def add_style(m):
+            st = m[2].strip()
+            if st.endswith(";"):
+                st = st[:-1]
+            return f'{m[1]}style="{(st + "; ") if st else ""}{decls}"'
+        tag = re.sub(r'(\s)style="([^"]*)"', add_style, tag, count=1)
+    else:
+        tag = re.sub(r">$", f' style="{decls}">', tag, count=1)
+    return tag
 
 
 def hydrate_slotted_scene(html, slide, mark_shape=None):
@@ -497,6 +523,7 @@ def hydrate_slotted_scene(html, slide, mark_shape=None):
     body_items = split_body_items((slide or {}).get("body") or "")
     title_items = [s.strip() for s in re.split(r"\s+/\s+|\s*\|\s*|\n+", str((slide or {}).get("title") or "")) if s.strip()]
     sub_items = [s.strip() for s in re.split(r"\s*\|\s*|\n+", str((slide or {}).get("sub") or "")) if s.strip()]
+    boxed = set()
     out = []
     pos = 0
     while True:
@@ -522,7 +549,12 @@ def hydrate_slotted_scene(html, slide, mark_shape=None):
                 break
         if not close_match:
             break
-        out.append(source[pos:open_end])
+        out.append(source[pos:match.start()])
+        if slot in SLOT_BOX_KEYS and slot not in boxed:
+            boxed.add(slot)
+            out.append(slot_box_tag(match[0], slide, slot))
+        else:
+            out.append(match[0])
         idx_match = re.search(r'\bdata-item-index="(\d+)"', attrs)
         idx = int(idx_match[1]) if idx_match else 0
         inline_tag = tag in ("p", "span")

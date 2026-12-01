@@ -598,6 +598,43 @@ class LayoutTests(unittest.TestCase):
             self.assertEqual(js_h1, hydrated)
             self.assertEqual(js_h2, hydrate_slotted_scene(dual_tpl, dual_slide))
 
+    def test_slotted_scene_boxes_render_on_slots_and_match_js(self):
+        tpl = (
+            '<div class="ft-slide" data-default-title-size="56">'
+            '<div style="position: absolute; left: 88px">'
+            '<h2 data-id="t" data-slot="title" style="margin: 0; max-width: 18em;">x</h2>'
+            '<p class="lede" data-slot="sub">y</p>'
+            '<div data-slot="body">z</div>'
+            '</div></div>'
+        )
+        slide = {
+            "id": "boxed", "kind": "visual", "layout": "media-bleed", "notes": "", "title": "Wilder bets", "sub": "Some ship", "body": "Plain",
+            "html": tpl,
+            "boxes": {"title": {"x": 12.345, "y": -40, "w": 520}, "sub": {"scale": 1.2}, "media": {"x": 4}},
+        }
+        out = hydrate_slotted_scene(tpl, slide)
+        self.assertIn('<h2 data-id="t" data-slot="title" style="margin: 0; max-width: 18em; --box-x: 12.3px; '
+                      '--box-y: -40px; --box-w: 520px" class="has-box box-w">Wilder bets</h2>', out)
+        self.assertIn('<p class="lede has-box" data-slot="sub" style="--box-scale: 1.2">Some ship</p>', out)
+        self.assertIn('<div data-slot="body"><p>Plain</p></div>', out)
+        # Untouched slides hydrate exactly as before, and the static deck carries the boxed title.
+        plain = dict(slide, boxes={"media": {"x": 4}})
+        self.assertIn('<h2 data-id="t" data-slot="title" style="margin: 0; max-width: 18em;">', hydrate_slotted_scene(tpl, plain))
+        self.assertIn("--box-w: 520px", slide_markup(slide))
+        if shutil.which("node"):
+            script = (
+                "import { hydrateSlottedScene } from './js/slides.js';"
+                "const [tpl, a, b] = JSON.parse(process.argv[1]);"
+                "console.log(JSON.stringify([hydrateSlottedScene(tpl, a), hydrateSlottedScene(tpl, b)]));"
+            )
+            res = subprocess.run(
+                ["node", "--input-type=module", "-e", script, json.dumps([tpl, slide, plain])],
+                capture_output=True, text=True, check=True, cwd=ROOT,
+            )
+            js_a, js_b = json.loads(res.stdout)
+            self.assertEqual(js_a, out)
+            self.assertEqual(js_b, hydrate_slotted_scene(tpl, plain))
+
     def test_numbered_cards_render_pills_and_match_js(self):
         slide = {
             "id": "nc",

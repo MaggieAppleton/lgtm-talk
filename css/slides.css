@@ -435,6 +435,10 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
   line-height: 1.35;
   text-align: left;
 }
+/* Slotted title/sub/body take their own slide.boxes entry. Reset the --box-* values they would otherwise inherit
+   from the media box around the scene, and let a set width win over the scene's inline max-width. */
+.reveal .ft-slide :is([data-slot="title"], [data-slot="sub"], [data-slot="body"]) { --box-x: 0px; --box-y: 0px; --box-scale: 1; }
+.reveal .ft-slide .has-box.box-w { width: var(--box-w) !important; max-width: var(--box-w) !important; }
 .reveal section[style*="--slide-label"] .ft-slide {
   --sub-color: var(--slide-label);
 }

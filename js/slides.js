@@ -789,6 +789,25 @@ export function slottedDefaultSize(slide, attr) {
 }
 
 const SLOT_OPEN_RE = /<(h[1-6]|p|div|span)\b([^>]*\bdata-slot="([^"]+)"[^>]*)>/gi;
+const SLOT_BOX_KEYS = ['title', 'sub', 'body'];
+
+// Add slide.boxes[key] (position, width, scale) to a slotted element's opening tag: the box classes join its class
+// attribute and the --box-* properties go after its inline style, so the shared .has-box rules move it.
+// Mirrors slot_box_tag() in build.py.
+export function slotBoxTag(openTag, slide, key) {
+  const classes = slide ? boxClasses(slide, key) : [];
+  if (!classes.length) return openTag;
+  const cls = classes.join(' ');
+  const vars = boxVars(slide, key).map(([k, v]) => `${k}: ${v}`).join('; ');
+  let tag = openTag;
+  tag = /\sclass="/.test(tag)
+    ? tag.replace(/(\s)class="([^"]*)"/, (m, sp, c) => `${sp}class="${c.trim() ? `${c.trim()} ` : ''}${cls}"`)
+    : tag.replace(/>$/, ` class="${cls}">`);
+  tag = /\sstyle="/.test(tag)
+    ? tag.replace(/(\s)style="([^"]*)"/, (m, sp, st) => `${sp}style="${st.trim() ? `${st.trim().replace(/;$/, '')}; ` : ''}${vars}"`)
+    : tag.replace(/>$/, ` style="${vars}">`);
+  return tag;
+}
 
 // Hydrate data-slot="title|title-item|sub|sub-item|body|body-item|body-item-title|body-item-desc" elements inside a safe inline .ft-slide
 // scene from slide.title/sub/body while preserving all element attributes (including data-id Magic Move keys).
@@ -799,6 +818,7 @@ export function hydrateSlottedScene(html, slide, markShape) {
   const bodyItems = splitBodyItems(slide?.body || '');
   const titleItems = String(slide?.title || '').split(/\s+\/\s+|\s*\|\s*|\n+/).map((s) => s.trim()).filter(Boolean);
   const subItems = String(slide?.sub || '').split(/\s*\|\s*|\n+/).map((s) => s.trim()).filter(Boolean);
+  const boxed = new Set();
   let out = '';
   let pos = 0;
   SLOT_OPEN_RE.lastIndex = 0;
@@ -820,7 +840,11 @@ export function hydrateSlottedScene(html, slide, markShape) {
       if (depth === 0) { closeMatch = step; break; }
     }
     if (!closeMatch) break;
-    out += source.slice(pos, openEnd);
+    out += source.slice(pos, match.index);
+    if (SLOT_BOX_KEYS.includes(slot) && !boxed.has(slot)) {
+      boxed.add(slot);
+      out += slotBoxTag(match[0], slide, slot);
+    } else out += match[0];
     const idxMatch = /\bdata-item-index="(\d+)"/.exec(attrs);
     const idx = idxMatch ? Number(idxMatch[1]) : 0;
     const inlineTag = tag === 'p' || tag === 'span';
