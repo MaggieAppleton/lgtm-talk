@@ -16,7 +16,7 @@ from theme import (
 )
 
 KINDS = {"title", "divider", "text", "visual", "demo"}
-TEXT_FIELDS = {"title", "sub", "body", "notes", "media", "mediaSrc", "mediaType", "media2", "mediaSrc2", "mediaType2",
+TEXT_FIELDS = {"title", "sub", "body", "notes", "media", "mediaSrc", "mediaType", "media2", "mediaSrc2", "mediaType2", "mediaCaption",
                "background", "html", "themeRole", "layout"}
 # Mirrors LAYOUTS and HEADING_FONTS in js/slides.js. Absent means "stack" and "allo".
 LAYOUTS = {"stack", "split-right", "split-left", "center", "media-only", "media-bleed", "media-overlay", "two-up", "cards"}
@@ -25,7 +25,7 @@ ANIMATE_MAX = 40
 
 # Per-slide fine tuning. Mirrors STYLE_NUMBERS, STYLE_CHOICES and BOX_RANGES in js/slides.js.
 STYLE_NUMBERS = {"titleSize": (28, 160), "subSize": (14, 72), "bodySize": (14, 56), "splitRatio": (25, 75),
-                 "mediaPad": (0, 120), "bodyOpacity": (20, 100), "bulletSize": (40, 100)}
+                 "mediaPad": (0, 120), "bodyOpacity": (20, 100), "copyOpacity": (20, 100), "bulletSize": (40, 100)}
 STYLE_CHOICES = {
     "align": {"left", "center", "right"},
     "bodyAlign": {"left", "center", "right"},

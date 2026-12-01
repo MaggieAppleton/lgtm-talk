@@ -335,6 +335,8 @@ def style_vars(slide):
         out.append(("--slide-body", slot_css(style["bodyColor"])))
     if in_range(style.get("bodyOpacity"), STYLE_NUMBERS["bodyOpacity"]):
         out.append(("--slide-body-opacity", css_number(style["bodyOpacity"] / 100, 2)))
+    if in_range(style.get("copyOpacity"), STYLE_NUMBERS["copyOpacity"]):
+        out.append(("--slide-copy-opacity", css_number(style["copyOpacity"] / 100, 2)))
     if in_range(style.get("bulletSize"), STYLE_NUMBERS["bulletSize"]):
         out.append(("--slide-bullet-size", css_number(style["bulletSize"] / 100, 2) + "em"))
     if layout_of(slide) in ("split-right", "split-left"):
@@ -549,6 +551,13 @@ def hydrate_slotted_scene(html, slide, mark_shape=None):
     return "".join(out)
 
 
+def media_caption(slide, slot):
+    """The small caption above main-slot media, as mediaSlot() in js/slides.js adds it: (frame classes, markup)."""
+    caption = slide.get("mediaCaption") if not slot else None
+    caption = caption.strip() if isinstance(caption, str) else ""
+    return (["has-caption"], f'<p class="media-caption">{e(caption)}</p>') if caption else ([], "")
+
+
 def media_slot_markup(slide, slot="", always=False, animate=False, mark_shape=None):
     """One media slot, as mediaSlot() in js/slides.js renders it for the presenter."""
     key = f"media{slot}"
@@ -568,20 +577,21 @@ def media_slot_markup(slide, slot="", always=False, animate=False, mark_shape=No
         source = e(raw_src)
         media_id = f"media:{raw_src}" if animate else None
         media_id_attr = f' data-id="{e(media_id)}"' if media_id else ""
+        cap_class, cap = media_caption(slide, slot)
         if media_type == "video":
             aria = f' aria-label="{e(label)}"' if label else ""
-            return (with_box("div", ["media-frame", "video"], slide, key)
+            return (with_box("div", ["media-frame", "video", *cap_class], slide, key) + cap
                     + f'<video src="{source}" muted loop playsinline preload="auto" data-autoplay{aria}{media_id_attr}></video></div>')
         if not is_diagram_svg(raw_src):
             img = f'<img src="{source}" alt="{e(label)}" decoding="async" draggable="false"{media_id_attr}>'
-            return with_box("div", ["media-frame", "image"], slide, key) + img + "</div>"
+            return with_box("div", ["media-frame", "image", *cap_class], slide, key) + cap + img + "</div>"
         # A curated diagram: inlined so its var(--diag-*) colours follow the deck theme (as mediaSlot() in
         # js/slides.js does once it has fetched it). A missing or unusable file stays an <img>.
         img = f'<img src="{source}" alt="{e(label)}" decoding="async" draggable="false">'
-        opening = with_box("div", ["media-frame", "image", "diagram-svg"], slide, key, data_id=media_id)
+        opening = with_box("div", ["media-frame", "image", "diagram-svg", *cap_class], slide, key, data_id=media_id)
         if label:
             opening = opening[:-1] + f' role="img" aria-label="{e(label)}">'
-        return opening + (inline_diagram(raw_src, label) or img) + "</div>"
+        return opening + cap + (inline_diagram(raw_src, label) or img) + "</div>"
     if not label and not always:
         return ""
     demo = slide["kind"] == "demo"

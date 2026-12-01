@@ -389,6 +389,7 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal section.theme .body,
 .reveal section.theme .ft-slide :is([data-slot="body"], [data-slot="body-item"]) { color: var(--slide-body, var(--slide-fg)); }
 .reveal section.theme .body { opacity: var(--slide-body-opacity, 1); }
+.reveal section.theme > .slide-copy { opacity: var(--slide-copy-opacity, 1); }
 .reveal section.theme .sub,
 .reveal section.theme .num { color: var(--slide-label); }
 .reveal section.theme .body ul li::marker { color: var(--slide-small-mark, var(--slide-mark)); }
@@ -728,3 +729,14 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
   line-height: 1;
   transform: translateY(-1px);
 }
+
+/* Media caption (slide.mediaCaption): a small label above the main media, such as a screenshot's URL. The frame keeps
+   room for it at the top and the label sits on the frame's leading edge, which is the image's edge when the image
+   fills the frame's height (bleed and height-bound media). */
+.reveal .media-frame.has-caption { position: relative; padding-top: calc(var(--label-size) * 1.3 + 12px); }
+.reveal .media-frame.has-caption > .media-caption {
+  position: absolute; top: 0; left: 0; right: 0; margin: 0;
+  font-family: var(--font-body); font-size: var(--label-size); line-height: 1.3; font-weight: var(--body-weight);
+  color: var(--slide-label, var(--muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.reveal section.media-bleed.layout-split-left > .media-frame.has-caption > .media-caption { text-align: right; }

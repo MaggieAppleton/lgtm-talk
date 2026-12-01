@@ -730,6 +730,9 @@ TWEAK_SLIDES = [
      "style": {"smallMarkColor": "a2", "labelColor": "ink"}},
     {"id": "tbody", "kind": "text", "title": "Ink body, faded, big stars", "body": "- One\n- Two", "notes": "",
      "style": {"bodyColor": "ink", "bodyOpacity": 80, "bulletSize": 75}},
+    {"id": "tcopy", "kind": "visual", "title": "Faded copy, captioned shot", "body": "Words", "notes": "",
+     "layout": "split-right", "mediaSrc": "assets/a.png", "mediaCaption": " githubnext.com ",
+     "style": {"copyOpacity": 80, "mediaEdge": "bleed"}},
 ]
 
 
@@ -921,6 +924,9 @@ class TweakTests(unittest.TestCase):
         # Per-slide body colour, body opacity and bullet star size.
         self.assertEqual(style_vars(by_id["tbody"]), [("--slide-body", "var(--theme-ink)"),
                                                       ("--slide-body-opacity", "0.8"), ("--slide-bullet-size", "0.75em")])
+        self.assertIn(("--slide-copy-opacity", "0.8"), style_vars(by_id["tcopy"]))
+        captioned = slide_markup(by_id["tcopy"])
+        self.assertIn('<div class="media-frame image has-caption"><p class="media-caption">githubnext.com</p><img', captioned)
         tcd = slide_markup(by_id["tcd"], 3)
         self.assertIn("--slide-small-mark: var(--theme-a2);", tcd)
         self.assertIn("--slide-label: var(--theme-ink);", tcd)

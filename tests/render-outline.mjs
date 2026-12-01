@@ -33,6 +33,7 @@ class El {
   }
   setAttribute(k, v) { this.attrs.set(k, String(v)); }
   append(...nodes) { this.children.push(...nodes); }
+  prepend(...nodes) { this.children.unshift(...nodes); }
   replaceChildren(...nodes) { this.children = nodes; }
   set textContent(v) { this.children = [String(v)]; }
   insertAdjacentHTML(_, html) { this.children.unshift({ raw: html }); }

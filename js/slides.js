@@ -383,7 +383,7 @@ export function layoutClasses(slide) {
 // deck.py validates the same ranges; build.py style_vars(), style_classes() and box_vars() mirror these.
 // Only validated numbers reach CSS, formatted by cssNumber(); strings are never interpolated.
 
-export const STYLE_NUMBERS = { titleSize: [28, 160], subSize: [14, 72], bodySize: [14, 56], splitRatio: [25, 75], mediaPad: [0, 120], bodyOpacity: [20, 100], bulletSize: [40, 100] };
+export const STYLE_NUMBERS = { titleSize: [28, 160], subSize: [14, 72], bodySize: [14, 56], splitRatio: [25, 75], mediaPad: [0, 120], bodyOpacity: [20, 100], copyOpacity: [20, 100], bulletSize: [40, 100] };
 export const STYLE_CHOICES = {
   align: ['left', 'center', 'right'],
   bodyAlign: ['left', 'center', 'right'],
@@ -436,6 +436,7 @@ export function styleVars(slide) {
   num('bodySize', '--slide-body-size', 'px');
   if (STYLE_CHOICES.bodyColor.includes(st.bodyColor)) out.push(['--slide-body', slotCss(st.bodyColor)]);
   if (inRange(st.bodyOpacity, STYLE_NUMBERS.bodyOpacity)) out.push(['--slide-body-opacity', cssNumber(st.bodyOpacity / 100, 2)]);
+  if (inRange(st.copyOpacity, STYLE_NUMBERS.copyOpacity)) out.push(['--slide-copy-opacity', cssNumber(st.copyOpacity / 100, 2)]);
   if (inRange(st.bulletSize, STYLE_NUMBERS.bulletSize)) out.push(['--slide-bullet-size', cssNumber(st.bulletSize / 100, 2) + 'em']);
   if (SPLITS.includes(layoutOf(slide))) {
     num('splitRatio', '--slide-split', '%');
@@ -901,6 +902,15 @@ function mediaSlot(slide, slot, ctx, always, animate = false, markShape = null) 
         frame.append(img);
         if (diagram) mountDiagram(frame, img, src, label);
       }
+    }
+    const caption = !slot && typeof slide.mediaCaption === 'string' ? slide.mediaCaption.trim() : '';
+    if (caption) {
+      // A small label above the media (e.g. a screenshot's URL). Mirrors build.py media_caption().
+      const p = document.createElement('p');
+      p.className = 'media-caption';
+      p.textContent = caption;
+      frame.classList.add('has-caption');
+      frame.prepend(p);
     }
     return frame;
   }
