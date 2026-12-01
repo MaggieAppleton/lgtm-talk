@@ -53,6 +53,10 @@ def mark_spot(slide, role):
         return "margin"
     if slide.get("layout") == "cards" and kind != "divider":
         return "free"
+    if THEME["roles"][role]["use"] == "none":
+        boxes = slide.get("boxes")
+        placed = isinstance(boxes, dict) and isinstance(boxes.get("mark"), dict)
+        return "free" if placed and kind != "divider" else "none"
     if slide.get("sub") and kind != "divider":
         return "sub"
     if kind != "divider" and not slide.get("html") and not slide.get("mediaSrc") and slide.get("media"):

@@ -45,6 +45,11 @@ function markSpot(slide, kind, role) {
   if (slide.style && typeof slide.style === 'object' && slide.style.mark === 'none') return 'none';
   if (active.roles[role].use === 'layout') return 'margin';
   if (slide.layout === 'cards' && kind !== 'divider') return 'free';
+  // Roles with no marks (content, diagram) still show one the author placed by hand (boxes.mark).
+  if (active.roles[role].use === 'none') {
+    const placed = slide.boxes && typeof slide.boxes === 'object' && slide.boxes.mark && typeof slide.boxes.mark === 'object';
+    return placed && kind !== 'divider' ? 'free' : 'none';
+  }
   if (slide.sub && kind !== 'divider') return 'sub';
   if (kind !== 'divider' && !slide.html && !slide.mediaSrc && slide.media) return 'tag';
   return 'free';

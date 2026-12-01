@@ -22,7 +22,7 @@
   },
   "placement": { "layout": "margin", "x": 92, "y": 13, "size": 112, "rot": 0, "count": 1, "gap": 168, "opacity": 100, "keepClearOfText": true, "clearPad": 16 },
   "label": { "size": 30.72, "gap": 15.36, "inset": 120 },
-  "uses": { "title": "layout", "section": "layout", "content": "label", "diagram": "label", "transition": "layout" },
+  "uses": { "title": "layout", "section": "layout", "content": "none", "diagram": "none", "transition": "layout" },
   "legacyBackgrounds": ["#ffffff", "#fff", "white", "#0f3b3a"],
   "placeholders": { "visual": { "accent": "a2", "tint": 45, "edge": 35 }, "demo": { "accent": "a3", "tint": 35, "edge": 30 } }
 }

@@ -113,8 +113,8 @@ globalThis.DECK_THEME = {
     "uses": {
       "title": "layout",
       "section": "layout",
-      "content": "label",
-      "diagram": "label",
+      "content": "none",
+      "diagram": "none",
       "transition": "layout"
     },
     "legacyBackgrounds": [
@@ -184,7 +184,7 @@ globalThis.DECK_THEME = {
       "mark": "#673C34",
       "smallMark": "#E0A85A",
       "dark": false,
-      "use": "label"
+      "use": "none"
     },
     "diagram": {
       "ground": "paper",
@@ -194,7 +194,7 @@ globalThis.DECK_THEME = {
       "mark": "#673C34",
       "smallMark": "#E0A85A",
       "dark": false,
-      "use": "label"
+      "use": "none"
     },
     "transition": {
       "ground": "a2",

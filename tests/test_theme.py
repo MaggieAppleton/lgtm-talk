@@ -86,11 +86,8 @@ class ThemeTests(unittest.TestCase):
     def test_marks_sit_in_the_margin_or_beside_a_label(self):
         spots = {s["id"]: theme_of(s)["spot"] for s in SLIDES}
         self.assertEqual([spots[k] for k in ("t", "d", "tr")], ["margin"] * 3)
-        self.assertEqual(spots["xs"], "sub")
-        self.assertEqual(spots["v"], "tag")
-        self.assertEqual(spots["x"], "free")
-        self.assertEqual(spots["m"], "free")  # real media: no placeholder tag
-        self.assertEqual(spots["h"], "free")  # custom HTML wins over the placeholder
+        self.assertEqual(spots["xs"], "none")  # content and diagram roles carry no label marks
+        self.assertEqual([spots[k] for k in ("v", "x", "m", "h")], ["none"] * 4)
         self.assertEqual(spots["cs-sub"], "free")    # cards always uses the single headline-side mark
         self.assertEqual(spots["cs-nosub"], "free")
         margin = decor_markup(theme_of(SLIDES[0]))
@@ -98,7 +95,7 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(margin.count("<svg"), 1)
         self.assertIn('class="theme-mark is-margin"', margin)
         self.assertNotIn("<svg", decor_markup(theme_of(SLIDES[3])))
-        self.assertIn('class="theme-mark is-label"', decor_markup(theme_of(SLIDES[2])))
+        self.assertIn('class="theme-mark is-label"', decor_markup(theme_of({**SLIDES[2], "boxes": {"mark": {"x": 0}}})))  # a hand-placed mark
         self.assertIn('class="theme-mark is-label"', decor_markup(theme_of(SLIDES[-2])))
 
     def test_custom_background_cannot_add_css_declarations(self):

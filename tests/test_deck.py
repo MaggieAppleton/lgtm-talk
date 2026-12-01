@@ -427,13 +427,13 @@ class LayoutTests(unittest.TestCase):
                       '{"preset":"pine","palettes":{"pine":{"a2":"#C0FFEE"}},"grounds":{"section":"#123456","content":"ink"}});', page)
         self.assertNotIn("DeckThemeRuntime.applyCustom(section)", page)
         # Static grounds and contrast classes follow the scheme.
-        self.assertIn('theme role-content mark-sub mark-shape-asterisk on-dark" data-slide-id="s" data-theme-role="content"'
+        self.assertIn('theme role-content mark-none mark-shape-asterisk on-dark" data-slide-id="s" data-theme-role="content"'
                       ' data-background-color="#22271F"', page)
         self.assertIn('theme role-title mark-margin mark-shape-sawtooth on-dark" data-slide-id="slide-1-1" data-theme-role="title"'
                       ' data-background-color="#22271F"', page)
         self.assertIn('theme role-section mark-margin mark-shape-asterisk on-dark" data-slide-id="d" data-theme-role="section"'
                       ' data-background-color="#123456"', page)
-        self.assertIn('theme role-diagram mark-free mark-shape-sawtooth on-light" data-slide-id="r"', page)
+        self.assertIn('theme role-diagram mark-none mark-shape-sawtooth on-light" data-slide-id="r"', page)
 
     def test_deck_theme_grain_validation_and_static_export(self):
         valid = {
