@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Speaker view</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  /* Speaker view: two type sizes (UI 15px, notes 30px), told apart by weight and colour. */
+  :root { --ground: #1B1714; --frame: #000; --fg: #EFEAE1; --muted: #9C9088; --line: #2E2824; --accent: #ABD3CB; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--ground); color: var(--fg); }
+  body {
+    display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 20px; padding: 20px 28px 28px;
+    font: 400 15px/1.4 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums;
+  }
+  header { display: flex; align-items: center; gap: 24px; min-height: 32px; }
+  .time { font-weight: 600; color: var(--fg); background: none; border: 0; padding: 0; font: inherit; font-weight: 600; cursor: pointer; }
+  .time[aria-pressed="true"] { color: var(--muted); }
+  .where { color: var(--muted); }
+  .where b { color: var(--fg); font-weight: 500; }
+  .spacer { flex: 1; }
+  header button.link, header a {
+    color: var(--muted); background: none; border: 0; padding: 4px 0; font: inherit; text-decoration: none; cursor: pointer;
+  }
+  header button.link:hover, header a:hover { color: var(--fg); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  main { display: grid; grid-template-columns: minmax(0, 46fr) minmax(0, 54fr); gap: 36px; min-height: 0; }
+  .stage { display: grid; grid-template-rows: auto auto; align-content: start; gap: 24px; min-height: 0; }
+  figure { margin: 0; display: grid; gap: 8px; }
+  figcaption { color: var(--muted); font-weight: 500; }
+  figcaption.is-step { color: var(--accent); }
+  .frame { position: relative; aspect-ratio: 16 / 9; background: var(--frame); border-radius: 6px; overflow: hidden; cursor: pointer; }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; pointer-events: none; }
+  .next .frame { width: 72%; }
+  .end[hidden] { display: none; }
+  .end { position: absolute; inset: 0; display: grid; place-content: center; color: var(--muted); background: var(--frame); }
+
+  .notes { overflow-y: auto; min-height: 0; padding-right: 8px; }
+  .notes p {
+    margin: 0; font-size: 30px; line-height: 1.45; font-weight: 400; white-space: pre-wrap; max-width: 34em; text-wrap: pretty;
+  }
+  .notes p.empty { color: var(--muted); }
+</style>
+</head>
+<body>
+  <header>
+    <button type="button" class="time" id="timer" aria-pressed="false" title="Click to pause, double-click to reset">0:00</button>
+    <span class="where" id="where"></span>
+    <span class="spacer"></span>
+    <button type="button" class="link" id="open-audience">Open audience window</button>
+    <a id="editor" href="editor.html">Editor</a>
+  </header>
+  <main>
+    <div class="stage">
+      <figure class="now">
+        <div class="frame" id="now-frame" title="Click to advance"><iframe id="now" title="Current slide" tabindex="-1"></iframe></div>
+      </figure>
+      <figure class="next">
+        <figcaption id="next-label">Next</figcaption>
+        <div class="frame" id="next-frame" title="Click to advance">
+          <iframe id="next" title="Next step" tabindex="-1"></iframe>
+          <div class="end" id="end" hidden>End of the talk</div>
+        </div>
+      </figure>
+    </div>
+    <section class="notes" aria-label="Speaker notes" aria-live="polite"><p id="notes"></p></section>
+  </main>
+  <script type="module" src="js/speaker.js"></script>
+</body>
+</html>

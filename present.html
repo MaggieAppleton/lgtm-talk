@@ -12,39 +12,25 @@
 <link rel="stylesheet" href="css/slides.css">
 <link rel="stylesheet" href="css/theme.css">
 <style>
-  .present-controls {
-    position: fixed; left: 16px; bottom: 16px; z-index: 40; display: flex; gap: 8px;
-    transition: opacity 300ms cubic-bezier(0.16, 1, 0.3, 1), transform 300ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-  .present-controls.idle { opacity: 0; transform: translateY(6px); pointer-events: none; }
-  .present-controls button, .present-controls a {
-    display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 20px;
-    border: 1px solid #c8ccd4; background: #fff; color: var(--ink); font: 500 14px/1 Inter, sans-serif;
-    text-decoration: none; cursor: pointer;
-  }
-  .present-controls :focus-visible { outline: 3px solid var(--visual-edge); outline-offset: 2px; }
+  /* Audience view: the slide alone, scaled to fit at 16:9, on black letterbox bars. */
+  html, body, .reveal-viewport { background: #000 !important; }
+  .reveal .backgrounds { display: none; }
+  .reveal .slides { overflow: hidden; }
   .present-message {
     position: fixed; inset: 0; display: grid; place-content: center; gap: 12px; padding: 24px;
-    font: 400 15px/1.5 Inter, sans-serif; color: var(--ink); max-width: 480px; margin: 0 auto;
+    font: 400 15px/1.5 Inter, sans-serif; color: #EFEAE1; max-width: 480px; margin: 0 auto;
   }
   .present-message h1 { font-size: 15px; font-weight: 600; margin: 0; }
   .present-message p { margin: 0; }
-  .present-message button { justify-self: start; min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #c8ccd4; background: #fff; font: inherit; cursor: pointer; }
-  @media (prefers-reduced-motion: reduce) { .present-controls { transition: opacity 200ms; transform: none !important; } }
-  @media print { .present-controls { display: none; } }
+  .present-message button { justify-self: start; min-height: 36px; padding: 0 14px; border-radius: 8px; border: 1px solid #5a4d44; background: transparent; color: inherit; font: inherit; cursor: pointer; }
 </style>
 </head>
 <body>
   <div class="reveal">
     <div class="slides" id="slides"></div>
   </div>
-  <div class="present-controls" id="controls" hidden>
-    <button type="button" id="notes-btn" aria-pressed="false">Show notes</button>
-    <a id="back-to-editor" href="editor.html">Edit this slide</a>
-  </div>
   <div class="present-message" id="message" hidden></div>
   <script src="vendor/reveal/reveal.js"></script>
-  <script src="vendor/reveal/plugin/notes/notes.js"></script>
   <script type="module" src="js/present.js"></script>
 </body>
 </html>

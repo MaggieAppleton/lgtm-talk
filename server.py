@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent
 MAX_DECK = 8 * 1024 * 1024
 MAX_ASSET = 250 * 1024 * 1024
 ASSET_EXTENSIONS = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".mp4", ".webm", ".mov"}
-PUBLIC_FILES = {"editor.html", "present.html", "index.html", "favicon.ico"}
+PUBLIC_FILES = {"editor.html", "present.html", "speaker.html", "index.html", "favicon.ico"}
 PUBLIC_FOLDERS = {"css", "js", "vendor", "assets", "design"}
 
 

@@ -356,10 +356,12 @@ async function present() {
   // Commit URL fields that save on change before taking the saved snapshot.
   if (isTyping(document.activeElement)) document.activeElement.blur();
   const id = canvas.selectedId || store.slides[0]?.id;
-  const url = `present.html${id ? `?slide=${encodeURIComponent(id)}` : ''}`;
-  // Open synchronously so the browser treats it as a user action, then point it
-  // at the deck once every pending edit is on disk.
-  const win = window.open('', 'lgtm-present');
+  const q = id ? `?slide=${encodeURIComponent(id)}` : '';
+  // Presenting opens two synced views: the audience window (a popup to share or move to the second display) and
+  // the speaker view, which takes over this tab. Open the popup synchronously so the browser treats it as a user
+  // action, then point it at the deck once every pending edit is on disk. If it is blocked, the speaker view has
+  // an "Open audience window" button.
+  const win = window.open('', 'lgtm-audience', 'popup,width=1280,height=720');
   try {
     if (win) win.document.title = 'Saving…';
   } catch { /* cross-origin: an earlier presentation is still open */ }
@@ -370,11 +372,8 @@ async function present() {
     toast(`Not presenting: the latest edits aren’t saved (${err.message}).`, { action: 'Retry', run: present });
     return;
   }
-  if (win) {
-    win.location.href = new URL(url, location.href).href;
-    win.focus();
-  }
-  else location.href = url;
+  if (win) win.location.href = new URL(`present.html${q}`, location.href).href;
+  location.href = `speaker.html${q}`;
 }
 
 // --- toast ---------------------------------------------------------------------------

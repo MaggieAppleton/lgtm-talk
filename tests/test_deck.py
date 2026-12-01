@@ -95,6 +95,20 @@ class DeckTests(unittest.TestCase):
                 store.save(invalid, result["revision"])
             self.assertEqual((root / "slides.json").read_bytes(), before)
 
+    def test_generated_presentation_shows_the_slide_alone(self):
+        page = render(self.deck)
+        for setting in ("margin:0,", "controls:false", "progress:false", "slideNumber:false", "embedded:false"):
+            self.assertIn(setting, page)
+        self.assertNotIn("notes-toggle", page)
+        self.assertIn(".reveal .backgrounds{display:none;}", page)
+        self.assertIn("plugins:[RevealNotes]", page)
+
+    def test_speaker_view_is_served(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "speaker.html").write_text("ok")
+            self.assertEqual(public_path(root, "/speaker.html"), root.resolve() / "speaker.html")
+
     def test_render_escapes_text_and_sandboxes_custom_html(self):
         self.deck["slides"][0].update(title="<script>unsafe</script>",
                                       html='<script>alert(1)</script><svg></svg>')

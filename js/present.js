@@ -1,5 +1,9 @@
-// Presentation: fetch the saved deck, render each slide with the shared
-// renderer, and hand the sections to Reveal. S opens the speaker view.
+// Presentation: fetch the saved deck, render each slide with the shared renderer, and hand the sections to Reveal.
+// Two modes share this page:
+//   audience (default): the slide alone, no chrome, synced with the speaker view over BroadcastChannel.
+//     S opens the speaker view, F goes fullscreen, a click advances.
+//   ?view=preview: a still frame for the speaker view (js/speaker.js), which drives it through window.deck.
+//     &still turns off media autoplay (the speaker's "next" frame).
 
 import {
   renderSection,
@@ -13,10 +17,14 @@ import {
   deckTypeVars,
 } from './slides.js';
 import { runtime, setActiveTheme, settleMarks } from './theme.js';
+import { linkReveal } from './present-sync.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
-const isReceiver = params.has('receiver'); // speaker view's preview frames
+const isPreview = params.get('view') === 'preview';
+// Resolves with the Reveal instance once it is on its first slide; the speaker view awaits it.
+let deckReady;
+window.deckReady = new Promise((resolve) => { deckReady = resolve; });
 
 async function start() {
   let data;
@@ -46,13 +54,22 @@ async function start() {
   holder.replaceChildren(...deck.slides.map((s) => renderSection(s, { mode: 'present', number: nums.get(s.id) })));
 
   const reveal = new Reveal({
-    hash: true,
-    slideNumber: 'c/t',
     width: 1280,
     height: 720,
-    margin: 0.06,
-    transition: 'fade',
+    margin: 0,
+    center: true,
+    embedded: false,
+    controls: false,
+    progress: false,
+    slideNumber: false,
+    help: false,
+    hash: !isPreview,
+    keyboard: !isPreview,
+    // Previews jump straight to a step; the audience sees the real transitions.
+    transition: isPreview ? 'none' : 'fade',
     transitionSpeed: 'fast',
+    autoAnimate: !isPreview,
+    autoPlayMedia: params.has('still') ? false : null,
     autoAnimateEasing: 'cubic-bezier(0.22, 1, 0.36, 1)',
     autoAnimateDuration: 0.75,
     autoAnimateUnmatched: true,
@@ -61,7 +78,6 @@ async function start() {
         ({ from, to }) => !from.closest('.is-hidden, .is-cleared') && !to.closest('.is-hidden, .is-cleared')
       );
     },
-    plugins: [RevealNotes],
   });
   await reveal.initialize();
   const settleAll = () => { for (const section of holder.children) settleMarks(section); };
@@ -81,46 +97,28 @@ async function start() {
   // Open on the slide chosen in the editor, unless the URL already says where we are.
   const wanted = params.get('slide');
   const hasHash = /^#\/\d/.test(location.hash);
-  if (wanted && !hasHash && !isReceiver) {
+  if (wanted && (isPreview || !hasHash)) {
     const i = deck.slides.findIndex((s) => s.id === wanted);
     if (i >= 0) reveal.slide(i);
   }
-  if (!isReceiver) setupControls(reveal, deck);
+  window.deck = reveal;
+  if (!isPreview) setupAudience(reveal, deck);
+  deckReady(reveal);
 }
 
-function setupControls(reveal, deck) {
-  const controls = $('controls');
-  const notesBtn = $('notes-btn');
-  const back = $('back-to-editor');
-  controls.hidden = false;
-
-  notesBtn.addEventListener('click', () => {
-    const on = !reveal.getConfig().showNotes;
-    reveal.configure({ showNotes: on });
-    setTimeout(() => reveal.layout(), 50);
-    notesBtn.setAttribute('aria-pressed', String(on));
-    notesBtn.textContent = on ? 'Hide notes' : 'Show notes';
-  });
-
-  const syncBack = () => {
+function setupAudience(reveal, deck) {
+  linkReveal(reveal);
+  // S opens (or brings back) the speaker view on the current slide.
+  reveal.addKeyBinding({ keyCode: 83, key: 'S', description: 'Speaker view' }, () => {
     const id = deck.slides[reveal.getIndices().h]?.id;
-    back.href = id ? `editor.html#slide=${encodeURIComponent(id)}` : 'editor.html';
-  };
-  reveal.on('slidechanged', syncBack);
-  syncBack();
-
-  // Controls rest out of sight and return when the pointer moves.
-  let idle;
-  const wake = () => {
-    controls.classList.remove('idle');
-    clearTimeout(idle);
-    idle = setTimeout(() => {
-      if (!controls.contains(document.activeElement)) controls.classList.add('idle');
-    }, 2200);
-  };
-  addEventListener('pointermove', wake);
-  controls.addEventListener('focusin', wake);
-  wake();
+    window.open(`speaker.html${id ? `?slide=${encodeURIComponent(id)}` : ''}`, 'lgtm-speaker');
+  });
+  // A click advances, like a clicker; Shift-click goes back.
+  addEventListener('click', (e) => {
+    if (e.button !== 0 || e.target.closest('a, button, input, textarea, select')) return;
+    if (e.shiftKey) reveal.prev();
+    else reveal.next();
+  });
 }
 
 function showMessage(title, text) {

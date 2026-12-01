@@ -705,11 +705,14 @@ def render(source):
 <link rel="stylesheet" href="css/theme.css">
 {theme_style}<style>
 .reveal .notes{{white-space:pre-wrap;}}
+/* The slide alone, scaled to fit at 16:9, on black letterbox bars; S opens Reveal's speaker view. */
+html,body,.reveal-viewport{{background:#000 !important;}}
+.reveal .backgrounds{{display:none;}}
+.reveal .slides{{overflow:hidden;}}
 </style>
 </head>
 <body>
 <div class="reveal"{reveal_attrs}><div class="slides">{slides}</div></div>
-<button id="notes-toggle" type="button" aria-pressed="false">Show notes</button>
 <script src="vendor/reveal/reveal.js"></script>
 <script src="vendor/reveal/plugin/notes/notes.js"></script>
 <script src="js/theme-data.js"></script>
@@ -718,7 +721,7 @@ def render(source):
 // Custom grounds get their text, label and mark colours from the same runtime as the editor.
 const sections=[...document.querySelectorAll('.slides > section')];
 {theme_script}
-const deck = new Reveal({{hash:true,slideNumber:'c/t',width:1280,height:720,margin:0.06,transition:'fade',transitionSpeed:'fast',autoAnimateEasing:'cubic-bezier(0.22, 1, 0.36, 1)',autoAnimateDuration:0.75,autoAnimateUnmatched:true,autoAnimateMatcher(fromSlide,toSlide){{return this.getAutoAnimatePairs(fromSlide,toSlide).filter(({{from,to}})=>!from.closest('.is-hidden, .is-cleared')&&!to.closest('.is-hidden, .is-cleared'));}},plugins:[RevealNotes]}});
+const deck = new Reveal({{hash:true,width:1280,height:720,margin:0,center:true,embedded:false,controls:false,progress:false,slideNumber:false,transition:'fade',transitionSpeed:'fast',autoAnimateEasing:'cubic-bezier(0.22, 1, 0.36, 1)',autoAnimateDuration:0.75,autoAnimateUnmatched:true,autoAnimateMatcher(fromSlide,toSlide){{return this.getAutoAnimatePairs(fromSlide,toSlide).filter(({{from,to}})=>!from.closest('.is-hidden, .is-cleared')&&!to.closest('.is-hidden, .is-cleared'));}},plugins:[RevealNotes]}});
 deck.initialize().then(()=>{{
   // Keep marks clear of text, as in the editor; again once fonts (and any per-slide overrides) have loaded.
   const clear=()=>sections.forEach(s=>DeckThemeRuntime.clearMarks(s));
@@ -729,8 +732,7 @@ deck.initialize().then(()=>{{
   const used=[...new Set([root?.dataset.headingFont,root?.dataset.deckSubFont,root?.dataset.deckBodyFont,...sections.flatMap(s=>[s.dataset.titleFont,s.dataset.bodyFont])].filter(f=>faces[f]))];
   if(used.length&&document.fonts&&document.fonts.load){{Promise.all(used.flatMap(f=>faces[f].map(spec=>document.fonts.load(spec)))).then(clear,()=>{{}});}}
 }});
-const btn=document.getElementById('notes-toggle');
-btn.addEventListener('click',()=>{{const on=!deck.getConfig().showNotes;deck.configure({{showNotes:on}});deck.layout();btn.setAttribute('aria-pressed',String(on));btn.textContent=on?'Hide notes':'Show notes';}});
+addEventListener('click',e=>{{if(e.button!==0||e.target.closest('a,button'))return;e.shiftKey?deck.prev():deck.next();}});
 </script>
 </body></html>
 '''

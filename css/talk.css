@@ -248,6 +248,3 @@ LAYOUT: one idea per slide, title upper left, media frame filling the rest.
 .reveal .slide-number { background: transparent; color: var(--muted); font-family: Inter, sans-serif; font-size: 14px; }
 .reveal .speaker-notes { font-family: Inter, sans-serif; }
 
-#notes-toggle { position: fixed; left: 16px; bottom: 16px; z-index: 40; min-height: 44px; padding: 0 16px; border-radius: 22px; border: 1px solid #c8ccd4; background: #fff; color: var(--ink); font: 500 15px/1 Inter, sans-serif; cursor: pointer; }
-#notes-toggle:focus-visible { outline: 3px solid var(--visual-edge); outline-offset: 2px; }
-@media print { #notes-toggle { display: none; } }

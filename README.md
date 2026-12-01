@@ -21,12 +21,22 @@ Double-click a slide to edit it up close; Escape returns to the canvas. Drag sli
 
 Choices persist in the browser and can be copied from each jig's summary. The jigs themselves do not change the deck; the chosen type and palette are applied separately (`docs/typography.md`, `docs/palette.md`). Element comments use the existing Agentation service on port 4747. Research is in `research/typography.md`; the reusable skill is in `skills/slide-typography/`.
 
-`present.html` is the live presentation. `index.html` is the generated presentation and can be opened separately with its `vendor`, `css` and `assets` folders. Reveal.js 5.2.1 is vendored in `vendor/reveal`. Press arrow keys to advance and `S` for the Reveal speaker view. The presentation's notes control shows notes in the current window.
+## Present
+
+Present in the editor (or P) opens two synced views:
+
+- **Audience window** (`present.html`): a popup with the slide alone, scaled to 16:9 on black bars, with no controls. Share it or move it to the second display; F goes fullscreen. Arrow keys, space or a click advance (Shift-click goes back). S opens the speaker view.
+- **Speaker view** (`speaker.html`): replaces the editor tab. It shows the current slide and step, what comes next (the next fragment or carousel step, else the next slide), the notes, the elapsed time (click to pause, double-click to reset) and the slide number. Keys and clicks here drive the audience window too. If the browser blocked the popup, use Open audience window.
+
+The two stay in step over a `BroadcastChannel` (`js/present-sync.js`); either can be reloaded or opened later and picks up where the other is.
+
+`index.html` is the generated presentation and can be opened separately with its `vendor`, `css` and `assets` folders. It has the same chrome-free audience view; there, S opens Reveal's own speaker window. Reveal.js 5.2.1 is vendored in `vendor/reveal`.
 
 ## Files
 
 - `slides.json`: ordered slide source, including section dividers. Each slide has a stable id; array order is presentation order. Text, notes, body, media paths, background and optional HTML belong to the slide.
 - `editor.html`, `css/editor.css`, `js/`: the authoring interface.
+- `present.html`, `speaker.html`, `js/present.js`, `js/speaker.js`, `js/present-sync.js`: the audience and speaker views.
 - `assets/`: uploaded images and videos. Maximum upload: 250 MB. MOV playback depends on the browser and codec; MP4 or WebM is more portable.
 - `build.py`: generates the standalone presentation. Run `python3 build.py` after editing JSON directly.
 - `css/talk.css`: the original presentation styles.
