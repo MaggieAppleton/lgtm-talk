@@ -589,3 +589,43 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
   background: var(--grain-dark-light-tint, var(--grain-light));
   opacity: var(--grain-dark-light-opacity, 0.108);
 }
+
+/* --- Carousel (inline .ft-slide scenes) -------------------------------------------------------------------------
+   A filmstrip of framed images that steps with Reveal fragments, no script. Markup:
+   .carousel > .carousel-track > .carousel-item[style="--n: 0..5"] > img + .carousel-caption
+            > .carousel-steps > span.fragment (one per step after the first)
+   Each visible step span moves the track one item left. Earlier items fade away, the next one peeks in from the
+   right edge, and only the current item's caption shows. Images take the deck's framed treatment. */
+.reveal .carousel { --i: 0; --item-w: 740px; --item-h: 416px; --gap: 48px; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.reveal .carousel:has(.carousel-steps > :nth-child(1).visible) { --i: 1; }
+.reveal .carousel:has(.carousel-steps > :nth-child(2).visible) { --i: 2; }
+.reveal .carousel:has(.carousel-steps > :nth-child(3).visible) { --i: 3; }
+.reveal .carousel:has(.carousel-steps > :nth-child(4).visible) { --i: 4; }
+.reveal .carousel:has(.carousel-steps > :nth-child(5).visible) { --i: 5; }
+.reveal .carousel-steps { position: absolute; width: 0; height: 0; overflow: hidden; }
+.reveal .carousel-track {
+  position: absolute; left: var(--carousel-x, 88px); top: var(--carousel-y, 196px);
+  display: flex; gap: var(--gap);
+  transform: translateX(calc(var(--i) * -1 * (var(--item-w) + var(--gap))));
+  transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.reveal .carousel-item {
+  flex: none; width: var(--item-w); display: flex; flex-direction: column; gap: 20px;
+  opacity: clamp(0, calc(1 + (var(--n) - var(--i)) * 4), 1);
+  transition: opacity 0.6s ease;
+}
+.reveal .carousel-item > img {
+  display: block; width: var(--item-w); height: var(--item-h); margin: 0; object-fit: cover;
+  border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow);
+}
+.reveal .carousel-caption {
+  display: block; margin: 0; max-width: var(--item-w);
+  font-family: var(--font-body); font-size: var(--slide-body-size, var(--body-size, 24px)); line-height: 1.3;
+  color: var(--slide-body, var(--slide-fg));
+  opacity: clamp(0, calc(1 - max(var(--n) - var(--i), var(--i) - var(--n)) * 4), 1);
+  transition: opacity 0.5s ease 0.25s;
+}
+.reveal .carousel-caption strong { color: var(--slide-fg); font-weight: 600; margin-right: 0.35em; }
+@media (prefers-reduced-motion: reduce) {
+  .reveal .carousel-track, .reveal .carousel-item, .reveal .carousel-caption { transition: none; }
+}
