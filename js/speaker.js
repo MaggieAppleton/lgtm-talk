@@ -60,7 +60,18 @@ function render() {
 const FORWARD = new Set(['ArrowRight', 'ArrowDown', 'PageDown', ' ', 'Enter', 'n', 'N']);
 const BACK = new Set(['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace', 'p', 'P']);
 
+// Escape ends the talk: the audience window closes and this tab goes back to the editor on the current slide.
+let link;
+const leave = () => { location.href = $('editor').href; };
+$('editor').addEventListener('click', () => link?.end());
+
 addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    e.preventDefault();
+    if (document.fullscreenElement) document.exitFullscreen();
+    else { link?.end(); leave(); }
+    return;
+  }
   if (!now || e.metaKey || e.ctrlKey || e.altKey) return;
   if (e.target.closest?.('button, a') && (e.key === ' ' || e.key === 'Enter')) return;
   if (e.key === ' ' && e.shiftKey) { e.preventDefault(); now.prev(); return; }
@@ -100,5 +111,5 @@ timer.addEventListener('dblclick', () => { started = Date.now(); pausedAt = null
 [now, next] = await Promise.all([deckOf(nowFrame), deckOf(nextFrame)]);
 document.title = `Speaker view: ${nowFrame.contentDocument.title}`;
 for (const ev of ['slidechanged', 'fragmentshown', 'fragmenthidden']) now.on(ev, render);
-linkReveal(now);
+link = linkReveal(now, { onEnd: leave });
 render();

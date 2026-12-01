@@ -17,7 +17,7 @@ import {
   deckTypeVars,
 } from './slides.js';
 import { runtime, setActiveTheme, settleMarks } from './theme.js';
-import { linkReveal } from './present-sync.js';
+import { linkReveal, handleEscape } from './present-sync.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -107,7 +107,24 @@ async function start() {
 }
 
 function setupAudience(reveal, deck) {
-  linkReveal(reveal);
+  const editorUrl = () => {
+    const id = deck.slides[reveal.getIndices().h]?.id;
+    return id ? `editor.html#slide=${encodeURIComponent(id)}` : 'editor.html';
+  };
+  // Leaving: a popup the editor opened closes itself; a window opened any other way goes back to the editor.
+  const leave = () => {
+    window.close();
+    setTimeout(() => { location.href = editorUrl(); }, 150);
+  };
+  const link = linkReveal(reveal, { onEnd: leave });
+  // Escape is ours, caught before Reveal (whose Escape opens the overview, and which ignores keys while paused).
+  // It peels back fullscreen, the overview or the pause screen first; then it ends the talk in every window.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    handleEscape(reveal, document, () => { link?.end(); leave(); });
+  }, true);
   // S opens (or brings back) the speaker view on the current slide.
   reveal.addKeyBinding({ keyCode: 83, key: 'S', description: 'Speaker view' }, () => {
     const id = deck.slides[reveal.getIndices().h]?.id;

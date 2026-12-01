@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createLink, linkReveal, positionOf, samePosition, stateOf, stepsOf, clock } from '../js/present-sync.js';
+import { createLink, linkReveal, escapeStep, handleEscape, positionOf, samePosition, stateOf, stepsOf, clock } from '../js/present-sync.js';
 
 // A bus that delivers to every other window, later (like BroadcastChannel), so ordering bugs show up.
 function bus() {
@@ -110,4 +110,35 @@ test('the clock reads minutes and seconds', () => {
   assert.equal(clock(0), '0:00');
   assert.equal(clock(65_400), '1:05');
   assert.equal(clock(3_725_000), '1:02:05');
+});
+
+test('ending the talk in one window ends it in the others', () => {
+  const b = bus();
+  const at = () => ({ h: 0, v: 0, f: -1 });
+  let ended = 0;
+  let other;
+  b.join((m) => other.receive(m));
+  other = createLink({ post: () => {}, read: at, apply: () => {}, ended: () => ended++ });
+  const me = createLink({ post: b.join(() => {}), read: at, apply: () => {} });
+  me.end();
+  b.flush();
+  assert.equal(ended, 1);
+});
+
+test('Escape peels back fullscreen, overlays, overview and pause before leaving', () => {
+  const calls = [];
+  const deck = (o = {}) => ({
+    isOverlayOpen: () => !!o.overlay, isOverview: () => !!o.overview, isPaused: () => !!o.paused,
+    closeOverlay: () => calls.push('closeOverlay'), toggleOverview: (v) => calls.push(`overview:${v}`),
+    togglePause: (v) => calls.push(`pause:${v}`),
+  });
+  const doc = (fs) => ({ fullscreenElement: fs ? {} : null, exitFullscreen: () => calls.push('exitFullscreen') });
+  const exit = () => calls.push('exit');
+  assert.equal(escapeStep(deck({ overview: true }), doc(true)), 'fullscreen');
+  assert.equal(handleEscape(deck({ overview: true, paused: true }), doc(false), exit), 'overview');
+  assert.equal(handleEscape(deck({ paused: true }), doc(false), exit), 'paused');
+  assert.equal(handleEscape(deck({ overlay: true }), doc(false), exit), 'overlay');
+  assert.equal(handleEscape(deck(), doc(true), exit), 'fullscreen');
+  assert.equal(handleEscape(deck(), doc(false), exit), 'exit');
+  assert.deepEqual(calls, ['overview:false', 'pause:false', 'closeOverlay', 'exitFullscreen', 'exit']);
 });

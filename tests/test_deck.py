@@ -102,6 +102,8 @@ class DeckTests(unittest.TestCase):
         self.assertNotIn("notes-toggle", page)
         self.assertIn(".reveal .backgrounds{display:none;}", page)
         self.assertIn("plugins:[RevealNotes]", page)
+        self.assertIn(".reveal.overview .slides{overflow:visible;}", page)
+        self.assertIn("if(e.key!=='Escape')return;", page)
 
     def test_speaker_view_is_served(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -24,12 +24,14 @@ export function stateOf(pos) {
  * post(message) sends to the other windows; read() gives this window's position; apply(position) moves it.
  * Call moved() whenever the deck reports a slide or fragment change, and receive(message) for each message.
  */
-export function createLink({ post, read, apply }) {
+export function createLink({ post, read, apply, ended }) {
   // The last position this link sent or applied. A change event that only reports it is an echo of a remote
   // move and is not sent again; without this two quick key presses could bounce the other window back.
   let known = null;
   return {
     hello() { post({ type: 'hello' }); },
+    /** The presenter left (Escape): every other window leaves too. */
+    end() { post({ type: 'end' }); },
     moved() {
       const pos = read();
       if (samePosition(pos, known)) return false;
@@ -39,7 +41,9 @@ export function createLink({ post, read, apply }) {
     },
     receive(msg) {
       if (!msg || typeof msg !== 'object') return;
-      if (msg.type === 'hello') {
+      if (msg.type === 'end') {
+        ended?.();
+      } else if (msg.type === 'hello') {
         known = read();
         post({ type: 'position', position: known });
       } else if (msg.type === 'position' && msg.position) {
@@ -52,19 +56,44 @@ export function createLink({ post, read, apply }) {
 }
 
 /** Wire a Reveal instance to the channel. Returns the link (or null where BroadcastChannel is missing). */
-export function linkReveal(reveal, { channel = CHANNEL, onApply } = {}) {
+export function linkReveal(reveal, { channel = CHANNEL, onApply, onEnd } = {}) {
   if (typeof BroadcastChannel === 'undefined') return null;
   const bc = new BroadcastChannel(channel);
   const link = createLink({
     post: (m) => bc.postMessage(m),
     read: () => positionOf(reveal.getState()),
     apply: (pos) => { reveal.setState(stateOf(pos)); onApply?.(pos); },
+    ended: () => onEnd?.(),
   });
   bc.onmessage = (e) => link.receive(e.data);
   for (const ev of ['slidechanged', 'fragmentshown', 'fragmenthidden']) reveal.on(ev, () => link.moved());
   link.hello();
   link.close = () => bc.close();
   return link;
+}
+
+/**
+ * What Escape should do, one layer at a time: leave fullscreen, then close whatever Reveal has over the slide
+ * (an overlay, the overview on O, the black pause screen on B, V or .), and only then leave the presentation.
+ * Reveal's own Escape toggles the overview, which on the audience's black page reads as a blank screen.
+ */
+export function escapeStep(reveal, doc) {
+  if (doc?.fullscreenElement) return 'fullscreen';
+  if (reveal?.isOverlayOpen?.()) return 'overlay';
+  if (reveal?.isOverview?.()) return 'overview';
+  if (reveal?.isPaused?.()) return 'paused';
+  return 'exit';
+}
+
+/** Carry out escapeStep(). exit() runs only when nothing else was open. Returns the step taken. */
+export function handleEscape(reveal, doc, exit) {
+  const step = escapeStep(reveal, doc);
+  if (step === 'fullscreen') doc.exitFullscreen?.();
+  else if (step === 'overlay') reveal.closeOverlay();
+  else if (step === 'overview') reveal.toggleOverview(false);
+  else if (step === 'paused') reveal.togglePause(false);
+  else exit();
+  return step;
 }
 
 /** Fragment steps on a slide: how many there are and which one is showing (0 = none yet). */

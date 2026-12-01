@@ -709,6 +709,7 @@ def render(source):
 html,body,.reveal-viewport{{background:#000 !important;}}
 .reveal .backgrounds{{display:none;}}
 .reveal .slides{{overflow:hidden;}}
+.reveal.overview .slides{{overflow:visible;}}
 </style>
 </head>
 <body>
@@ -732,6 +733,8 @@ deck.initialize().then(()=>{{
   const used=[...new Set([root?.dataset.headingFont,root?.dataset.deckSubFont,root?.dataset.deckBodyFont,...sections.flatMap(s=>[s.dataset.titleFont,s.dataset.bodyFont])].filter(f=>faces[f]))];
   if(used.length&&document.fonts&&document.fonts.load){{Promise.all(used.flatMap(f=>faces[f].map(spec=>document.fonts.load(spec)))).then(clear,()=>{{}});}}
 }});
+// Escape peels back fullscreen, an overlay, the overview (O) or the pause screen; Reveal's own Escape opens the overview.
+document.addEventListener('keydown',e=>{{if(e.key!=='Escape')return;e.preventDefault();e.stopImmediatePropagation();if(document.fullscreenElement)document.exitFullscreen();else if(deck.isOverlayOpen())deck.closeOverlay();else if(deck.isOverview())deck.toggleOverview(false);else if(deck.isPaused())deck.togglePause(false);}},true);
 addEventListener('click',e=>{{if(e.button!==0||e.target.closest('a,button'))return;e.shiftKey?deck.prev():deck.next();}});
 </script>
 </body></html>

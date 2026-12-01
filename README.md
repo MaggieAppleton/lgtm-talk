@@ -25,8 +25,10 @@ Choices persist in the browser and can be copied from each jig's summary. The ji
 
 Present in the editor (or P) opens two synced views:
 
-- **Audience window** (`present.html`): a popup with the slide alone, scaled to 16:9 on black bars, with no controls. Share it or move it to the second display; F goes fullscreen. Arrow keys, space or a click advance (Shift-click goes back). S opens the speaker view.
+- **Audience window** (`present.html`): a popup with the slide alone, scaled to 16:9 on black bars, with no controls. Share it or move it to the second display; F goes fullscreen. Arrow keys, space or a click advance (Shift-click goes back). S opens the speaker view, O the slide overview.
 - **Speaker view** (`speaker.html`): replaces the editor tab. It shows the current slide and step, what comes next (the next fragment or carousel step, else the next slide), the notes, the elapsed time (click to pause, double-click to reset) and the slide number. Keys and clicks here drive the audience window too. If the browser blocked the popup, use Open audience window.
+
+Escape ends the talk: it first leaves fullscreen, the overview or the black pause screen (B), then closes the audience window and takes the speaker tab back to the editor on the current slide. End and edit in the speaker view does the same.
 
 The two stay in step over a `BroadcastChannel` (`js/present-sync.js`); either can be reloaded or opened later and picks up where the other is.
 
