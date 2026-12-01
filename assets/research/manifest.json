@@ -182,8 +182,8 @@
       "source_url": "https://simonwillison.net/2025/Oct/29/minimax-m2/",
       "asset_url": "https://static.simonwillison.net/static/2025/m2-pelican.png",
       "sha256": "fff92a174b1bc3a47c7bdcd487b0f4e45053a36d046634f3353676e30d2ff1d7",
-      "slide_id": "slide-3-11",
-      "selection_note": "Illustrative result from a single SVG prompt."
+      "slide_id": null,
+      "selection_note": "No longer shown; slide-3-11 became a four-step evidence carousel (2026-12-01)."
     },
     {
       "slide": 46,
@@ -198,8 +198,9 @@
       "source_url": "https://arxiv.org/html/2610.12954v1#S4.F6",
       "asset_url": "https://arxiv.org/html/2610.12954v1/figures/mathvis/fig-scorecard-forest.png",
       "sha256": "0ede17d56f50b553702630e35604b0ff804ee2d5d506ddbdfc8daec74c71a0d8",
-      "slide_id": "slide-3-11",
-      "rights": "The arXiv preprint is marked CC0."
+      "slide_id": null,
+      "rights": "The arXiv preprint is marked CC0.",
+      "selection_note": "No longer shown; slide-3-11 became a four-step evidence carousel (2026-12-01)."
     },
     {
       "slide": 47,
@@ -232,6 +233,54 @@
       "slide_id": "slide-3-12",
       "video_timestamp": "00:01:52.500",
       "acquisition": "Frame from the official embedded launch video, extracted at native resolution."
+    },
+    {
+      "slide": 51,
+      "slide_id": "slide-3-11",
+      "creator": "Jingjing Wei, Hao Zhao, Xinke Li, Linxi Yu, Xiaosong Gao and Shanshan Xiao",
+      "title": "MathVis: Can AI Reason through Drawing? A Benchmark for Mathematical Figure Generation",
+      "year": 2026,
+      "rights": "The arXiv preprint is marked CC0.",
+      "filename": "mathvis-mandelbrot-expert-reference.png",
+      "format": "PNG",
+      "caption": "Figure 10: expert reference figure for the Mandelbrot set task, with equipotential lines and rational external rays. Trimmed and resized.",
+      "source_url": "https://arxiv.org/html/2610.12954v1#S4.SS9",
+      "asset_url": "https://arxiv.org/html/2610.12954v1/figures/mathvis/fig-mandelbrot-reference-uploaded.png",
+      "width": 900,
+      "height": 900,
+      "sha256": "1a689edd1ad51be9985144283ce0c32b916234b56b9a30b8f8423ef6b1399f02"
+    },
+    {
+      "slide": 51,
+      "slide_id": "slide-3-11",
+      "creator": "Jingjing Wei, Hao Zhao, Xinke Li, Linxi Yu, Xiaosong Gao and Shanshan Xiao",
+      "title": "MathVis: Can AI Reason through Drawing? A Benchmark for Mathematical Figure Generation",
+      "year": 2026,
+      "rights": "The arXiv preprint is marked CC0.",
+      "filename": "mathvis-mandelbrot-gpt-5-6-sol.png",
+      "format": "PNG",
+      "caption": "Figure 11 (right): GPT-5.6-sol's output for the Mandelbrot set task, with an inaccurate boundary and incomplete characteristic rays. Trimmed and resized.",
+      "source_url": "https://arxiv.org/html/2610.12954v1#S4.F11",
+      "asset_url": "https://arxiv.org/html/2610.12954v1/figures/mathvis/fig-mandelbrot-gpt.png",
+      "width": 900,
+      "height": 791,
+      "sha256": "2e934e697a9dec611e45dcdaafc051a7ee80d9d53cc6de36db421e8bebf4e95e"
+    },
+    {
+      "slide": 51,
+      "slide_id": "slide-3-11",
+      "filename": "graphic-design-bench-svg-icon-prompt.jpg",
+      "format": "JPEG",
+      "creator": "Adrienne Deganutti, Elad Hirsch, Haonan Zhu, Jaejung Seol and Purvanshi Mehta",
+      "title": "Graphic-Design-Bench: A Comprehensive Benchmark for Evaluating AI on Graphic Design Tasks",
+      "year": 2026,
+      "caption": "Figure 14, text-to-SVG half: ground truth beside GPT-5.4, Gemini and Claude-Opus-4.6. All models fail to follow the instruction of a black background. Cropped to the ground truth and text-to-SVG outputs; prompt and SSIM row removed.",
+      "source_url": "https://arxiv.org/html/2604.04192v2",
+      "asset_url": "https://arxiv.org/html/2604.04192v2/figures/compiled/fig_svg_gen_examples.jpg",
+      "rights": "The arXiv preprint is licensed CC BY 4.0.",
+      "width": 930,
+      "height": 320,
+      "sha256": "02062a6acdfe12d3c601837b03501245b0d5c10b7d60016adb310f8d5c042f40"
     }
   ],
   "verification": "Raster files individually decoded and checked with ImageMagick and file. All are at least 600 pixels wide."
