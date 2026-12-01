@@ -34,6 +34,18 @@ The two stay in step over a `BroadcastChannel` (`js/present-sync.js`); either ca
 
 `index.html` is the generated presentation and can be opened separately with its `vendor`, `css` and `assets` folders. It has the same chrome-free audience view; there, S opens Reveal's own speaker window. Reveal.js 5.2.1 is vendored in `vendor/reveal`.
 
+## Feedback for agents
+
+The editor has an [Agentation](https://agentation.com) toolbar (bottom right). It never loads in `present.html`, the speaker view or `index.html`.
+
+1. Open a slide up close, then press ⌘⇧F (or click the toolbar icon) to start annotating. While it's on, clicks pick elements instead of selecting or dragging them.
+2. Click an element (a title, image, caption or chart), type the change and press Enter. Click a numbered marker to edit or delete a comment.
+3. Press ⌘⇧F again to go back to editing.
+
+Each comment saves straight to `annotations.json` (gitignored) with its `slideId`, `slideNumber`, `slideTitle`, `box` (title, sub, body, media…), `slot` for diagram parts, the element and the comment. An agent reads the file, or `GET http://127.0.0.1:8766/api/annotations`, and removes one it has finished with `DELETE /api/annotations/<id>` (or `DELETE /api/annotations` for all, with header `Origin: http://127.0.0.1:8766`). The toolbar keeps its markers until you clear them.
+
+The toolbar is a prebuilt bundle, `vendor/agentation/agentation.js`, built from `scripts/agentation/entry.js`. Rebuild with `npm ci --ignore-scripts && npm run build:agentation`.
+
 ## Files
 
 - `slides.json`: ordered slide source, including section dividers. Each slide has a stable id; array order is presentation order. Text, notes, body, media paths, background and optional HTML belong to the slide.

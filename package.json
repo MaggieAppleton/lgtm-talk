@@ -4,12 +4,19 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "build:agentation": "esbuild scripts/agentation/entry.js --bundle --minify --format=esm --target=es2022 --legal-comments=linked --define:process.env.NODE_ENV=\\\"production\\\" --outfile=vendor/agentation/agentation.js"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "dependencies": {
     "reveal.js": "^5.2.1"
+  },
+  "devDependencies": {
+    "agentation": "3.1.2",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   }
 }
