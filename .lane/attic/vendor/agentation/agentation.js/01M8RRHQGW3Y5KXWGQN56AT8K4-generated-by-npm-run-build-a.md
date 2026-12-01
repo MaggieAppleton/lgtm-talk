@@ -3,9 +3,10 @@ id: 01M8RRHQGW3Y5KXWGQN56AT8K4
 anchor: '@file'
 created: 2026-12-01T12:16:23Z
 norm: '1'
-sig: 7f4abfc40549f13b
-body_hash: 7a55f9d079eded09
-raw_hash: dcf7827f49f9bacf
+sig: b6291ebdef7851af
+body_hash: 238242ef35f51da6
+raw_hash: 11aa19c5f829ad9b
+vouched: 2026-12-01T16:42:01Z
 lines: 1-5495
 ---
 
