@@ -35,6 +35,8 @@ SLIDES = [
     {"id": "si", "kind": "visual", "title": "Slot ink", "background": "ink"},
     {"id": "sa2", "kind": "text", "title": "Slot a2", "background": "a2"},
     {"id": "sa3", "kind": "text", "title": "Slot a3", "background": " A3 "},
+    {"id": "cs-sub", "kind": "text", "layout": "cards", "title": "Theories", "sub": "Make them concrete"},
+    {"id": "cs-nosub", "kind": "text", "layout": "cards", "title": "The tools"},
 ]
 
 
@@ -89,12 +91,15 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(spots["x"], "free")
         self.assertEqual(spots["m"], "free")  # real media: no placeholder tag
         self.assertEqual(spots["h"], "free")  # custom HTML wins over the placeholder
+        self.assertEqual(spots["cs-sub"], "free")    # cards always uses the single headline-side mark
+        self.assertEqual(spots["cs-nosub"], "free")
         margin = decor_markup(theme_of(SLIDES[0]))
         self.assertIn('class="theme-decor" aria-hidden="true"', margin)
         self.assertEqual(margin.count("<svg"), 1)
         self.assertIn('class="theme-mark is-margin"', margin)
         self.assertNotIn("<svg", decor_markup(theme_of(SLIDES[3])))
         self.assertIn('class="theme-mark is-label"', decor_markup(theme_of(SLIDES[2])))
+        self.assertIn('class="theme-mark is-label"', decor_markup(theme_of(SLIDES[-2])))
 
     def test_custom_background_cannot_add_css_declarations(self):
         markup = slide_markup({"id": "c", "kind": "text", "title": "Custom", "notes": "",

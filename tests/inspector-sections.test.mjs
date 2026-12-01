@@ -106,7 +106,8 @@ test('cards layout is registered with 9 total layouts and splits card bullets cl
   const cardsSlide = { kind: 'text', title: 'The tools', layout: 'cards', body: '- A — b\n- C — d' };
   assert.equal(textHidden(cardsSlide), false);
   assert.deepEqual(layoutClasses(cardsSlide), ['layout-cards']);
-  assert.equal(TWEAK_DEFAULTS.valign(cardsSlide), 'center');
+  assert.equal(TWEAK_DEFAULTS.valign(cardsSlide), 'top');
+  assert.equal(TWEAK_DEFAULTS.bodySize(cardsSlide), 19);
 
   assert.deepEqual(splitCardItem('Futures cone — map possible futures'), ['Futures cone', 'map possible futures']);
   assert.deepEqual(splitCardItem('**Futures cone** — map possible futures'), ['Futures cone', 'map possible futures']);

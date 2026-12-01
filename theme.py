@@ -48,6 +48,8 @@ def mark_spot(slide, role):
     kind = slide.get("kind")
     if THEME["roles"][role]["use"] == "layout":
         return "margin"
+    if slide.get("layout") == "cards" and kind != "divider":
+        return "free"
     if slide.get("sub") and kind != "divider":
         return "sub"
     if kind != "divider" and not slide.get("html") and not slide.get("mediaSrc") and slide.get("media"):
