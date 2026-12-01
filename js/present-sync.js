@@ -14,9 +14,20 @@ export function samePosition(a, b) {
   return !!a && !!b && a.h === b.h && a.v === b.v && a.f === b.f;
 }
 
-/** Back to the shape Reveal.setState() takes. */
+/**
+ * Back to the shape Reveal.setState() takes. indexf is always a number (-1 = no fragment shown): Reveal only resets
+ * fragments when indexf is defined, so leaving it out keeps whatever a slide showed on an earlier visit and the
+ * window lands a step or more away from the one it copies.
+ */
 export function stateOf(pos) {
-  return { indexh: pos.h, indexv: pos.v, indexf: pos.f < 0 ? undefined : pos.f };
+  return { indexh: pos.h, indexv: pos.v, indexf: pos.f };
+}
+
+/** Put a preview deck one press ahead of pos (next fragment, else next slide). Returns where it landed. */
+export function stepAhead(reveal, pos) {
+  reveal.setState(stateOf(pos));
+  reveal.next();
+  return positionOf(reveal.getState());
 }
 
 /**

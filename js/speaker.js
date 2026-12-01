@@ -3,7 +3,7 @@
 // audience window over BroadcastChannel (js/present-sync.js); keys and clicks here move it, and its moves
 // reach the audience. The "next" frame copies its position and steps once ahead.
 
-import { linkReveal, positionOf, samePosition, stepsOf, clock } from './present-sync.js';
+import { linkReveal, positionOf, samePosition, stepAhead, stepsOf, clock } from './present-sync.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -42,9 +42,7 @@ function render() {
   $('notes').classList.toggle('empty', !text);
 
   // Next: the same position, one step on. If that is still this slide, it is a fragment or carousel step.
-  next.setState(now.getState());
-  next.next();
-  const ahead = positionOf(next.getState());
+  const ahead = stepAhead(next, pos);
   const atEnd = samePosition(ahead, pos);
   $('end').hidden = !atEnd;
   const isStep = !atEnd && ahead.h === pos.h && ahead.v === pos.v;
