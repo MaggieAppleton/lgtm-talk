@@ -269,9 +269,10 @@ def validate(deck):
             raise ValueError(f"{label} hideText must be true or false.")
         if "animate" in slide:
             animate = slide["animate"]
-            if (not isinstance(animate, str) or not 1 <= len(animate) <= ANIMATE_MAX
+            if not isinstance(animate, bool) and (
+                    not isinstance(animate, str) or not 1 <= len(animate) <= ANIMATE_MAX
                     or animate != animate.strip() or any(ord(c) < 32 or ord(c) == 127 for c in animate)):
-                raise ValueError(f"{label} animate must be non-empty text up to {ANIMATE_MAX} characters.")
+                raise ValueError(f"{label} animate must be true, false, or non-empty text up to {ANIMATE_MAX} characters.")
         validate_tweaks(slide, label)
         for slot in ("", "2"):
             if slide.get(f"mediaType{slot}") and slide[f"mediaType{slot}"] not in {"image", "video"}:

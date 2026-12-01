@@ -1,7 +1,7 @@
 // The inspector: a docked panel that edits the selected slide's fields.
 // It never re-renders the field being typed into; other fields follow the deck.
 
-import { ANIMATE_MAX, KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, animateOf, animateRunAt, bodyFontOf, headingFontOf, isSlottedScene, isSplitPanel, layoutOf, mediaTypeOf, setMorphFromPrevious, slottedDefaultSize, textHidden } from './slides.js';
+import { ANIMATE_MAX, KINDS, KIND_LABELS, LAYOUTS, LAYOUT_LABELS, TEXTLESS_LAYOUTS, STYLE_NUMBERS, animateOf, animateRunAt, bodyFontOf, headingFontOf, isAutoAnimated, isSlottedScene, isSplitPanel, layoutOf, mediaTypeOf, slottedDefaultSize, textHidden } from './slides.js';
 import { patchStyle, resetTweaks, hasTweaks } from './tweaks.js';
 import { sampleImageEdge } from './edge-colour.js';
 import { icon, layoutIcon } from './icons.js';
@@ -363,9 +363,10 @@ export class Inspector {
         this.bgGroup, this.matchHint),
     ]);
 
-    // Smooth transition (Reveal.js auto-animate / Magic Move): link consecutive slides into an evolving sequence.
+    // Smooth transition (Reveal.js auto-animate / Magic Move): on by default; uncheck for a crisp cut, or set a
+    // shared Group name to morph text and custom scenes across a multi-slide sequence.
     this.morphPrev = h('input', { type: 'checkbox', id: 'f-morphPrev' });
-    this.morphPrev.addEventListener('change', () => this.toggleMorphFromPrevious(this.morphPrev.checked));
+    this.morphPrev.addEventListener('change', () => this.toggleAutoAnimate(this.morphPrev.checked));
     this.morphBadge = h('span', { class: 'morph-pill', hidden: true });
     this.animateInput = h('input', {
       id: 'f-animate', type: 'text', maxlength: String(ANIMATE_MAX),
@@ -385,7 +386,7 @@ export class Inspector {
     });
     this.transitionSection = this.collapsibleSection('transition', 'Smooth transition', [
       h('div', { class: 'field' },
-        h('label', { class: 'check', for: 'f-morphPrev' }, this.morphPrev, 'Morph from previous'),
+        h('label', { class: 'check', for: 'f-morphPrev' }, this.morphPrev, 'Magic Move'),
         h('div', { class: 'morph-group-row' },
           h('label', { class: 'morph-group-label', for: 'f-animate' }, 'Group'),
           this.animateInput)),
@@ -405,15 +406,10 @@ export class Inspector {
     this.root.replaceChildren(this.empty, this.form);
   }
 
-  toggleMorphFromPrevious(enabled) {
-    const id = this.id;
-    const idx = this.store.indexOf(id);
-    if (idx <= 0) return;
+  toggleAutoAnimate(enabled) {
+    if (!this.slide) return;
     this.store.breakCoalescing();
-    this.store.change((deck) => {
-      const curIdx = deck.slides.findIndex((x) => x.id === id);
-      if (curIdx > 0) setMorphFromPrevious(deck.slides, curIdx, enabled);
-    }, { detail: { ids: [], source: 'inspector' } });
+    this.set('animate', enabled ? '' : false, { coalesce: false });
   }
 
   // --- typography and layout tweaks (slide.style) ------------------------------------------------------------
@@ -881,15 +877,20 @@ export class Inspector {
     this.roleSelect.options[0].textContent = `Auto (${THEME_ROLE_LABELS[defaultRole(s)]})`;
     this.syncBackground();
 
-    // Smooth transition (Magic Move)
+    // Smooth transition (Magic Move: on by default unless animate === false)
+    const animated = isAutoAnimated(s);
     const run = animateRunAt(this.store.slides, i);
-    this.morphPrev.checked = Boolean(run?.linkedFromPrev);
-    this.morphPrev.disabled = i <= 0;
+    this.morphPrev.checked = animated;
+    this.morphPrev.disabled = false;
     const animateVal = animateOf(s) || '';
     if ((document.activeElement !== this.animateInput || force) && this.animateInput.value !== animateVal) {
       this.animateInput.value = animateVal;
     }
-    if (run && run.length > 1) {
+    this.morphBadge.classList.toggle('is-cut', !animated);
+    if (!animated) {
+      this.morphBadge.textContent = 'Cut';
+      this.morphBadge.hidden = false;
+    } else if (run && run.length > 1) {
       this.morphBadge.textContent = `Stage ${run.stage} of ${run.length}`;
       this.morphBadge.hidden = false;
     } else if (run) {

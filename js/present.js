@@ -54,8 +54,13 @@ async function start() {
     transition: 'fade',
     transitionSpeed: 'fast',
     autoAnimateEasing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-    autoAnimateDuration: 0.7,
+    autoAnimateDuration: 0.75,
     autoAnimateUnmatched: true,
+    autoAnimateMatcher(fromSlide, toSlide) {
+      return this.getAutoAnimatePairs(fromSlide, toSlide).filter(
+        ({ from, to }) => !from.closest('.is-hidden, .is-cleared') && !to.closest('.is-hidden, .is-cleared')
+      );
+    },
     plugins: [RevealNotes],
   });
   await reveal.initialize();

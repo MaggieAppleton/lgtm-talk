@@ -74,7 +74,8 @@ class ThemeTests(unittest.TestCase):
         self.assertEqual(custom["background"], "#F6F3EE")
         self.assertIn("custom-bg", custom["classes"])
         markup = slide_markup({**SLIDES[9], "notes": ""})
-        self.assertIn('data-background-color="#F6F3EE" style="--slide-bg: #F6F3EE;"', markup)
+        self.assertIn('data-background-color="#F6F3EE"', markup)
+        self.assertIn('style="--slide-bg: #F6F3EE;"', markup)
         # Clearing the custom colour falls back to the role.
         cleared = {k: v for k, v in SLIDES[9].items() if k != "background"}
         self.assertEqual(theme_of(cleared)["background"], roles["content"]["bg"])

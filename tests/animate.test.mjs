@@ -44,10 +44,19 @@ globalThis.document = { createElement: (tag) => new El(tag) };
 const {
   animateOf,
   animateRunAt,
+  isAutoAnimated,
   suggestAnimateGroup,
   setMorphFromPrevious,
   renderSection,
 } = await import('../js/slides.js');
+
+test('isAutoAnimated defaults to true and opts out only on animate: false', () => {
+  assert.equal(isAutoAnimated({}), true);
+  assert.equal(isAutoAnimated({ animate: undefined }), true);
+  assert.equal(isAutoAnimated({ animate: true }), true);
+  assert.equal(isAutoAnimated({ animate: 'scout' }), true);
+  assert.equal(isAutoAnimated({ animate: false }), false);
+});
 
 test('animateOf validates group keys like deck.py', () => {
   assert.equal(animateOf({ animate: 'scout' }), 'scout');
@@ -127,22 +136,49 @@ test('suggestAnimateGroup avoids existing group names', () => {
   assert.equal(suggestAnimateGroup(slides, 1), 'scout-2');
 });
 
-test('renderSection adds data-id="decor" on .theme-decor only when animate is set', () => {
-  const animated = renderSection({
-    id: 'a1', kind: 'visual', title: 'Everyone needs a scout', sub: 'Sub',
+test('renderSection enables Magic Move with leaf decor data-ids by default and opts out on animate: false', () => {
+  const grouped = renderSection({
+    id: 'a1', kind: 'visual', title: 'Everyone needs a scout', sub: 'Sub', body: 'Body',
     notes: '', layout: 'center', themeRole: 'transition', animate: 'scout',
   }, { mode: 'present' });
-  assert.equal(animated.getAttribute('data-auto-animate'), '');
-  assert.equal(animated.getAttribute('data-auto-animate-id'), 'scout');
-  assert.equal(animated.getAttribute('data-auto-animate-easing'), 'cubic-bezier(0.22, 1, 0.36, 1)');
-  assert.equal(animated.getAttribute('data-auto-animate-duration'), '0.75');
-  const decor = animated.children.find((c) => typeof c === 'object' && typeof c.raw === 'string');
-  assert.ok(decor && decor.raw.includes('<div class="theme-decor" data-id="decor"'));
+  assert.equal(grouped.getAttribute('data-auto-animate'), '');
+  assert.equal(grouped.getAttribute('data-auto-animate-id'), null);
+  assert.equal(grouped.getAttribute('data-auto-animate-easing'), 'cubic-bezier(0.22, 1, 0.36, 1)');
+  assert.equal(grouped.getAttribute('data-auto-animate-duration'), '0.75');
+  const decor = grouped.children.find((c) => typeof c === 'object' && typeof c.raw === 'string');
+  assert.ok(decor && !decor.raw.includes('<div class="theme-decor" data-id='));
+  assert.ok(decor.raw.includes('<div class="theme-bg" data-id="decor-bg"></div>'));
+  assert.ok(decor.raw.includes('<svg data-id="theme-mark" class="theme-mark'));
+  assert.ok(decor.raw.includes('<div class="theme-grain is-dark" data-id="decor-grain-dark"></div>'));
+  assert.ok(decor.raw.includes('<div class="theme-grain is-light" data-id="decor-grain-light"></div>'));
+  const copy = grouped.children.find((c) => c.className === 'slide-copy');
+  assert.equal(copy.children[0].getAttribute('data-id'), 'scout:title');
+  assert.equal(copy.children[1].getAttribute('data-id'), 'scout:sub');
+  assert.equal(copy.children[2].getAttribute('data-id'), 'scout:body');
 
-  const plain = renderSection({
-    id: 'p1', kind: 'visual', title: 'Plain', notes: '', layout: 'center', themeRole: 'transition',
+  const def = renderSection({
+    id: 'd1', kind: 'visual', title: 'Default', sub: 'Sub', notes: '', layout: 'center', themeRole: 'transition',
   }, { mode: 'present' });
-  assert.equal(plain.getAttribute('data-auto-animate'), null);
-  const plainDecor = plain.children.find((c) => typeof c === 'object' && typeof c.raw === 'string');
-  assert.ok(plainDecor && !plainDecor.raw.includes('data-id="decor"'));
+  assert.equal(def.getAttribute('data-auto-animate'), '');
+  const defDecor = def.children.find((c) => typeof c === 'object' && typeof c.raw === 'string');
+  assert.ok(defDecor && defDecor.raw.includes('<div class="theme-bg" data-id="decor-bg"></div>'));
+  assert.ok(defDecor.raw.includes('<svg data-id="theme-mark" class="theme-mark'));
+  const defCopy = def.children.find((c) => c.className === 'slide-copy');
+  assert.equal(defCopy.children[0].getAttribute('data-id'), null);
+  assert.equal(defCopy.children[1].getAttribute('data-id'), null);
+
+  const hidden = renderSection({
+    id: 'h1', kind: 'visual', title: 'Hidden', sub: 'Sub', notes: '', layout: 'media-bleed', animate: 'scout',
+    mediaSrc: 'assets/a.png',
+  }, { mode: 'present' });
+  const hiddenCopy = hidden.children.find((c) => c.className === 'slide-copy is-hidden');
+  assert.equal(hiddenCopy.children[0].getAttribute('data-id'), null);
+  assert.equal(hiddenCopy.children[1].getAttribute('data-id'), null);
+
+  const cut = renderSection({
+    id: 'c1', kind: 'visual', title: 'Cut', notes: '', layout: 'center', themeRole: 'transition', animate: false,
+  }, { mode: 'present' });
+  assert.equal(cut.getAttribute('data-auto-animate'), null);
+  const cutDecor = cut.children.find((c) => typeof c === 'object' && typeof c.raw === 'string');
+  assert.ok(cutDecor && !cutDecor.raw.includes('data-id='));
 });

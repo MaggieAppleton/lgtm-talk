@@ -370,7 +370,7 @@ class LayoutTests(unittest.TestCase):
         by_id = {s["id"]: s for s in LAYOUT_SLIDES}
         markup = slide_markup(by_id["2"])
         self.assertIn('<div class="media-pair"><div class="media-frame image"><img src="assets/a.png"', markup)
-        self.assertIn('<video src="assets/b.webm" controls playsinline preload="metadata" aria-label="Second">', markup)
+        self.assertIn('<video src="assets/b.webm" controls playsinline preload="metadata" aria-label="Second" data-id="media:assets/b.webm">', markup)
         empty = slide_markup(by_id["2e"])
         self.assertEqual(empty.count('class="media demo is-empty"'), 2)
         self.assertIn('<span data-field="media2"></span>', empty)
@@ -749,7 +749,7 @@ class DiagramTests(unittest.TestCase):
         slide = {"id": "x", "kind": "visual", "title": "Cone", "notes": "", "mediaSrc": "assets/diagrams/futures-cone.svg",
                  "media": "The futures cone"}
         markup = slide_markup(slide)
-        self.assertIn('<div class="media-frame image diagram-svg" role="img" aria-label="The futures cone">'
+        self.assertIn('<div class="media-frame image diagram-svg" data-id="media:assets/diagrams/futures-cone.svg" role="img" aria-label="The futures cone">'
                       '<svg class="diagram-inline" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"', markup)
         self.assertNotIn("<img", markup)
         self.assertNotIn("<?xml", markup)
@@ -759,7 +759,8 @@ class DiagramTests(unittest.TestCase):
         self.assertNotIn("<svg", upload.split('class="theme-decor"')[1].split("</div></div>", 1)[1])
         missing = slide_markup(DIAGRAM_SLIDES[0])
         self.assertIn('<img src="assets/diagrams/not-a-real-diagram.svg"', missing)
-        self.assertIn('class="media-frame image diagram-svg has-box" style="--box-x: 12px; --box-scale: 1.2;" role="img"', missing)
+        self.assertIn('class="media-frame image diagram-svg has-box" data-id="media:assets/diagrams/not-a-real-diagram.svg"'
+                      ' style="--box-x: 12px; --box-scale: 1.2;" role="img"', missing)
         # An unlabelled diagram keeps its own accessible name.
         unlabelled = inline_diagram("assets/diagrams/method-flow.svg")
         self.assertTrue(unlabelled.startswith('<svg class="diagram-inline" xmlns='))
@@ -960,19 +961,19 @@ class TweakTests(unittest.TestCase):
              "mediaSrc": "assets/a.png", "style": {"mediaBg": "paper"}},
         ]
         pine_page = render({"version": 2, "title": "Pine", "theme": {"preset": "pine"}, "slides": slides})
-        self.assertIn('data-slide-id="s-a2" data-theme-role="content" data-background-color="#A8AF8A"'
-                      ' data-background-slot="a2" style="--slide-bg: #A8AF8A;"', pine_page)
-        self.assertIn('data-slide-id="s-ink" data-theme-role="diagram" data-background-color="#22271F"'
-                      ' data-background-slot="ink" style="--slide-bg: #22271F;"', pine_page)
-        self.assertIn('data-slide-id="s-a3" data-theme-role="content" data-background-color="#B98B47"'
-                      ' data-background-slot="a3" style="--slide-bg: #B98B47;"', pine_page)
+        self.assertIn('data-slide-id="s-a2" data-theme-role="content" data-background-color="#A8AF8A" data-background-slot="a2"', pine_page)
+        self.assertIn('style="--slide-bg: #A8AF8A;"', pine_page)
+        self.assertIn('data-slide-id="s-ink" data-theme-role="diagram" data-background-color="#22271F" data-background-slot="ink"', pine_page)
+        self.assertIn('style="--slide-bg: #22271F;"', pine_page)
+        self.assertIn('data-slide-id="s-a3" data-theme-role="content" data-background-color="#B98B47" data-background-slot="a3"', pine_page)
+        self.assertIn('style="--slide-bg: #B98B47;"', pine_page)
         self.assertIn('--slide-media-bg: var(--theme-paper);', pine_page)
         # On a 4-colour palette without a3 (stone), slot a3 falls back to a1 (#A4472B).
         stone_page = render({"version": 2, "title": "Stone", "theme": {"preset": "stone"}, "slides": slides})
-        self.assertIn('data-slide-id="s-a3" data-theme-role="content" data-background-color="#A4472B"'
-                      ' data-background-slot="a3" style="--slide-bg: #A4472B;"', stone_page)
-        self.assertIn('data-slide-id="s-a2" data-theme-role="content" data-background-color="#B5AD9C"'
-                      ' data-background-slot="a2" style="--slide-bg: #B5AD9C;"', stone_page)
+        self.assertIn('data-slide-id="s-a3" data-theme-role="content" data-background-color="#A4472B" data-background-slot="a3"', stone_page)
+        self.assertIn('style="--slide-bg: #A4472B;"', stone_page)
+        self.assertIn('data-slide-id="s-a2" data-theme-role="content" data-background-color="#B5AD9C" data-background-slot="a2"', stone_page)
+        self.assertIn('style="--slide-bg: #B5AD9C;"', stone_page)
 
     def test_unvalidated_strings_never_reach_css(self):
         slide = {"id": "x", "kind": "text", "title": "T", "notes": "",
@@ -1215,10 +1216,10 @@ class AnimateTests(unittest.TestCase):
         return {"version": 2, "title": "T", "slides": slides}
 
     def test_animate_field_is_validated(self):
-        for good in ["scout", "stage-1", "a" * 40, "Scout vs. ostrich"]:
+        for good in [True, False, "scout", "stage-1", "a" * 40, "Scout vs. ostrich"]:
             with self.subTest(good=good):
                 validate(self.deck([{"id": "a", "kind": "visual", "title": "A", "notes": "", "animate": good}]))
-        for bad in ["", "   ", " scout", "scout ", "a" * 41, "a\nb", "a\x00b", "a\x7fb", 123, True, None, ["scout"]]:
+        for bad in ["", "   ", " scout", "scout ", "a" * 41, "a\nb", "a\x00b", "a\x7fb", 123, None, ["scout"]]:
             with self.subTest(bad=bad):
                 with self.assertRaises(ValueError):
                     validate(self.deck([{"id": "a", "kind": "visual", "title": "A", "notes": "", "animate": bad}]))
@@ -1233,16 +1234,25 @@ class AnimateTests(unittest.TestCase):
                   "themeRole": "transition", "animate": "scout",
                   "mediaSrc": "assets/research/scout.jpg", "media": "Book cover",
                   "mediaSrc2": "assets/research/ostrich.jpg", "media2": "Ostrich"}
-        plain = {"id": "p", "kind": "visual", "title": "Plain", "sub": "Sub", "notes": "",
-                 "mediaSrc": "assets/research/scout.jpg"}
+        default_slide = {"id": "p", "kind": "visual", "title": "Default Magic Move", "sub": "Sub", "body": "Body",
+                         "notes": "", "mediaSrc": "assets/research/scout.jpg"}
+        cut_slide = {"id": "c", "kind": "visual", "title": "Hard cut", "sub": "Sub", "notes": "",
+                     "mediaSrc": "assets/research/scout.jpg", "animate": False}
+        hidden_slide = {"id": "h", "kind": "visual", "title": "Hidden", "sub": "Hidden sub", "notes": "",
+                        "layout": "media-bleed", "mediaSrc": "assets/research/scout.jpg", "animate": "scout"}
 
         m1 = slide_markup(stage1)
-        self.assertIn('data-auto-animate="" data-auto-animate-id="scout"', m1)
-        self.assertIn('data-auto-animate-easing="cubic-bezier(0.22, 1, 0.36, 1)" data-auto-animate-duration="0.75"', m1)
-        self.assertIn('<div class="theme-decor" data-id="decor"', m1)
-        self.assertIn('<h2 data-id="title">', m1)
-        self.assertIn('<p class="sub" data-id="sub">', m1)
-        self.assertIn('<div class="body" data-field="body" data-plain="true" data-id="body">', m1)
+        self.assertIn('data-auto-animate="" data-auto-animate-easing="cubic-bezier(0.22, 1, 0.36, 1)"'
+                      ' data-auto-animate-duration="0.75"', m1)
+        self.assertNotIn("data-auto-animate-id=", m1)
+        self.assertNotIn('<div class="theme-decor" data-id=', m1)
+        self.assertIn('<div class="theme-bg" data-id="decor-bg"></div>', m1)
+        self.assertIn('<svg data-id="theme-mark" class="theme-mark', m1)
+        self.assertIn('<div class="theme-grain is-dark" data-id="decor-grain-dark"></div>', m1)
+        self.assertIn('<div class="theme-grain is-light" data-id="decor-grain-light"></div>', m1)
+        self.assertIn('<h2 data-id="scout:title">', m1)
+        self.assertIn('<p class="sub" data-id="scout:sub">', m1)
+        self.assertIn('<div class="body" data-field="body" data-plain="true" data-id="scout:body">', m1)
 
         m2 = slide_markup(stage2)
         self.assertIn('<img src="assets/research/scout.jpg" alt="Book cover" decoding="async" draggable="false"'
@@ -1251,18 +1261,40 @@ class AnimateTests(unittest.TestCase):
         self.assertIn('data-id="media:assets/research/scout.jpg"', m3)
         self.assertIn('data-id="media:assets/research/ostrich.jpg"', m3)
 
-        mp = slide_markup(plain)
-        self.assertNotIn("data-auto-animate", mp)
-        self.assertNotIn("data-id=", mp)
+        # Omitted animate enables Magic Move by default: leaf decor + media match, ungrouped text does not get data-id.
+        md = slide_markup(default_slide)
+        self.assertIn('data-auto-animate=""', md)
+        self.assertIn('<div class="theme-bg" data-id="decor-bg"></div>', md)
+        self.assertIn('data-id="media:assets/research/scout.jpg"', md)
+        self.assertIn("<h2>Default Magic Move</h2>", md)
+        self.assertIn('<p class="sub">Sub</p>', md)
+
+        # animate: false opts out cleanly into a fade cut.
+        mc = slide_markup(cut_slide)
+        self.assertNotIn("data-auto-animate", mc)
+        self.assertNotIn("data-id=", mc)
+
+        # Visually hidden text never receives data-id even inside an explicit named group.
+        mh = slide_markup(hidden_slide)
+        self.assertIn('<div class="slide-copy is-hidden"><h2>Hidden</h2><p class="sub">Hidden sub</p></div>', mh)
+        self.assertNotIn('data-id="scout:title"', mh)
+        self.assertIn('data-id="media:assets/research/scout.jpg"', mh)
 
         page = render(self.deck([stage1, stage2, stage3]))
         self.assertIn("autoAnimateEasing:'cubic-bezier(0.22, 1, 0.36, 1)'", page)
-        self.assertIn("autoAnimateDuration:0.7", page)
+        self.assertIn("autoAnimateDuration:0.75", page)
         self.assertIn("autoAnimateUnmatched:true", page)
+        self.assertIn("autoAnimateMatcher", page)
 
     @unittest.skipUnless(shutil.which("node"), "node is not installed")
     def test_javascript_and_python_render_the_same_auto_animate_markup(self):
         slides = [
+            {"id": "d0", "kind": "visual", "title": "Default animated", "sub": "Sub", "body": "Body",
+             "notes": "", "mediaSrc": "assets/research/scout.jpg", "media": "Book"},
+            {"id": "c0", "kind": "visual", "title": "Cut slide", "sub": "Sub", "body": "Body",
+             "notes": "", "mediaSrc": "assets/research/scout.jpg", "media": "Book", "animate": False},
+            {"id": "h0", "kind": "visual", "title": "Hidden title", "sub": "Hidden sub", "notes": "",
+             "layout": "media-bleed", "mediaSrc": "assets/research/scout.jpg", "animate": "scout"},
             {"id": "a1", "kind": "visual", "title": "Everyone needs a scout", "sub": "Subtitle", "body": "Body",
              "notes": "", "layout": "center", "themeRole": "transition", "animate": "scout"},
             {"id": "a2", "kind": "visual", "title": "Everyone needs a scout", "sub": "Subtitle", "notes": "",

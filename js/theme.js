@@ -87,7 +87,7 @@ export function themeOf(slide, kind = slide.kind) {
 export function decorMarkup(theme) {
   const shapes = THEME.decor.shapes?.[theme.markShape] || THEME.decor;
   const mark = theme.spot === 'margin' ? shapes.margin : theme.spot === 'free' ? shapes.label : '';
-  return `<div class="theme-decor" aria-hidden="true"><div class="theme-marks">${mark}</div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>`;
+  return `<div class="theme-decor" aria-hidden="true"><div class="theme-bg"></div><div class="theme-marks">${mark}</div><div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>`;
 }
 
 const FONT_SPECS = {

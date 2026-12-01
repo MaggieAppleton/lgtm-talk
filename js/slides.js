@@ -23,7 +23,13 @@ export const ANIMATE_MAX = 40;
 export const AUTO_ANIMATE_EASING = 'cubic-bezier(0.22, 1, 0.36, 1)';
 export const AUTO_ANIMATE_DURATION = '0.75';
 
-// A slide's auto-animate group key, or null. Mirrors animate_of() in build.py and deck.py validate().
+// Whether Reveal.js Magic Move (data-auto-animate) is enabled on a slide: on by default unless explicitly opted out
+// with `animate: false`. Mirrors is_auto_animated() in build.py.
+export function isAutoAnimated(slide) {
+  return slide?.animate !== false;
+}
+
+// A slide's explicit auto-animate group key, or null. Mirrors animate_of() in build.py and deck.py validate().
 export function animateOf(slide) {
   const value = slide?.animate;
   if (typeof value !== 'string' || value.length < 1 || value.length > ANIMATE_MAX) return null;
@@ -892,12 +898,23 @@ function mediaSlot(slide, slot, ctx, always, animate = false, markShape = null) 
  * @param {{ mode: 'canvas'|'present', number?: number }} ctx
  * @returns {HTMLElement} <section>
  */
+function applyDecorAnimateIds(decorHtml) {
+  return decorHtml
+    .replace('<div class="theme-bg"', '<div class="theme-bg" data-id="decor-bg"')
+    .replace('<svg class="theme-mark', '<svg data-id="theme-mark" class="theme-mark')
+    .replace('<div class="theme-grain is-dark"', '<div class="theme-grain is-dark" data-id="decor-grain-dark"')
+    .replace('<div class="theme-grain is-light"', '<div class="theme-grain is-light" data-id="decor-grain-light"');
+}
+
 export function renderSection(slide, ctx = { mode: 'canvas' }) {
   const kind = KINDS.includes(slide.kind) ? slide.kind : 'text';
   const s = document.createElement('section');
   const theme = themeOf(slide, kind);
   const flat = { ...slide, kind };
-  const animate = animateOf(flat);
+  const animated = isAutoAnimated(flat);
+  const group = animateOf(flat);
+  const hidden = textHidden(flat);
+  const textDataId = (field) => (animated && group && !hidden ? `${group}:${field}` : null);
   s.className = [
     `k-${kind}`,
     kind === 'divider' && 'divider',
@@ -910,19 +927,17 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   s.dataset.backgroundColor = theme.background;
   if (theme.slot) s.dataset.backgroundSlot = theme.slot;
   for (const [attr, value] of styleAttrs(flat)) s.setAttribute(attr, value);
-  if (animate) {
+  if (animated) {
     s.setAttribute('data-auto-animate', '');
-    s.setAttribute('data-auto-animate-id', animate);
     s.setAttribute('data-auto-animate-easing', AUTO_ANIMATE_EASING);
     s.setAttribute('data-auto-animate-duration', AUTO_ANIMATE_DURATION);
   }
   if (theme.custom) s.style.setProperty('--slide-bg', theme.background);
   for (const [prop, value] of styleVars(flat)) s.style.setProperty(prop, value);
   // Same trusted, generated markup as build.py: background, marks and grain, under the text.
+  // Leaf data-ids keep background/grain rock-solid while letting .theme-mark glide and recolour independently.
   const baseDecor = applyMarkBox(decorMarkup(theme), flat);
-  const decor = animate
-    ? baseDecor.replace('<div class="theme-decor"', '<div class="theme-decor" data-id="decor"')
-    : baseDecor;
+  const decor = animated ? applyDecorAnimateIds(baseDecor) : baseDecor;
   s.insertAdjacentHTML('afterbegin', decor);
   runtime.applyCustom(s, activeTheme());
 
@@ -943,27 +958,28 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   if (kind === 'divider') {
     // A divider's subtitle is its kicker (the migrated deck stores the section
     // number there); with no subtitle it shows its position among dividers.
-    applyBox(el('p', 'num', slide.sub ? 'sub' : null, slide.sub || String(ctx.number ?? ''), s, animate ? 'sub' : null), flat, 'sub');
-    applyBox(el('h2', null, 'title', slide.title || '', s, animate ? 'title' : null), flat, 'title');
+    applyBox(el('p', 'num', slide.sub ? 'sub' : null, slide.sub || String(ctx.number ?? ''), s, textDataId('sub')), flat, 'sub');
+    applyBox(el('h2', null, 'title', slide.title || '', s, textDataId('title')), flat, 'title');
   } else {
     // Text sits in one wrapper so split and centred compositions can place it as a block.
-    const copy = el('div', textHidden(flat) ? 'slide-copy is-hidden' : 'slide-copy');
-    applyBox(el(kind === 'title' ? 'h1' : 'h2', null, 'title', slide.title || '', copy, animate ? 'title' : null), flat, 'title');
-    if (slide.sub) applyBox(el('p', 'sub', 'sub', slide.sub, copy, animate ? 'sub' : null), flat, 'sub');
+    const copy = el('div', hidden ? 'slide-copy is-hidden' : 'slide-copy');
+    applyBox(el(kind === 'title' ? 'h1' : 'h2', null, 'title', slide.title || '', copy, textDataId('title')), flat, 'title');
+    if (slide.sub) applyBox(el('p', 'sub', 'sub', slide.sub, copy, textDataId('sub')), flat, 'sub');
     if (slide.body) {
       const b = renderBody(slide.body, { cards: layoutOf(flat) === 'cards' });
       b.dataset.field = 'body';
-      if (animate) b.setAttribute('data-id', 'body');
+      const bodyId = textDataId('body');
+      if (bodyId) b.setAttribute('data-id', bodyId);
       copy.append(applyBox(b, flat, 'body'));
     }
     if (layoutOf(flat) === 'two-up') {
       const pair = el('div', 'media-pair');
       pair.append(
-        applyBox(mediaSlot(flat, '', ctx, true, Boolean(animate), theme.markShape), flat, 'media'),
-        applyBox(mediaSlot(flat, '2', ctx, true, Boolean(animate), theme.markShape), flat, 'media2'),
+        applyBox(mediaSlot(flat, '', ctx, true, animated, theme.markShape), flat, 'media'),
+        applyBox(mediaSlot(flat, '2', ctx, true, animated, theme.markShape), flat, 'media2'),
       );
     } else {
-      const one = applyBox(mediaSlot(flat, '', ctx, false, Boolean(animate), theme.markShape), flat, 'media');
+      const one = applyBox(mediaSlot(flat, '', ctx, false, animated, theme.markShape), flat, 'media');
       if (one) s.append(one);
     }
   }

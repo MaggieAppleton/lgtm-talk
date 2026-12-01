@@ -387,10 +387,12 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 }
 
 /* Ground, marks, then grain, all under the slide's text, media and frames (z-index -1 in an isolated section).
-   The ground is painted here too so the grain's soft-light blend has something to blend with. */
+   The ground is painted on its own leaf .theme-bg layer so soft-light grain blends against it and Reveal
+   data-auto-animate can smoothly dissolve ground colour and glide .theme-mark independently without grain flash. */
 .reveal .slides section.theme { isolation: isolate; }
-.reveal .theme-decor { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--slide-bg); }
-.reveal .theme-marks, .reveal .theme-grain { position: absolute; inset: 0; pointer-events: none; }
+.reveal .theme-decor { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.reveal .theme-bg, .reveal .theme-marks, .reveal .theme-grain { position: absolute; inset: 0; pointer-events: none; }
+.reveal .theme-bg { background: var(--slide-bg); }
 .reveal .theme-mark { position: absolute; height: auto; overflow: visible; color: var(--slide-mark); transform-origin: 50% 50%; }
 /* Free label mark on centred slides sits horizontally centred above the content block. */
 .reveal .slides section.mark-free:is(.layout-center:not(.align-left, .align-right), .align-center) .theme-mark.is-label {
@@ -398,8 +400,31 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
   right: 0;
   margin-inline: auto;
 }
+/* Keep asterisk rotation on the inner SVG path and scale .theme-mark via width instead of CSS `scale`,
+   so Reveal data-auto-animate's `transform: translate(...) scale(...)` neither strips rotation nor
+   multiplies translation offsets by --box-scale. Specificity outranks css/theme.css (which loads after). */
+.reveal .slides section.mark-shape-sawtooth .theme-mark.is-margin { --mark-w: 73.92px; }
+.reveal .slides section.mark-shape-asterisk .theme-mark.is-margin { --mark-w: 112px; }
+.reveal .slides section.mark-shape-print .theme-mark.is-margin { --mark-w: 108.2667px; }
+.reveal .slides section.mark-shape-sawtooth .theme-mark.is-label { --mark-w: 20.48px; }
+.reveal .slides section.mark-shape-asterisk .theme-mark.is-label { --mark-w: 23.04px; }
+.reveal .slides section.mark-shape-print .theme-mark.is-label { --mark-w: 22.784px; }
+.reveal .slides section.theme .theme-mark:is(.is-margin, .is-label) { transform: none; }
+.reveal .slides section.mark-shape-asterisk .theme-mark path { transform: rotate(49deg); transform-origin: 0 0; }
+.reveal .slides section.theme .theme-mark.has-box {
+  width: calc(var(--mark-w, 73.92px) * var(--box-scale, 1));
+  scale: none;
+}
+.reveal .slides section.theme .theme-mark.is-label.has-box {
+  translate: calc(var(--box-x, 0px) + (1 - var(--box-scale, 1)) * var(--mark-w, 20.48px) / 2)
+             calc(var(--box-y, 0px) + (1 - var(--box-scale, 1)) * var(--mark-w, 20.48px) / 2);
+}
+.reveal .slides section.mark-free:is(.layout-center:not(.align-left, .align-right), .align-center) .theme-mark.is-label.has-box {
+  translate: var(--box-x, 0px)
+             calc(var(--box-y, 0px) + (1 - var(--box-scale, 1)) * var(--mark-w, 20.48px) / 2);
+}
 .reveal .theme-mark.is-label { color: var(--slide-small-mark, var(--slide-mark)); }
-.reveal .theme-marks .is-cleared { visibility: hidden; }
+.reveal .theme-marks .is-cleared { visibility: hidden; opacity: 0; }
 /* Inline jig star rendered for ✦ in subtitles: crisp vector scaled to the line, coloured with the slide's small-mark token. */
 .reveal .inline-mark {
   display: inline-flex; align-items: center; justify-content: center;

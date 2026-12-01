@@ -118,7 +118,7 @@ def split_body_items(text):
     return [part.strip() for part in re.split(r"\n\s*\n", clean) if part.strip()]
 
 
-def body_markup(text, slide=None, animate=False):
+def body_markup(text, slide=None, animate=False, data_id=None):
     cards = layout_of(slide) == "cards" if slide else False
     blocks = []
     for block in re.split(r"\n\s*\n", text.replace("\r", "")):
@@ -153,8 +153,9 @@ def body_markup(text, slide=None, animate=False):
             blocks.append("<p>" + "<br>".join(accent_markup(line) for line in lines) + "</p>")
     plain = str(not bool(re.search(r"^\s*(?:[-*]|\d+\.)\s+", text, re.MULTILINE))).lower()
     classes, style = box_attrs(slide or {}, "body")
-    data_id = ' data-id="body"' if animate else ""
-    return (f'<div class="{" ".join(["body", *classes])}" data-field="body" data-plain="{plain}"{data_id}{style}>'
+    resolved_id = data_id if data_id is not None else ("body" if animate else None)
+    data_id_attr = f' data-id="{e(resolved_id)}"' if resolved_id else ""
+    return (f'<div class="{" ".join(["body", *classes])}" data-field="body" data-plain="{plain}"{data_id_attr}{style}>'
             + "".join(blocks) + "</div>")
 
 
@@ -166,8 +167,14 @@ AUTO_ANIMATE_DURATION = "0.75"
 CUSTOM_DOCUMENT = '<style>html,body{margin:0;width:100%;height:100%;font-family:system-ui,sans-serif;}*{box-sizing:border-box;}</style>'
 
 
+def is_auto_animated(slide):
+    """Whether Magic Move (data-auto-animate) is active on a slide: default True unless animate is False.
+    Mirrors isAutoAnimated() in js/slides.js."""
+    return slide.get("animate") is not False
+
+
 def animate_of(slide):
-    """A slide's auto-animate group key, or None. Mirrors animateOf() in js/slides.js."""
+    """A slide's explicit auto-animate group key, or None. Mirrors animateOf() in js/slides.js."""
     value = slide.get("animate")
     if (not isinstance(value, str) or not 1 <= len(value) <= ANIMATE_MAX
             or value != value.strip() or any(ord(c) < 32 or ord(c) == 127 for c in value)):
@@ -574,36 +581,47 @@ def apply_mark_box(decor_html, slide):
     return re.sub(r'(<svg\s+class="theme-mark[^"]*)(")', rf'\1 {cls}\2 style="{style}"', decor_html, count=1)
 
 
+def apply_decor_animate_ids(decor_html):
+    return (decor_html
+            .replace('<div class="theme-bg"', '<div class="theme-bg" data-id="decor-bg"', 1)
+            .replace('<svg class="theme-mark', '<svg data-id="theme-mark" class="theme-mark', 1)
+            .replace('<div class="theme-grain is-dark"', '<div class="theme-grain is-dark" data-id="decor-grain-dark"', 1)
+            .replace('<div class="theme-grain is-light"', '<div class="theme-grain is-light" data-id="decor-grain-light"', 1))
+
+
 def slide_markup(slide, number=None, deck_theme=None):
     """`deck_theme` is a resolved deck colour scheme (theme.resolve_deck_theme); absent, the approved default."""
     kind = slide["kind"]
     theme = theme_of(slide, deck_theme)
-    animate = animate_of(slide)
+    animated = is_auto_animated(slide)
+    group = animate_of(slide)
+    hidden = text_hidden(slide)
+    text_data_id = lambda field: f"{group}:{field}" if (animated and group and not hidden) else None
     decor = apply_mark_box(decor_markup(theme), slide)
-    if animate:
-        decor = decor.replace('<div class="theme-decor"', '<div class="theme-decor" data-id="decor"', 1)
+    if animated:
+        decor = apply_decor_animate_ids(decor)
     parts = [decor]
     if kind == "divider":
-        parts.append(with_box("p", ["num"], slide, "sub", data_id="sub" if animate else None)
+        parts.append(with_box("p", ["num"], slide, "sub", data_id=text_data_id("sub"))
                      + f'{e(slide.get("sub") or str(number or ""))}</p>')
-        parts.append(with_box("h2", [], slide, "title", data_id="title" if animate else None)
+        parts.append(with_box("h2", [], slide, "title", data_id=text_data_id("title"))
                      + f'{heading_markup(slide["title"])}</h2>')
     else:
         tag = "h1" if kind == "title" else "h2"
-        copy = [with_box(tag, [], slide, "title", data_id="title" if animate else None)
+        copy = [with_box(tag, [], slide, "title", data_id=text_data_id("title"))
                 + f'{heading_markup(slide["title"])}</{tag}>']
         if slide.get("sub"):
-            copy.append(with_box("p", ["sub"], slide, "sub", data_id="sub" if animate else None)
+            copy.append(with_box("p", ["sub"], slide, "sub", data_id=text_data_id("sub"))
                         + f'{subtitle_markup(slide["sub"], theme["markShape"])}</p>')
         if slide.get("body"):
-            copy.append(body_markup(slide["body"], slide, animate=bool(animate)))
-        copy_class = "slide-copy is-hidden" if text_hidden(slide) else "slide-copy"
+            copy.append(body_markup(slide["body"], slide, data_id=text_data_id("body")))
+        copy_class = "slide-copy is-hidden" if hidden else "slide-copy"
         parts.append(f'<div class="{copy_class}">' + "".join(copy) + "</div>")
         if layout_of(slide) == "two-up":
-            parts.append('<div class="media-pair">' + media_slot_markup(slide, "", True, animate=bool(animate), mark_shape=theme["markShape"])
-                         + media_slot_markup(slide, "2", True, animate=bool(animate), mark_shape=theme["markShape"]) + "</div>")
+            parts.append('<div class="media-pair">' + media_slot_markup(slide, "", True, animate=animated, mark_shape=theme["markShape"])
+                         + media_slot_markup(slide, "2", True, animate=animated, mark_shape=theme["markShape"]) + "</div>")
         else:
-            one = media_slot_markup(slide, animate=bool(animate), mark_shape=theme["markShape"])
+            one = media_slot_markup(slide, animate=animated, mark_shape=theme["markShape"])
             if one:
                 parts.append(one)
     parts.append(f'<aside class="notes">{e(slide["notes"])}</aside>')
@@ -616,9 +634,9 @@ def slide_markup(slide, number=None, deck_theme=None):
     inline_colour = theme["custom"] and re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})", theme["background"])
     pairs = ([("--slide-bg", theme["background"])] if inline_colour else []) + style_vars(slide)
     style = f' style="{declarations(pairs)}"' if pairs else ""
-    animate_attrs = (f' data-auto-animate="" data-auto-animate-id="{e(animate)}"'
+    animate_attrs = (f' data-auto-animate=""'
                      f' data-auto-animate-easing="{AUTO_ANIMATE_EASING}"'
-                     f' data-auto-animate-duration="{AUTO_ANIMATE_DURATION}"') if animate else ""
+                     f' data-auto-animate-duration="{AUTO_ANIMATE_DURATION}"') if animated else ""
     slot_attr = f' data-background-slot="{theme["slot"]}"' if theme.get("slot") else ""
     data_attrs = "".join(f' {name}="{value}"' for name, value in style_attrs(slide)) + animate_attrs
     return (f'<section class="{" ".join(classes)}" data-slide-id="{e(slide["id"])}" data-theme-role="{theme["role"]}"'
@@ -687,7 +705,7 @@ def render(source):
 // Custom grounds get their text, label and mark colours from the same runtime as the editor.
 const sections=[...document.querySelectorAll('.slides > section')];
 {theme_script}
-const deck = new Reveal({{hash:true,slideNumber:'c/t',width:1280,height:720,margin:0.06,transition:'fade',transitionSpeed:'fast',autoAnimateEasing:'cubic-bezier(0.22, 1, 0.36, 1)',autoAnimateDuration:0.7,autoAnimateUnmatched:true,plugins:[RevealNotes]}});
+const deck = new Reveal({{hash:true,slideNumber:'c/t',width:1280,height:720,margin:0.06,transition:'fade',transitionSpeed:'fast',autoAnimateEasing:'cubic-bezier(0.22, 1, 0.36, 1)',autoAnimateDuration:0.75,autoAnimateUnmatched:true,autoAnimateMatcher(fromSlide,toSlide){{return this.getAutoAnimatePairs(fromSlide,toSlide).filter(({{from,to}})=>!from.closest('.is-hidden, .is-cleared')&&!to.closest('.is-hidden, .is-cleared'));}},plugins:[RevealNotes]}});
 deck.initialize().then(()=>{{
   // Keep marks clear of text, as in the editor; again once fonts (and any per-slide overrides) have loaded.
   const clear=()=>sections.forEach(s=>DeckThemeRuntime.clearMarks(s));

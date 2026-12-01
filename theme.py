@@ -114,7 +114,7 @@ def theme_of(slide, theme=None):
 def decor_markup(theme):
     shapes = (THEME["decor"].get("shapes") or {}).get(theme.get("markShape")) or THEME["decor"]
     marks = {"margin": shapes["margin"], "free": shapes["label"]}.get(theme["spot"], "")
-    return (f'<div class="theme-decor" aria-hidden="true"><div class="theme-marks">{marks}</div>'
+    return (f'<div class="theme-decor" aria-hidden="true"><div class="theme-bg"></div><div class="theme-marks">{marks}</div>'
             '<div class="theme-grain is-dark"></div><div class="theme-grain is-light"></div></div>')
 
 
