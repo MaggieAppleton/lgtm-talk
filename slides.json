@@ -819,12 +819,13 @@
     },
     {
       "id": "next-orchestrator",
-      "kind": "text",
-      "layout": "center",
+      "kind": "visual",
+      "layout": "media-bleed",
       "title": "We’re moving up from chat threads to orchestrators and chiefs of staff",
       "sub": "The orchestrator talks to leads, which manage individual agents.",
       "notes": "We are moving up from chat threads to talk to orchestrators and chiefs of staff. The whole GitHub Desktop app Projects is kind of in this direction. We’re not managing individual threads. We’re just talking to one agent who takes care of everything else for us.",
-      "media": "PLACEHOLDER: diagram: one main orchestrator → project leads → tasks, review, security"
+      "media": "Diagram: you talk to one orchestrator; it talks to three project leads; each lead manages worker agents for tasks, review and security",
+      "html": "<div class=\"ft-slide\" data-default-title-size=\"56\" data-default-sub-size=\"24\" data-default-body-size=\"22\" style=\"width: 1280px; height: 720px; box-sizing: border-box; position: relative; color: var(--slide-fg); font-family: var(--font-body); background: transparent\"><div style=\"position: absolute; left: 88px; top: 56px; display: flex; flex-direction: column; gap: 8px; z-index: 1\"><h2 data-slot=\"title\" style=\"margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 56px); font-weight: 400; line-height: 1.1; width: 1100px; color: var(--title-color, var(--slide-fg))\">We’re moving up from chat threads to orchestrators and chiefs of staff</h2><p data-slot=\"sub\" style=\"margin: 0; font-family: var(--sub-font, var(--font-body)); font-size: var(--sub-size, 24px); line-height: 1.3; color: var(--slide-label)\">The orchestrator talks to leads, which manage individual agents.</p></div><div role=\"img\" aria-label=\"You talk to one orchestrator. It talks to three project leads. Each lead manages worker agents for tasks, review and security.\" style=\"position: absolute; left: 0; top: 0; width: 1280px; height: 720px\"><svg viewBox=\"0 0 1280 720\" width=\"1280\" height=\"720\" aria-hidden=\"true\" style=\"position: absolute; left: 0; top: 0; display: block; overflow: visible\"><path d=\"M176 470 H232\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M452 470 H568\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M512 470 V378 Q512 366 524 366 H568\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M512 470 V562 Q512 574 524 574 H568\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M760 366 H800\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M760 470 H800\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M760 574 H800\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path></svg><div style=\"position: absolute; left: 88px; top: 426px; width: 88px; height: 88px; display: flex; align-items: center; justify-content: center; border-radius: 44px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; box-shadow: inset 0 0 0 2.5px var(--diag-fg); color: var(--diag-fg)\">You</div><div style=\"position: absolute; left: 232px; top: 434px; width: 220px; height: 72px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-a1); color: var(--diag-on-a1)\">Orchestrator</div><div style=\"position: absolute; left: 568px; top: 336px; width: 192px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-a2); color: var(--diag-on-a2)\">Project lead</div><div style=\"position: absolute; left: 800px; top: 334px; width: 392px; height: 64px; border-radius: 16px; background: color-mix(in srgb, var(--diag-fg) 7%, var(--diag-bg))\"></div><div style=\"position: absolute; left: 808px; top: 342px; width: 104px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Tasks</div><div style=\"position: absolute; left: 922px; top: 342px; width: 116px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Review</div><div style=\"position: absolute; left: 1048px; top: 342px; width: 136px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Security</div><div style=\"position: absolute; left: 568px; top: 440px; width: 192px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-a2); color: var(--diag-on-a2)\">Project lead</div><div style=\"position: absolute; left: 800px; top: 438px; width: 392px; height: 64px; border-radius: 16px; background: color-mix(in srgb, var(--diag-fg) 7%, var(--diag-bg))\"></div><div style=\"position: absolute; left: 808px; top: 446px; width: 104px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Tasks</div><div style=\"position: absolute; left: 922px; top: 446px; width: 116px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Review</div><div style=\"position: absolute; left: 1048px; top: 446px; width: 136px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Security</div><div style=\"position: absolute; left: 568px; top: 544px; width: 192px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-a2); color: var(--diag-on-a2)\">Project lead</div><div style=\"position: absolute; left: 800px; top: 542px; width: 392px; height: 64px; border-radius: 16px; background: color-mix(in srgb, var(--diag-fg) 7%, var(--diag-bg))\"></div><div style=\"position: absolute; left: 808px; top: 550px; width: 104px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Tasks</div><div style=\"position: absolute; left: 922px; top: 550px; width: 116px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Review</div><div style=\"position: absolute; left: 1048px; top: 550px; width: 136px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Security</div></div></div>"
     },
     {
       "kind": "text",
@@ -852,7 +853,12 @@
       "title": "Theory 3: Users will come to expect that software is malleable",
       "themeRole": "transition",
       "background": "a1",
-      "notes": "A key part of Hive that I need to explain is: it’s extensible. You can build your own extensions with it. We’re seeing all these people try and build their own agentic development environments. And then everyone else is competing to get developers working in their ADE. The GitHub Copilot desktop app, Codex, Claude: they’re all trying to get you to work in their desktop app, but you don’t have control over that desktop app.\n\nUsers will come to expect that software is malleable, especially developers, especially technical users. You can’t just hand them a pre-baked piece of software that they don’t have any authorship control over. That won’t be acceptable anymore. Everyone will be able to adapt and prompt their own custom interface, but on top of a solid core."
+      "notes": "A key part of Hive that I need to explain is: it’s extensible. You can build your own extensions with it. We’re seeing all these people try and build their own agentic development environments. And then everyone else is competing to get developers working in their ADE. The GitHub Copilot desktop app, Codex, Claude: they’re all trying to get you to work in their desktop app, but you don’t have control over that desktop app.\n\nUsers will come to expect that software is malleable, especially developers, especially technical users. You can’t just hand them a pre-baked piece of software that they don’t have any authorship control over. That won’t be acceptable anymore. Everyone will be able to adapt and prompt their own custom interface, but on top of a solid core.",
+      "boxes": {
+        "title": {
+          "y": 15
+        }
+      }
     },
     {
       "id": "malleable",
@@ -860,7 +866,13 @@
       "layout": "center",
       "title": "Malleable software",
       "body": "- Adapt and prompt your own custom interface, on top of a solid core\n- One generic interface can’t meet everyone’s needs\n- Back-end, front-end, design, DevOps and security all need to see different things",
-      "notes": "It just seems mad to us that someone’s going to accept a pre-baked piece of software that they can’t build their own unique needs into. Because it gets into the same principle I was talking about with the decision-making interfaces. It’s the same principle here. You can’t have one agentic development environment that meets the needs of everyone. A back-end developer and a front-end developer and a developer-designer all have very different needs of what they need to see and manage. And same for a DevOps person, or security. So your development environment needs to be flexible and extensible."
+      "notes": "It just seems mad to us that someone’s going to accept a pre-baked piece of software that they can’t build their own unique needs into. Because it gets into the same principle I was talking about with the decision-making interfaces. It’s the same principle here. You can’t have one agentic development environment that meets the needs of everyone. A back-end developer and a front-end developer and a developer-designer all have very different needs of what they need to see and manage. And same for a DevOps person, or security. So your development environment needs to be flexible and extensible.",
+      "background": "a2",
+      "style": {
+        "bodySize": 32,
+        "markShape": "asterisk",
+        "bodyAlign": "left"
+      }
     },
     {
       "kind": "demo",
@@ -908,12 +920,15 @@
     },
     {
       "id": "s-gi5l45",
-      "kind": "text",
+      "kind": "demo",
       "title": "Demo: Hive is multiplayer first",
       "notes": "Hive, that I mentioned earlier when I was talking about the chief of staff model, is also multiplayer first: I can have shared artifacts with everyone on the team, and we can do team calls, and shared decisions. Everyone on the team who’s prototyping is exploring a world that assumes multiplayer first.\n\n[Softened as you asked; reword freely] One of the things I most want for the GitHub Copilot app is for it to be multiplayer, because GitHub is collaboration first.",
-      "layout": "center",
+      "layout": "stack",
       "sub": "Shared presence, shared threads, shared decisions",
-      "media": "PLACEHOLDER: Hive multiplayer: shared artifacts, team calls, shared decisions"
+      "media": "Clip: Hive multiplayer: shared artifacts, team calls, shared decisions",
+      "style": {
+        "titleSize": 44
+      }
     },
     {
       "id": "section-4",
@@ -922,12 +937,20 @@
       "notes": "It’s not just the Next team’s job to prototype the future. Everyone should be doing it, especially now.\n\n[NEEDS MAGGIE] Your wrap-up line: “in conclusion, the things I want you to walk away with”. (The title is a draft from your slide 12 line.)",
       "background": "a1",
       "layout": "center",
-      "sub": "4"
+      "sub": "4",
+      "style": {
+        "titleSize": 114
+      },
+      "boxes": {
+        "title": {
+          "y": 56
+        }
+      }
     },
     {
       "id": "recap",
       "kind": "text",
-      "layout": "center",
+      "layout": "cards",
       "title": "Our current theories",
       "body": "1. We need better interfaces for complex problem solving\n2. We will graduate out of tasks and chat threads\n3. Users will come to expect that software is malleable\n4. Multiplayer collaboration can’t be an afterthought",
       "notes": "Tools and interfaces for complex thought. Moving beyond chat. Focusing on decisions and goals. Malleable and multiplayer systems.\n\n[NEEDS MAGGIE] Your recap, in your words."
@@ -947,9 +970,18 @@
       "notes": "You should be thinking about designing environments for complex thought: how to actually enable hard decisions with real knock-on effects, reasoning over large amounts of data, and designing for teams, not individuals.\n\nHow do I build environments for humans to think new kinds of thoughts in, or be able to reason over more complex problems than they otherwise would have?",
       "id": "slide-4-4",
       "style": {
-        "bodySize": 26
+        "titleSize": 80,
+        "bodySize": 32,
+        "markShape": "asterisk",
+        "bodyAlign": "left"
       },
-      "layout": "center"
+      "layout": "center",
+      "background": "a2",
+      "boxes": {
+        "title": {
+          "w": 1040
+        }
+      }
     },
     {
       "kind": "text",
