@@ -344,9 +344,11 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 }
 .reveal section.media-framed .media-frame :is(img, video) { border-radius: var(--frame-radius); box-shadow: var(--frame-shadow); }
 /* A framed pair (two-up) reads as one set: the two images hug the centre gutter instead of centring in their halves. */
-.reveal section.media-framed .media-pair { display: flex; justify-content: center; align-items: stretch; gap: 40px; }
-.reveal section.media-framed .media-pair > .media-frame { flex: 0 1 auto; width: auto; min-width: 0; }
-.reveal section.media-framed .media-pair > .media-frame :is(img, video) { height: 100%; width: auto; max-width: 100%; }
+.reveal section.media-framed .media-pair { gap: 40px; }
+.reveal section.media-framed .media-pair > .media-frame:first-child { justify-content: flex-end; }
+.reveal section.media-framed .media-pair > .media-frame:last-child { justify-content: flex-start; }
+/* Size framed media to the picture itself (never letterboxed inside a larger box), so the edge and shadow hug it. */
+.reveal section.media-framed .media-frame :is(img, video) { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 
 /* Bleed edge (style.mediaEdge "bleed", split layouts): the media runs almost the full slide height and off the
    outer edge, cropped there rather than scaled down. The section clips what runs past the slide. */
