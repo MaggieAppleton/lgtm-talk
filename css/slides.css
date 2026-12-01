@@ -620,7 +620,7 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 }
 .reveal .carousel-caption {
   display: block; margin: 0; max-width: var(--item-w);
-  font-family: var(--font-body); font-size: var(--slide-body-size, var(--body-size, 24px)); line-height: 1.3;
+  font-family: var(--font-body); font-size: var(--slide-body-size, 22px); line-height: 1.3;
   color: var(--slide-body, var(--slide-fg));
   opacity: clamp(0, calc(1 - max(var(--n) - var(--i), var(--i) - var(--n)) * 4), 1);
   transition: opacity 0.5s ease 0.25s;
