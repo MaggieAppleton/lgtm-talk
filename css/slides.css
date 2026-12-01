@@ -715,3 +715,16 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal section .media.demo { background: color-mix(in srgb, var(--demo) 55%, transparent); }
 /* Subtitles keep authored line breaks (e.g. two links on the closing slide). */
 .reveal .sub { white-space: pre-line; }
+
+/* Tool markers ("TOOL 1–4" pills above the tool slides' titles). Their markup is inline in each scene, so this
+   one rule overrides it everywhere (hence !important). The fill is Accent 3 at 55% over the slide ground, kept
+   opaque. The bold caps measure centred (11.2px above, 11.0px below) but read high, so the text sits 1px lower
+   in the pill and the pill rides 1px up, keeping the text on the label's baseline beside it. The right padding
+   drops by the 0.1em trailing letter-spacing so the word sits centred horizontally too. */
+[data-id="tool-marker"] > span:first-child {
+  background: color-mix(in srgb, var(--theme-a3, #C9C27F) 55%, var(--slide-bg, var(--theme-paper, #F2ECE0))) !important;
+  padding: 2px calc(16px - 0.1em) 0 16px !important;
+  box-sizing: border-box;
+  line-height: 1;
+  transform: translateY(-1px);
+}

@@ -539,6 +539,9 @@ def hydrate_slotted_scene(html, slide, mark_shape=None):
         elif slot == "body-item":
             item_text = body_items[idx] if idx < len(body_items) else ""
             inner = body_inline_markup(item_text) if inline_tag else body_blocks_markup(item_text)
+        elif slot in ("body-item-title", "body-item-desc"):
+            title, desc = split_card_item(body_items[idx] if idx < len(body_items) else "")
+            inner = body_inline_markup((title if slot == "body-item-title" else desc) or "")
         out.append(inner if inner is not None else source[open_end:close_match.start()])
         out.append(close_match[0])
         pos = close_match.end()

@@ -789,7 +789,7 @@ export function slottedDefaultSize(slide, attr) {
 
 const SLOT_OPEN_RE = /<(h[1-6]|p|div|span)\b([^>]*\bdata-slot="([^"]+)"[^>]*)>/gi;
 
-// Hydrate data-slot="title|title-item|sub|sub-item|body|body-item" elements inside a safe inline .ft-slide
+// Hydrate data-slot="title|title-item|sub|sub-item|body|body-item|body-item-title|body-item-desc" elements inside a safe inline .ft-slide
 // scene from slide.title/sub/body while preserving all element attributes (including data-id Magic Move keys).
 // Mirrors hydrate_slotted_scene() in build.py.
 export function hydrateSlottedScene(html, slide, markShape) {
@@ -830,6 +830,10 @@ export function hydrateSlottedScene(html, slide, markShape) {
     else if (slot === 'sub-item') inner = subtitleMarkup(subItems[idx] ?? '', markShape);
     else if (slot === 'body') inner = inlineTag ? bodyInlineMarkup(slide?.body || '') : bodyBlocksMarkup(slide?.body || '');
     else if (slot === 'body-item') inner = inlineTag ? bodyInlineMarkup(bodyItems[idx] ?? '') : bodyBlocksMarkup(bodyItems[idx] ?? '');
+    else if (slot === 'body-item-title' || slot === 'body-item-desc') {
+      const [itemTitle, itemDesc] = splitCardItem(bodyItems[idx] ?? '');
+      inner = bodyInlineMarkup((slot === 'body-item-title' ? itemTitle : itemDesc) || '');
+    }
     out += inner !== null ? inner : source.slice(openEnd, closeMatch.index);
     out += closeMatch[0];
     pos = closeMatch.index + closeMatch[0].length;

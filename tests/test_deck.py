@@ -570,14 +570,19 @@ class LayoutTests(unittest.TestCase):
             '<p data-slot="sub-item" data-item-index="1"></p>'
             '<div data-slot="body-item" data-item-index="0"></div>'
             '<div data-slot="body-item" data-item-index="1"></div>'
+            '<span data-slot="body-item-title" data-item-index="1"></span>'
+            '<p data-slot="body-item-desc" data-item-index="1"></p>'
             '</div>'
         )
         dual_slide = {
             "id": "slotted-2",
             "title": "Invert it / Split it",
             "sub": "Turn it upside down | Separate into parts",
-            "body": "1. One **idea**\n2. Two ==ideas==",
+            "body": "1. One **idea**\n2. **Two** \u2014 More ==ideas==",
         }
+        dual = hydrate_slotted_scene(dual_tpl, dual_slide)
+        self.assertIn('<span data-slot="body-item-title" data-item-index="1">Two</span>', dual)
+        self.assertIn('<p data-slot="body-item-desc" data-item-index="1">More <span class="body-accent">ideas</span></p>', dual)
         if shutil.which("node"):
             script = (
                 "import { isSlottedScene, hydrateSlottedScene } from './js/slides.js';"
