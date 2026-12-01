@@ -656,3 +656,9 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
   font-family: var(--font-body); font-size: var(--body-size); font-weight: 600; font-variant-numeric: tabular-nums;
 }
 .reveal section.divider .num.is-auto { display: none; }
+
+/* Placeholders for media still to come: a quiet tinted panel (no dashed border), so unfinished slides stay calm. */
+.reveal section .media { border: 0; border-radius: var(--frame-radius, 10px); background: color-mix(in srgb, var(--visual) 45%, transparent); }
+.reveal section .media.demo { background: color-mix(in srgb, var(--demo) 55%, transparent); }
+/* Subtitles keep authored line breaks (e.g. two links on the closing slide). */
+.reveal .sub { white-space: pre-line; }
