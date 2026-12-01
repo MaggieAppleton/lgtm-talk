@@ -68,6 +68,9 @@ async function start() {
     // Previews jump straight to a step; the audience sees the real transitions.
     transition: isPreview ? 'none' : 'fade',
     transitionSpeed: 'fast',
+    // Never Reveal's mobile scroll view: it starts below 435px wide, which the speaker view's small preview frames
+    // are, and it ignores fragment steps, so the Next preview would sit on step one of every stepping slide.
+    scrollActivationWidth: null,
     autoAnimate: !isPreview,
     autoPlayMedia: params.has('still') ? false : null,
     autoAnimateEasing: 'cubic-bezier(0.22, 1, 0.36, 1)',
