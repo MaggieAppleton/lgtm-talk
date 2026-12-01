@@ -175,10 +175,11 @@
     },
     {
       "id": "next-rao",
-      "kind": "text",
-      "layout": "center",
+      "kind": "visual",
+      "layout": "media-bleed",
       "title": "“Abundant intelligence changes what people can want in the first place.”",
       "sub": "Venkatesh Rao, Cognitive Mercantilism",
+      "html": "<div class=\"ft-slide\" data-default-sub-size=\"24\" style=\"display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: var(--slide-pad-top) var(--slide-pad-x) var(--slide-pad-bottom); text-align: center; overflow: hidden\">\n<h2 data-id=\"rao:title\" data-slot=\"title\" style=\"max-width: 18ch\"></h2>\n<p class=\"sub\" data-id=\"rao:sub\" data-slot=\"sub\" style=\"max-width: 38ch; font-size: var(--sub-size, 24px)\"></p>\n<img data-id=\"media:assets/fleet-opening/rao-cognitive-mercantilism.webp\" src=\"assets/fleet-opening/rao-cognitive-mercantilism.webp\" alt=\"\" aria-hidden=\"true\" style=\"position: absolute; left: 1360px; top: 48px; width: 685.9px; height: 624px; border-radius: var(--frame-radius) 0 0 var(--frame-radius); box-shadow: var(--frame-shadow)\">\n</div>",
       "notes": "“Abundant intelligence changes what people can want in the first place.”\n\n[NEEDS MAGGIE] Your line into the quote, if any.",
       "animate": "rao"
     },
@@ -188,9 +189,17 @@
       "layout": "split-right",
       "title": "“Abundant intelligence changes what people can want in the first place.”",
       "sub": "Venkatesh Rao, Cognitive Mercantilism",
-      "media": "PLACEHOLDER: screenshot of Venkatesh Rao, “Cognitive Mercantilism” (Contraptions, 25 Oct 2026), sliding in from the right",
+      "media": "Venkatesh Rao, “Cognitive Mercantilism”, Contraptions, 25 Oct 2026: the article’s title and opening paragraphs",
+      "mediaSrc": "assets/fleet-opening/rao-cognitive-mercantilism.webp",
+      "mediaType": "image",
       "animate": "rao",
-      "notes": "You should all go read this article by Venkatesh Rao. I think it’s really good.\n\nSource: Venkatesh Rao, “Cognitive Mercantilism”, Contraptions, 25 Oct 2026. https://contraptions.venkateshrao.com/p/cognitive-mercantilism"
+      "notes": "You should all go read this article by Venkatesh Rao. I think it’s really good.\n\nSource: Venkatesh Rao, “Cognitive Mercantilism”, Contraptions, 25 Oct 2026. https://contraptions.venkateshrao.com/p/cognitive-mercantilism",
+      "style": {
+        "mediaStyle": "framed",
+        "mediaEdge": "bleed",
+        "splitRatio": 40,
+        "titleSize": 44
+      }
     },
     {
       "kind": "text",
