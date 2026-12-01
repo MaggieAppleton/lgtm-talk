@@ -257,7 +257,7 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
   font-size: 1em;
   font-weight: var(--body-weight, 400);
   line-height: 1.44;
-  color: color-mix(in srgb, var(--slide-fg, var(--ink)) 78%, transparent);
+  color: var(--slide-body, color-mix(in srgb, var(--slide-fg, var(--ink)) 78%, transparent));
 }
 .reveal .slides section.layout-cards:is(.body-align-left, .body-align-center, .body-align-right) .body ul { width: 100%; }
 .reveal .slides section.layout-cards.align-center:is(.body-align-left, .body-align-right) .body:not(.box-w) { width: 100%; }
