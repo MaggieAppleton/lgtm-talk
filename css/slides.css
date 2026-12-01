@@ -601,8 +601,11 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
    .carousel > .carousel-track > .carousel-item[style="--n: 0..5"] > img + .carousel-caption
             > .carousel-steps > span.fragment (one per step after the first)
    Each visible step span moves the track one item left. Earlier items fade away, the next one peeks in from the
-   right edge, and only the current item's caption shows. Images take the deck's framed treatment. */
-.reveal .carousel { --i: 0; --item-w: 740px; --item-h: 416px; --gap: 48px; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+   right edge, and only the current item's caption shows. Images take the deck's framed treatment.
+   On the last step nothing is left to peek in, so the strip settles right: the last item lands against the right
+   margin and the one before it stays as a peek on the left, mirroring the earlier steps instead of leaving a gap. */
+.reveal .carousel { --i: 0; --end: 0; --item-w: 740px; --item-h: 416px; --gap: 48px; position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.reveal .carousel:has(.carousel-steps > :last-child.visible) { --end: 1; }
 .reveal .carousel:has(.carousel-steps > :nth-child(1).visible) { --i: 1; }
 .reveal .carousel:has(.carousel-steps > :nth-child(2).visible) { --i: 2; }
 .reveal .carousel:has(.carousel-steps > :nth-child(3).visible) { --i: 3; }
@@ -612,12 +615,13 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal .carousel-track {
   position: absolute; left: var(--carousel-x, 88px); top: var(--carousel-y, 196px);
   display: flex; gap: var(--gap);
-  transform: translateX(calc(var(--i) * -1 * (var(--item-w) + var(--gap))));
+  transform: translateX(calc(var(--i) * -1 * (var(--item-w) + var(--gap))
+    + var(--end) * (1280px - 2 * var(--carousel-x, 88px) - var(--item-w))));
   transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .reveal .carousel-item {
   flex: none; width: var(--item-w); display: flex; flex-direction: column; gap: 20px;
-  opacity: clamp(0, calc(1 + (var(--n) - var(--i)) * 4), 1);
+  opacity: clamp(0, calc(1 + (var(--n) - var(--i) + var(--end)) * 4), 1);
   transition: opacity 0.6s ease;
 }
 .reveal .carousel-item > img {
