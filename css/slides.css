@@ -344,9 +344,11 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 }
 .reveal section.media-framed .media-frame :is(img, video) { border-radius: var(--frame-radius); box-shadow: var(--frame-shadow); }
 /* A framed pair (two-up) reads as one set: the two images hug the centre gutter instead of centring in their halves. */
-.reveal section.media-framed .media-pair { gap: 40px; }
-.reveal section.media-framed .media-pair > .media-frame:first-child { justify-content: flex-end; }
-.reveal section.media-framed .media-pair > .media-frame:last-child { justify-content: flex-start; }
+.reveal section.media-framed .media-pair { display: flex; justify-content: center; align-items: stretch; gap: 40px; }
+.reveal section.media-framed .media-pair > .media-frame { flex: none; width: auto; }
+/* Each image takes the pair's full height and its own width; no percentage max-width, which in a shrink-to-fit
+   frame is circular and can collapse the image to nothing (an empty frame). */
+.reveal section.media-framed .media-pair > .media-frame :is(img, video) { height: 100%; width: auto; max-width: none; max-height: 100%; }
 /* Size framed media to the picture itself (never letterboxed inside a larger box), so the edge and shadow hug it. */
 .reveal section.media-framed .media-frame :is(img, video) { width: auto; height: auto; max-width: 100%; max-height: 100%; object-fit: contain; }
 
