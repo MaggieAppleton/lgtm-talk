@@ -366,8 +366,13 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 /* Theme. Each section carries role-* (default colours) and, for a custom ground, inline colours from
    js/theme-runtime.js. Text is paper or ink by contrast; subtitles and section numbers take the label colour. */
 .reveal section.theme h1,
-.reveal section.theme h2,
-.reveal section.theme .body { color: var(--slide-fg); }
+.reveal section.theme h2 { color: var(--slide-fg); }
+/* Body text: Accent 1 on light grounds (ink is too heavy for running text); the role's text colour on dark ones.
+   Headings keep --slide-fg. Use --slide-body for any running text. */
+.reveal section.theme.on-light { --slide-body: var(--theme-a1, #673C34); }
+.reveal section.theme.on-dark { --slide-body: var(--slide-fg); }
+.reveal section.theme .body,
+.reveal section.theme .ft-slide :is([data-slot="body"], [data-slot="body-item"]) { color: var(--slide-body, var(--slide-fg)); }
 .reveal section.theme .sub,
 .reveal section.theme .num { color: var(--slide-label); }
 .reveal section.theme .body ul li::marker { color: var(--slide-small-mark, var(--slide-mark)); }
