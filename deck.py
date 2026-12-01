@@ -36,6 +36,9 @@ STYLE_CHOICES = {
     "markShape": set(THEME_SHAPES),
     "smallMarkColor": set(THEME_SLOTS),
     "labelColor": set(THEME_SLOTS),
+    "mark": {"none"},
+    "mediaStyle": {"framed"},
+    "mediaEdge": {"bleed"},
 }
 STYLE_HEX = {"mediaBg"}
 BOX_KEYS = {"title", "sub", "body", "media", "media2", "mark"}

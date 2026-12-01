@@ -58,6 +58,9 @@ export const TWEAK_DEFAULTS = {
   titleFont: () => '',
   bodyFont: () => '',
   markShape: () => '',
+  mark: () => '',
+  mediaStyle: () => '',
+  mediaEdge: () => '',
 };
 
 export function visibleTweaks(s) {
@@ -80,6 +83,9 @@ export function visibleTweaks(s) {
     mediaFit: !divider && Boolean(mediaTypeOf(s) || (layout === 'two-up' && mediaTypeOf(s, '2'))),
     mediaPad: !divider && Boolean(mediaTypeOf(s) || s.html || (layout === 'two-up' && mediaTypeOf(s, '2'))),
     markShape: true,
+    mark: true,
+    mediaStyle: !divider && Boolean(mediaTypeOf(s)),
+    mediaEdge: isSplit && Boolean(mediaTypeOf(s)),
     smallMarkColor: true,
     labelColor: divider || textOn,
   };
@@ -102,6 +108,9 @@ const CHOICES = [
   { key: 'valign', label: 'Vertical', options: [['top', 'Top'], ['center', 'Middle'], ['bottom', 'Bottom']] },
   { key: 'mediaFit', label: 'Fit', options: [['contain', 'Contain'], ['cover', 'Cover']] },
   { key: 'markShape', label: 'Star mark', options: SHAPE_OPTIONS, toggle: true, fit: true },
+  { key: 'mark', label: 'Mark', options: [['', 'Show'], ['none', 'Hide']], toggle: true, fit: true },
+  { key: 'mediaStyle', label: 'Image', options: [['', 'Plain'], ['framed', 'Framed']], toggle: true, fit: true },
+  { key: 'mediaEdge', label: 'Edge', options: [['', 'Inset'], ['bleed', 'Bleed']], toggle: true, fit: true },
 ];
 
 const MEDIA_TYPES = /\.(png|jpe?g|gif|webp|svg|mp4|webm|mov|m4v)(\?|#|$)/i;
@@ -566,8 +575,8 @@ export class Inspector {
       this.choices.titleFont, this.choices.bodyFont,
       this.sliders.titleSize, this.sliders.subSize, this.sliders.bodySize,
       this.choices.align, this.choices.bodyAlign, this.choices.valign,
-      this.sliders.splitRatio, { row: this.mediaBgRow }, this.choices.mediaFit, this.sliders.mediaPad,
-      this.choices.markShape, this.colourTweaks.smallMarkColor, this.colourTweaks.labelColor,
+      this.sliders.splitRatio, { row: this.mediaBgRow }, this.choices.mediaFit, this.choices.mediaStyle, this.choices.mediaEdge, this.sliders.mediaPad,
+      this.choices.markShape, this.choices.mark, this.colourTweaks.smallMarkColor, this.colourTweaks.labelColor,
     ].map((r) => r.row);
     this.resetTweaksBtn = h('button', {
       type: 'button', class: 'link-btn disclosure-action',

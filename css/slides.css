@@ -335,6 +335,29 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal section.has-media-bg:is(.layout-split-right, .layout-split-left) > .media { border-width: 0; }
 .reveal section.has-media-bg:is(.layout-split-right, .layout-split-left) .media-frame :is(img, video) { border-radius: 0; }
 
+/* Framed media (style.mediaStyle "framed"): the deck's one image treatment for screenshots and covers. A small
+   radius, a hairline edge and a soft, low shadow so the image lifts just off the ground. */
+.reveal .slides section {
+  --frame-radius: 10px;
+  --frame-edge: color-mix(in srgb, var(--theme-ink, #2B201A) 14%, transparent);
+  --frame-shadow: 0 0 0 1px var(--frame-edge), 0 1px 2px rgb(43 32 26 / 0.06), 0 14px 36px -14px rgb(43 32 26 / 0.28);
+}
+.reveal section.media-framed .media-frame :is(img, video) { border-radius: var(--frame-radius); box-shadow: var(--frame-shadow); }
+
+/* Bleed edge (style.mediaEdge "bleed", split layouts): the media runs almost the full slide height and off the
+   outer edge, cropped there rather than scaled down. The section clips what runs past the slide. */
+.reveal .slides section.media-bleed:is(.layout-split-right, .layout-split-left) { overflow: hidden; padding-top: 48px; padding-bottom: 48px; }
+.reveal .slides section.media-bleed.layout-split-right { padding-right: 0; }
+.reveal .slides section.media-bleed.layout-split-left { padding-left: 0; }
+.reveal section.media-bleed:is(.layout-split-right, .layout-split-left) > .media-frame { overflow: visible; }
+.reveal section.media-bleed.layout-split-right > .media-frame { justify-content: flex-start; }
+.reveal section.media-bleed.layout-split-left > .media-frame { justify-content: flex-end; }
+.reveal section.media-bleed:is(.layout-split-right, .layout-split-left) > .media-frame :is(img, video) {
+  height: 100%; width: auto; max-width: none; max-height: none; flex: none; object-fit: cover;
+}
+.reveal section.media-bleed.layout-split-right > .media-frame :is(img, video) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.reveal section.media-bleed.layout-split-left > .media-frame :is(img, video) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
+
 /* Boxes: a moved, resized or scaled element. Offsets don't reflow the rest of the slide. */
 .reveal .has-box { translate: var(--box-x, 0px) var(--box-y, 0px); scale: var(--box-scale, 1); }
 .reveal .has-box.box-w { width: var(--box-w); max-width: var(--box-w); flex: none; box-sizing: border-box; }

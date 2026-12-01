@@ -46,6 +46,9 @@ def role_of(slide):
 
 def mark_spot(slide, role):
     kind = slide.get("kind")
+    style = slide.get("style")
+    if isinstance(style, dict) and style.get("mark") == "none":
+        return "none"
     if THEME["roles"][role]["use"] == "layout":
         return "margin"
     if slide.get("layout") == "cards" and kind != "divider":

@@ -385,6 +385,9 @@ export const STYLE_CHOICES = {
   markShape: THEME_SHAPES,
   smallMarkColor: PALETTE_SLOTS,
   labelColor: PALETTE_SLOTS,
+  mark: ['none'],
+  mediaStyle: ['framed'],
+  mediaEdge: ['bleed'],
 };
 export const STYLE_HEX = ['mediaBg'];
 export const BOX_KEYS = ['title', 'sub', 'body', 'media', 'media2', 'mark'];
@@ -439,6 +442,8 @@ export function styleClasses(slide) {
     pick('bodyAlign', 'body-align'),
     pick('valign', 'valign'),
     hasMedia(slide) && pick('mediaFit', 'fit'),
+    hasMedia(slide) && pick('mediaStyle', 'media'),
+    SPLITS.includes(layoutOf(slide)) && hasMedia(slide) && pick('mediaEdge', 'media'),
     isSplitPanel(slide) && 'has-media-bg',
   ].filter(Boolean);
 }

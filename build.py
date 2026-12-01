@@ -350,6 +350,11 @@ def style_classes(slide):
             continue
         if style.get(key) in STYLE_CHOICES[key]:
             out.append(f"{prefix}-{style[key]}")
+    if has_media(slide) and style.get("mediaStyle") in STYLE_CHOICES["mediaStyle"]:
+        out.append(f"media-{style['mediaStyle']}")
+    if (layout_of(slide) in ("split-right", "split-left") and has_media(slide)
+            and style.get("mediaEdge") in STYLE_CHOICES["mediaEdge"]):
+        out.append(f"media-{style['mediaEdge']}")
     if layout_of(slide) in ("split-right", "split-left") and is_media_bg(style.get("mediaBg")):
         out.append("has-media-bg")
     return out
