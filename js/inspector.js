@@ -384,7 +384,7 @@ export class Inspector {
     this.hideText = h('input', { type: 'checkbox', id: 'f-hideText' });
     this.hideText.addEventListener('change', () => this.set('hideText', this.hideText.checked || '', { coalesce: false }));
     this.treeNote = h('div', { class: 'tree-note', hidden: true },
-      h('p', { class: 'muted hint' }, 'Free-form slide: layouts don’t apply.'),
+      h('p', { class: 'muted hint' }, 'Free-form slide'),
       h('button', { type: 'button', class: 'link-btn', onclick: () => this.resetToLayout() }, 'Reset to layout'));
     this.layoutField = h('div', { class: 'field' },
       h('span', { class: 'label' }, 'Composition'), this.layoutGroup, this.treeNote,

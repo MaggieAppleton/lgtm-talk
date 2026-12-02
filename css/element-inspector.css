@@ -62,10 +62,10 @@ what the browser computes, muted.
 }
 .ei-num:hover { border-color: var(--line-strong); }
 .ei-num:focus-within { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-soft); }
-.ei-prefix { flex: none; padding: 0 2px 0 7px; color: var(--faint); user-select: none; white-space: nowrap; }
+.ei-prefix { flex: none; padding: 0 0 0 6px; color: var(--faint); user-select: none; white-space: nowrap; }
 .ei-prefix.can-scrub { cursor: ew-resize; }
 .ei-num input {
-  flex: 1; min-width: 0; width: 100%; height: 100%; padding: 0 6px; border: 0; background: transparent;
+  flex: 1; min-width: 0; width: 100%; height: 100%; padding: 0 5px; border: 0; background: transparent;
   font-variant-numeric: tabular-nums; outline: none;
 }
 .ei-num input::placeholder { color: var(--muted); opacity: 1; }
@@ -172,3 +172,5 @@ what the browser computes, muted.
 
 /* Slide mode on a free-form slide: a note and Reset to layout instead of the layout picker. */
 .tree-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tree-note .hint { flex: 1; }
+.tree-note .link-btn { flex: none; white-space: nowrap; }
