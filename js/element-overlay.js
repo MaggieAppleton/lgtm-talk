@@ -14,7 +14,7 @@ const cursors = new Map();
 export function rotateCursor(deg = 0) {
   const a = Math.round((((deg % 360) + 360) % 360) / 5) * 5 % 360;
   if (!cursors.has(a)) {
-    const arrow = 'M6.5 6.8 L5 10.2 L8.6 11.4 M5 10.2 A10 10 0 0 1 13.8 19 M10.6 17.4 L13.8 19 L15.2 15.6';
+    const arrow = 'M8 5 L5 8 L8 11 M5 8 A11 11 0 0 1 16 19 M13 16 L16 19 L19 16';
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"><g transform="rotate(${a} 12 12)" fill="none" stroke-linecap="round" stroke-linejoin="round">`
       + `<path d="${arrow}" stroke="#fff" stroke-width="4"/><path d="${arrow}" stroke="#000" stroke-width="1.6"/></g></svg>`;
     cursors.set(a, `url("data:image/svg+xml,${encodeURIComponent(svg)}") 12 12, crosshair`);

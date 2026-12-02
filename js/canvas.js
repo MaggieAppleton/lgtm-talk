@@ -655,12 +655,13 @@ export class Canvas extends EventTarget {
     const r = resizeRect(start, d.handle, dx, dy, { aspect, fromCenter: e.altKey, targets: d.targets, distance, off: e.metaKey || Boolean(turn) });
     let style = { ...it.start, ...sizePatch(scales ? 'scale' : 'size', d.handle, start, r.rect, { scale: it.m.scale, parentScale: it.m.parentScale }) };
     previewNodeStyle(it.el, it.node, style);
-    // Flow can move a resized element (centred text, a flex row): measure, then put the anchor back.
+    // Flow can move a resized element (centred text, a flex row): measure, then put the anchor (the point the
+    // handle keeps still, on the start rect) back.
     const section = this.focusedSection;
     let got = nodeRect(section, it.id);
     const anchor = anchorOf(start, d.handle, e.altKey);
     if (got) {
-      style = { ...style, ...positionFix(style, rotatedPoint(r.rect, anchor, turn), rotatedPoint(got, anchor, turn), it.m.parentScale) };
+      style = { ...style, ...positionFix(style, rotatedPoint(start, anchor, turn), rotatedPoint(got, anchor, turn), it.m.parentScale) };
       previewNodeStyle(it.el, it.node, style);
       got = nodeRect(section, it.id) || got;
     }
