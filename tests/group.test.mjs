@@ -287,3 +287,15 @@ test('flexComputed reads computed styles in the vocabulary', () => {
   assert.equal(F.flexComputed('columns', { display: 'grid', gridTemplateColumns: '100px 100px minmax(0px, 1fr)' }), 3);
   assert.equal(F.flexComputed('display', { display: 'block' }), 'block');
 });
+
+test('gapShift folds a spacing change that is the same between every pair into the gap', () => {
+  const snap = (ys) => new Map(ys.map(([id, y, h]) => [id, { flow: R(0, y, 100, h), rect: R(0, y, 100, h), parentScale: 1 }]));
+  // A body's top margin applied in the old parent (24px apart), not in the new frame (20px apart).
+  const before = snap([['t', 0, 50], ['b', 74, 100]]);
+  const after = snap([['t', 0, 50], ['b', 70, 100]]);
+  assert.equal(G.gapShift(['t', 'b'], before, after, { direction: 'column', gap: 20 }), 24);
+  assert.equal(G.gapShift(['t', 'b'], before, before, { direction: 'column', gap: 20 }), null, 'unchanged');
+  const three = snap([['a', 0, 10], ['b', 20, 10], ['c', 40, 10]]);
+  const uneven = snap([['a', 0, 10], ['b', 16, 10], ['c', 40, 10]]);
+  assert.equal(G.gapShift(['a', 'b', 'c'], three, uneven, { direction: 'column', gap: 10 }), null, 'uneven changes stay with the offsets');
+});

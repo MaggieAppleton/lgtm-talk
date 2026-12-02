@@ -262,6 +262,26 @@ export function placement(frame, union, direction) {
   return null;
 }
 
+/**
+ * The new frame's gap when the spacing between its children changed by the same amount everywhere (in flow, along
+ * the frame's direction), else null. `order` is the children along the axis; before/after are snapshots.
+ */
+export function gapShift(order, before, after, style) {
+  const ids = order.filter((i) => before.has(i) && after.has(i));
+  if (ids.length < 2) return null;
+  const column = /column/.test(style.direction);
+  const space = (snap) => ids.slice(1).map((id, i) => {
+    const a = snap.get(ids[i]).flow; const b = snap.get(id).flow;
+    return column ? b.y - (a.y + a.h) : b.x - (a.x + a.w);
+  });
+  const was = space(before); const now = space(after);
+  const shifts = was.map((v, i) => v - now[i]);
+  const d = median(shifts);
+  if (Math.abs(d) <= TOL || shifts.some((v) => Math.abs(v - d) > TOL)) return null;
+  const k = before.get(ids[0]).parentScale || 1;
+  return Math.max(0, Math.round((style.gap || 0) + d / k));
+}
+
 const unionOf = (rects) => {
   const x = Math.min(...rects.map((r) => r.x)); const y = Math.min(...rects.map((r) => r.y));
   return { x, y, w: Math.max(...rects.map((r) => r.x + r.w)) - x, h: Math.max(...rects.map((r) => r.y + r.h)) - y };
@@ -283,10 +303,16 @@ export function groupSelection({ store, canvas, selection }) {
       return id;
     },
     // Children centred (or flush right) in the space the frame takes stay there through justify, not an offset.
+    // A spacing change that is the same between every pair (a margin that only applied in the old parent, like a
+    // layout body's top margin) goes into the gap, rather than leaving offsets and a pinned size behind.
     adjust: (id, before, after) => {
       const rects = ids.filter((i) => before.has(i)).map((i) => before.get(i).rect);
       const justify = rects.length && placement(after.get(id)?.rect, unionOf(rects), style.direction);
-      return justify ? [[id, { justify }]] : [];
+      const patch = {};
+      if (justify) patch.justify = justify;
+      const gap = gapShift(order, before, after, style);
+      if (gap != null) patch.gap = gap;
+      return Object.keys(patch).length ? [[id, patch]] : [];
     },
     lead: (id) => ({ [id]: ids }),
     refused: "Can't group these without moving them",

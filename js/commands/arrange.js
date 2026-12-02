@@ -1,6 +1,7 @@
 // Arrange (z-order) for selected elements up close: ⌘] forward, ⌘[ backward, ⌥⌘] to front, ⌥⌘[ to back.
-// Elements stack among their siblings only. Absolutely positioned siblings reorder in the tree (DOM order is
-// stacking order, as in Figma); anything in flow gets a `z` instead, so the layout never moves. The theme star is
+// Elements stack among their siblings, and their enclosing frames among theirs (see planSelection). Absolutely
+// positioned siblings reorder in the tree (DOM order is stacking order, as in Figma); anything in flow gets a `z`
+// instead, so the layout never moves. The theme star is
 // in the decor, under all content, and never arranges. Each command is one undo step.
 //
 // planArrange() is pure (tests/arrange.test.mjs); measureSiblings() reads the rendered slide.
@@ -181,13 +182,32 @@ function byParent(tree, ids) {
   return groups;
 }
 
-/** Plan an op for the current selection: [{ parentId, plan }] for each parent whose stacking changes. */
+/**
+ * Plan an op for the current selection: [{ parentId, plan }] for each parent whose stacking changes.
+ * A frame paints its children as one layer among its own siblings, so an element in a layout's column could never
+ * rise over the slide's image. To front and To back therefore also move each enclosing frame to the front or back
+ * of its own siblings; Forward and Backward step the nearest enclosing frame when the element is already at the
+ * end of its siblings.
+ */
 export function planSelection({ section, tree, selection }, op) {
   if (!section || !tree) return [];
   const plans = [];
+  const seen = new Set();
+  const parentOf = (id) => findNode(tree, id)?.parent?.id ?? null;
   for (const [parentId, ids] of byParent(tree, selection.ids)) {
-    const plan = planArrange(measureSiblings(section, tree, parentId), ids, op);
-    if (plan) plans.push({ parentId, plan });
+    let level = parentId;
+    let picked = ids;
+    for (;;) {
+      const key = `${level}|${picked.join(',')}`;
+      if (seen.has(key)) break;
+      seen.add(key);
+      const plan = planArrange(measureSiblings(section, tree, level), picked, op);
+      if (plan) plans.push({ parentId: level, plan });
+      const climb = op === 'front' || op === 'back' || !plan;
+      if (!climb || level == null) break;
+      picked = [level];
+      level = parentOf(level);
+    }
   }
   return plans;
 }
