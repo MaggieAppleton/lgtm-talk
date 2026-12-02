@@ -256,7 +256,7 @@
       "mediaSrc": "assets/fleet-opening/rao-cognitive-mercantilism.webp",
       "mediaType": "image",
       "animate": "rao",
-      "notes": "In it he compares our new abundance of intelligence to early capitalism when ordinary people could access goods like tea, sugar and tobacco\n\nheaper goods created new wants, and the same will happen with intelligence. When  became affordable, people didn't work less: they chose to work more to get them (the \"industrious revolution\"). Demand for intelligence likewise isn't fixed. The real question isn't how much intelligence we can produce, but how much we can find uses for.\n\nYou should all go read this article by Venkatesh Rao. I think it’s really good.\n",
+      "notes": "In it he compares today's fear that AI will make human thinking redundant to the fears around early capitalism. when ordinary people were able to afford consumer goods like tea, sugar and tobacco. The elites and aristocrats worried that if peasants didn't have to work so hard, they would sit around doing nothing all day.\n\nBut cheaper goods created new wants. People didn't work less: they chose to work more to get them (the \"industrious revolution\").\n\nRao thinks intelligence will go the same way. Demand for it isn't fixed. We'll find new uses for our new abundance of intelligence.",
       "style": {
         "mediaStyle": "framed",
         "mediaEdge": "bleed",
@@ -529,7 +529,7 @@
         "splitRatio": 40,
         "titleSize": 44
       },
-      "notes": "The way that I choose to write them down is often sharing them as conference talks or essays. Times where I’ve written down my theories and it’s made a big impact: home-cooked software and barefoot developers, and the dark forest and generative AI. I think writing is the best way to clarify what you actually think.\n\nWriting essays or giving talks is a great way to do this.\n\nDRAFT: “The emerging golden age of home-cooked software, barefoot developers, and why the local-first community should help build it”\n\nDRAFT: Key slide is the thesis (“language models will create a golden age of local, home-cooked software and barefoot developers”) since it states the whole talk in one line; alternatives were the “What we’re going to talk about” outline or the “Home cooked apps” slide.",
+      "notes": "The way that I choose to write them down is often sharing them as conference talks or essays. Times where I’ve written down my theories and it’s made a big impact: home-cooked software and barefoot developers, and the dark forest and generative AI. I think writing is the best way to clarify what you actually think.\n\nWriting essays or giving talks is a great way to do this.\n\n“The emerging golden age of home-cooked software, barefoot developers, and why the local-first community should help build it”",
       "html": "<div class=\"ft-slide\" style=\"position: relative; width: 100%; height: 100%; background: transparent\"><img data-id=\"essays-stack-top\" src=\"assets/essays-talks/home-cooked-software-title-slide.webp\" alt=\"Title slide: Home-cooked Software and Barefoot Developers\" draggable=\"false\" style=\"position: absolute; left: 0; width: 680px; height: 382.5px; max-width: none; max-height: none; margin: 0; object-fit: cover; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow); top: 0\"><img data-id=\"essays-stack-bottom\" src=\"assets/essays-talks/home-cooked-software-golden-age-slide.webp\" alt=\"Things I want to convince you of: language models will create a golden age of local, home-cooked software and barefoot developers\" draggable=\"false\" style=\"position: absolute; left: 0; width: 680px; height: 382.5px; max-width: none; max-height: none; margin: 0; object-fit: cover; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow); top: 406.5px\"></div>"
     },
     {
@@ -552,7 +552,7 @@
       "id": "essays-talks-gastown",
       "kind": "visual",
       "layout": "split-right",
-      "title": "Gas Town",
+      "title": "Gas Town Agent Patterns",
       "sub": "Essay, 2026",
       "media": "Gas Town’s Agent Patterns, Design Bottlenecks, and Vibecoding at Scale on maggieappleton.com",
       "mediaSrc": "assets/essays-talks/gastown-site-2x.jpg",
