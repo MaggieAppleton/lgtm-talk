@@ -4,8 +4,9 @@ anchor: function nodeAt
 created: 2026-12-02T10:21:47Z
 norm: '1'
 sig: 42076471f95bd5b8
-body_hash: 513226edf97ff536
-raw_hash: a50991b508be25ee
+body_hash: 78d46d6c63fdb490
+raw_hash: 96dbdb5aee9a2803
+vouched: 2026-12-02T11:11:18Z
 lines: 82-112
 ---
 

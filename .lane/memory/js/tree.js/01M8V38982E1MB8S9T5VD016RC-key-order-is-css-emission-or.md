@@ -4,8 +4,9 @@ anchor: const STYLE_PROPS
 created: 2026-12-02T10:01:56Z
 norm: '1'
 sig: 0464db5aa80f27f1
-body_hash: 2685951076e466d0
-raw_hash: ddb34a2a5fa2316e
+body_hash: 950243d4fecdc9cd
+raw_hash: 82468b4830b4217b
+vouched: 2026-12-02T11:11:18Z
 lines: 79-125
 ---
 
