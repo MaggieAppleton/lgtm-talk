@@ -1,6 +1,7 @@
 // Pure 3-way merge for deck snapshots (base -> local vs base -> remote).
 // Merges disjoint top-level settings, nested objects (theme, headingStyle,
-// slide.style, slide.boxes), per-slide fields, and slide insertions/deletions.
+// slide.style, slide.boxes), and arrays of objects with `id` (slides,
+// slide.tree.nodes and their children) by id. Other arrays and strings are atomic.
 
 const isPlainObject = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
@@ -63,14 +64,58 @@ function mergeObjects(base, local, remote, path, conflicts, skipKeys = null) {
       }
       continue;
     }
+    if (isKeyedMerge(b, l, r)) {
+      const merged = mergeKeyed(b || [], l, r, keyPath, conflicts, CHILD_KEY);
+      if (merged) {
+        out[k] = merged;
+        continue;
+      }
+    }
     conflicts.push({ path: keyPath, base: b, local: l, remote: r });
   }
   return out;
 }
 
-// Group contiguous inserted slide IDs by the nearest surviving base slide before them.
+// Arrays whose items all carry a unique `id` (slides, tree nodes) merge by id
+// instead of atomically. A node's `children` array is part of the same keyed
+// forest, so moves between parents merge like reorders.
+const CHILD_KEY = 'children';
+const hasId = (v) => isPlainObject(v) && (typeof v.id === 'string' || typeof v.id === 'number') && v.id !== '';
+const isKeyedArray = (a) => Array.isArray(a) && a.every(hasId);
+
+function isKeyedMerge(b, l, r) {
+  if (!isKeyedArray(l) || !isKeyedArray(r)) return false;
+  if (b !== undefined && !isKeyedArray(b)) return false;
+  return l.length > 0 || r.length > 0 || (b?.length ?? 0) > 0;
+}
+
+// Flatten a keyed forest into id -> { fields, parent, obj } and parent -> [ids].
+// A keyed `children` array is replaced in `fields` by the marker `true`.
+// Returns null when an item lacks an id or an id repeats anywhere in the forest.
+function flatten(list, childKey) {
+  const nodes = new Map();
+  const order = new Map();
+  const walk = (items, parent) => {
+    const ids = [];
+    for (const item of items) {
+      if (!hasId(item) || nodes.has(item.id)) return false;
+      const fields = { ...item };
+      const kids = childKey ? item[childKey] : undefined;
+      const keyedKids = childKey && isKeyedArray(kids);
+      if (keyedKids) fields[childKey] = true;
+      nodes.set(item.id, { fields, parent, obj: item });
+      ids.push(item.id);
+      if (keyedKids && !walk(kids, item.id)) return false;
+    }
+    order.set(parent, ids);
+    return true;
+  };
+  return walk(list, null) ? { nodes, order } : null;
+}
+
+// Group contiguous inserted IDs by the nearest surviving base ID before them.
 function collectInsertions(sideOrder, addedSet, baseIndex, baseOrder, survivingSet) {
-  const buckets = new Map(); // anchorId (string | null) -> id[]
+  const buckets = new Map(); // anchorId (id | null) -> id[]
   let lastBaseId = null;
 
   const resolveAnchor = (id) => {
@@ -100,66 +145,14 @@ function collectInsertions(sideOrder, addedSet, baseIndex, baseOrder, survivingS
   return buckets;
 }
 
-function mergeSlides(baseSlides, localSlides, remoteSlides, conflicts) {
-  const baseMap = new Map(baseSlides.map((s) => [s.id, s]));
-  const localMap = new Map(localSlides.map((s) => [s.id, s]));
-  const remoteMap = new Map(remoteSlides.map((s) => [s.id, s]));
-
-  const baseOrder = baseSlides.map((s) => s.id);
-  const localOrder = localSlides.map((s) => s.id);
-  const remoteOrder = remoteSlides.map((s) => s.id);
+// Merge one sibling order. `keep` is the set of IDs that end up in this list.
+// Returns null when both sides reordered the surviving IDs differently.
+function mergeOrder(baseOrder, localOrder, remoteOrder, keep) {
   const baseIndex = new Map(baseOrder.map((id, i) => [id, i]));
+  const survivingSet = new Set(baseOrder.filter((id) => keep.has(id)));
+  const localAdded = new Set(localOrder.filter((id) => !baseIndex.has(id) && keep.has(id)));
+  const remoteAdded = new Set(remoteOrder.filter((id) => !baseIndex.has(id) && keep.has(id)));
 
-  const mergedById = new Map();
-  const survivingSet = new Set();
-
-  // 1. Reconcile slides present in base (field merges and delete-vs-modify checks).
-  for (const id of baseOrder) {
-    const b = baseMap.get(id);
-    const l = localMap.get(id);
-    const r = remoteMap.get(id);
-    if (!l && !r) continue;
-    if (!l && r) {
-      if (!deepEqual(b, r)) {
-        conflicts.push({ path: `slides[${id}]`, reason: 'Deleted locally while modified on disk', base: b, local: undefined, remote: r });
-      }
-      continue;
-    }
-    if (l && !r) {
-      if (!deepEqual(b, l)) {
-        conflicts.push({ path: `slides[${id}]`, reason: 'Modified locally while deleted on disk', base: b, local: l, remote: undefined });
-      }
-      continue;
-    }
-    survivingSet.add(id);
-    mergedById.set(id, mergeObjects(b, l, r, `slides[${id}]`, conflicts));
-  }
-
-  // 2. Collect newly added slides from either side.
-  const localAdded = new Set();
-  const remoteAdded = new Set();
-  for (const id of localOrder) {
-    if (!baseMap.has(id)) localAdded.add(id);
-  }
-  for (const id of remoteOrder) {
-    if (!baseMap.has(id)) remoteAdded.add(id);
-  }
-  for (const id of localAdded) {
-    if (remoteAdded.has(id)) {
-      const l = localMap.get(id);
-      const r = remoteMap.get(id);
-      mergedById.set(id, deepEqual(l, r) ? structuredClone(l) : mergeObjects({}, l, r, `slides[${id}]`, conflicts));
-    } else {
-      mergedById.set(id, structuredClone(localMap.get(id)));
-    }
-  }
-  for (const id of remoteAdded) {
-    if (!localAdded.has(id)) {
-      mergedById.set(id, structuredClone(remoteMap.get(id)));
-    }
-  }
-
-  // 3. Reconcile slide ordering.
   const localOrderChanged = !arraysEqual(baseOrder, localOrder);
   const remoteOrderChanged = !arraysEqual(baseOrder, remoteOrder);
 
@@ -177,10 +170,7 @@ function mergeSlides(baseSlides, localSlides, remoteSlides, conflicts) {
     const localReordered = !arraysEqual(baseSurviving, localSurviving);
     const remoteReordered = !arraysEqual(baseSurviving, remoteSurviving);
 
-    if (localReordered && remoteReordered && !arraysEqual(localSurviving, remoteSurviving)) {
-      conflicts.push({ path: 'slides.order', reason: 'Both sides reordered slides differently' });
-      return [];
-    }
+    if (localReordered && remoteReordered && !arraysEqual(localSurviving, remoteSurviving)) return null;
 
     const backbone = localReordered ? localSurviving : remoteReordered ? remoteSurviving : baseSurviving;
     const localBuckets = collectInsertions(localOrder, localAdded, baseIndex, baseOrder, survivingSet);
@@ -206,8 +196,113 @@ function mergeSlides(baseSlides, localSlides, remoteSlides, conflicts) {
       pushUnique(remoteBuckets.get(id));
     }
   }
+  // Anything kept but not placed (should not happen) goes last rather than vanishing.
+  for (const id of keep) {
+    if (!finalOrder.includes(id)) finalOrder.push(id);
+  }
+  return finalOrder;
+}
 
-  const slides = finalOrder.map((id) => mergedById.get(id)).filter(Boolean);
+/**
+ * 3-way merge of keyed arrays by id: inserts, deletes, reorders, per-item field
+ * merges, and (with childKey) nested children and moves between parents.
+ * Returns the merged array, or null when the arrays are not keyed forests.
+ */
+function mergeKeyed(base, local, remote, path, conflicts, childKey) {
+  const B = flatten(base, childKey);
+  const L = flatten(local, childKey);
+  const R = flatten(remote, childKey);
+  if (!B || !L || !R) return null;
+
+  const at = (id) => `${path}[${id}]`;
+  const merged = new Map(); // id -> { fields, parent }
+  const ids = new Set([...B.nodes.keys(), ...L.nodes.keys(), ...R.nodes.keys()]);
+
+  for (const id of ids) {
+    const b = B.nodes.get(id);
+    const l = L.nodes.get(id);
+    const r = R.nodes.get(id);
+    if (b) {
+      if (!l && !r) continue;
+      const unchanged = (x) => x.parent === b.parent && deepEqual(x.fields, b.fields);
+      if (!l) {
+        if (!unchanged(r)) {
+          conflicts.push({ path: at(id), reason: 'Deleted locally while modified on disk', base: b.obj, local: undefined, remote: r.obj });
+        }
+        continue;
+      }
+      if (!r) {
+        if (!unchanged(l)) {
+          conflicts.push({ path: at(id), reason: 'Modified locally while deleted on disk', base: b.obj, local: l.obj, remote: undefined });
+        }
+        continue;
+      }
+      let parent;
+      if (l.parent === r.parent || r.parent === b.parent) parent = l.parent;
+      else if (l.parent === b.parent) parent = r.parent;
+      else {
+        conflicts.push({ path: at(id), reason: 'Moved to different parents on each side', base: b.parent, local: l.parent, remote: r.parent });
+        continue;
+      }
+      merged.set(id, { fields: mergeObjects(b.fields, l.fields, r.fields, at(id), conflicts), parent });
+    } else if (l && r) {
+      if (l.parent !== r.parent) {
+        conflicts.push({ path: at(id), reason: 'Added under different parents on each side', base: undefined, local: l.parent, remote: r.parent });
+        continue;
+      }
+      merged.set(id, { fields: mergeObjects({}, l.fields, r.fields, at(id), conflicts), parent: l.parent });
+    } else {
+      const x = l || r;
+      merged.set(id, { fields: structuredClone(x.fields), parent: x.parent });
+    }
+  }
+
+  const childrenOf = new Map(); // parent -> Set of ids
+  for (const [id, { parent }] of merged) {
+    if (parent !== null && !merged.has(parent)) {
+      conflicts.push({ path: at(id), reason: 'Its parent was deleted on the other side' });
+      continue;
+    }
+    if (!childrenOf.has(parent)) childrenOf.set(parent, new Set());
+    childrenOf.get(parent).add(id);
+  }
+
+  const orderOf = (parent) => {
+    const keep = childrenOf.get(parent) || new Set();
+    const get = (side) => side.order.get(parent) || [];
+    const order = mergeOrder(get(B), get(L), get(R), keep);
+    if (order) return order;
+    const listPath = parent === null ? path : `${at(parent)}.${childKey}`;
+    conflicts.push({ path: `${listPath}.order`, reason: `Both sides reordered ${listPath} differently` });
+    return get(L).filter((id) => keep.has(id));
+  };
+
+  const built = new Set();
+  const build = (parent) => orderOf(parent).map((id) => {
+    built.add(id);
+    const node = merged.get(id).fields;
+    if (childKey && node[childKey] === true) node[childKey] = build(id);
+    else if (childKey && childrenOf.has(id)) {
+      conflicts.push({ path: at(id), reason: 'Children added to a node that no longer has children' });
+    }
+    return node;
+  });
+  const result = build(null);
+
+  for (const [id, { parent }] of merged) {
+    if (!built.has(id) && merged.has(parent)) {
+      conflicts.push({ path: at(id), reason: 'Moves on each side form a cycle' });
+    }
+  }
+  return result;
+}
+
+function mergeSlides(baseSlides, localSlides, remoteSlides, conflicts) {
+  const slides = mergeKeyed(baseSlides, localSlides, remoteSlides, 'slides', conflicts, null);
+  if (!slides) {
+    conflicts.push({ path: 'slides', reason: 'Every slide needs a unique id' });
+    return [];
+  }
   if (slides.length === 0) {
     conflicts.push({ path: 'slides', reason: 'Merge would leave an empty deck' });
   }

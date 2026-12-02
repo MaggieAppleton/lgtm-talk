@@ -254,3 +254,371 @@ test('changedSlideIds detects modified, added, and removed slides', () => {
   const ids = changedSlideIds(a, b);
   assert.deepEqual([...ids].sort(), ['s1', 's10', 's2']);
 });
+
+// --- Keyed arrays (slide.tree.nodes) merge by id ---
+
+const treeDeck = () => makeDeck({
+  slides: [
+    { id: 's1', kind: 'title', title: 'Intro', notes: '' },
+    {
+      id: 't1',
+      kind: 'text',
+      notes: '',
+      tree: {
+        v: 1,
+        nodes: [
+          { id: 'head', type: 'text', tag: 'h2', text: 'Heading' },
+          {
+            id: 'row',
+            type: 'frame',
+            style: { layout: 'row', gap: 's' },
+            children: [
+              { id: 'a', type: 'text', text: 'A' },
+              { id: 'b', type: 'text', text: 'B' },
+              {
+                id: 'card',
+                type: 'frame',
+                children: [
+                  { id: 'c1', type: 'text', text: 'C1' },
+                  { id: 'c2', type: 'image', src: 'assets/x.png' },
+                ],
+              },
+            ],
+          },
+          { id: 'foot', type: 'text', text: 'Footer', style: { size: 's' } },
+        ],
+      },
+    },
+  ],
+});
+
+const sides = () => {
+  const base = treeDeck();
+  return [base, structuredClone(base), structuredClone(base)];
+};
+const nodesOf = (deck) => deck.slides.find((s) => s.id === 't1').tree.nodes;
+const find = (nodes, id) => {
+  for (const n of nodes) {
+    if (n.id === id) return n;
+    const hit = n.children && find(n.children, id);
+    if (hit) return hit;
+  }
+  return null;
+};
+const ids = (list) => list.map((n) => n.id);
+const outline = (list) => list.map((n) => (n.children ? { [n.id]: outline(n.children) } : n.id));
+
+test('tree: disjoint field edits on different nodes merge without conflict', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'head').text = 'Local heading';
+  find(nodesOf(remote), 'c1').text = 'Remote C1';
+  find(nodesOf(remote), 'foot').style.color = 'a2';
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  const nodes = nodesOf(res.deck);
+  assert.equal(find(nodes, 'head').text, 'Local heading');
+  assert.equal(find(nodes, 'c1').text, 'Remote C1');
+  assert.deepEqual(find(nodes, 'foot').style, { size: 's', color: 'a2' });
+  assert.deepEqual(outline(nodes), outline(nodesOf(base)));
+});
+
+test('tree: disjoint style keys on the same node merge', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'row').style.gap = 'l';
+  find(nodesOf(remote), 'row').style.align = 'center';
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.deepEqual(find(nodesOf(res.deck), 'row').style, { layout: 'row', gap: 'l', align: 'center' });
+});
+
+test('tree: the same field on the same node edited differently conflicts with a node path', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'c1').text = 'Maggie';
+  find(nodesOf(remote), 'c1').text = 'Agent';
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, false);
+  assert.equal(res.conflicts.length, 1);
+  assert.equal(res.conflicts[0].path, 'slides[t1].tree.nodes[c1].text');
+});
+
+test('tree: inserts on both sides land at their anchors, top level and nested', () => {
+  const [base, local, remote] = sides();
+  nodesOf(local).splice(1, 0, { id: 'sub', type: 'text', text: 'Subtitle' });
+  find(nodesOf(local), 'card').children.push({ id: 'c3', type: 'text', text: 'C3' });
+  find(nodesOf(remote), 'row').children.splice(1, 0, { id: 'a2', type: 'text', text: 'A2' });
+  nodesOf(remote).push({ id: 'credit', type: 'text', text: 'Credit' });
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.deepEqual(outline(nodesOf(res.deck)), [
+    'head', 'sub',
+    { row: ['a', 'a2', 'b', { card: ['c1', 'c2', 'c3'] }] },
+    'foot', 'credit',
+  ]);
+});
+
+test('tree: deletes on one side merge with edits elsewhere on the other', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'card').children.splice(1, 1); // delete c2
+  nodesOf(local).pop(); // delete foot
+  find(nodesOf(remote), 'a').text = 'Remote A';
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.deepEqual(outline(nodesOf(res.deck)), ['head', { row: ['a', 'b', { card: ['c1'] }] }]);
+  assert.equal(find(nodesOf(res.deck), 'a').text, 'Remote A');
+});
+
+test('tree: deleting a whole group removes its descendants', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'row').children.pop(); // delete card with c1, c2
+  find(nodesOf(remote), 'head').text = 'Remote heading';
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.equal(find(nodesOf(res.deck), 'c1'), null);
+  assert.equal(find(nodesOf(res.deck), 'c2'), null);
+  assert.deepEqual(outline(nodesOf(res.deck)), ['head', { row: ['a', 'b'] }, 'foot']);
+});
+
+test('tree: delete versus edit of the same node conflicts in either direction', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'card').children.splice(0, 1); // delete c1
+  find(nodesOf(remote), 'c1').text = 'Edited on disk';
+
+  const res1 = mergeDecks(base, local, remote);
+  assert.equal(res1.ok, false);
+  assert.equal(res1.conflicts[0].path, 'slides[t1].tree.nodes[c1]');
+  assert.equal(res1.conflicts[0].reason, 'Deleted locally while modified on disk');
+
+  const res2 = mergeDecks(base, remote, local);
+  assert.equal(res2.ok, false);
+  assert.equal(res2.conflicts[0].path, 'slides[t1].tree.nodes[c1]');
+  assert.equal(res2.conflicts[0].reason, 'Modified locally while deleted on disk');
+});
+
+test('tree: deleting a group while the other side edits a child inside it conflicts', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'row').children.pop(); // delete card
+  find(nodesOf(remote), 'c2').src = 'assets/y.png';
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, false);
+  assert.deepEqual(res.conflicts.map((c) => c.path), ['slides[t1].tree.nodes[c2]']);
+});
+
+test('tree: adding a child to a group the other side deleted conflicts', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'row').children.pop(); // delete card
+  find(nodesOf(remote), 'card').children.push({ id: 'c3', type: 'text', text: 'New' });
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, false);
+  assert.equal(res.conflicts[0].path, 'slides[t1].tree.nodes[c3]');
+});
+
+test('tree: a reorder on one side merges with an edit to the moved node on the other', () => {
+  const [base, local, remote] = sides();
+  const row = find(nodesOf(local), 'row');
+  row.children.unshift(row.children.pop()); // card first
+  find(nodesOf(remote), 'card').style = { fill: 'a1' };
+  find(nodesOf(remote), 'c2').src = 'assets/y.png';
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  const nodes = nodesOf(res.deck);
+  assert.deepEqual(ids(find(nodes, 'row').children), ['card', 'a', 'b']);
+  assert.deepEqual(find(nodes, 'card').style, { fill: 'a1' });
+  assert.equal(find(nodes, 'c2').src, 'assets/y.png');
+});
+
+test('tree: moving a node to another parent merges with an edit to that node', () => {
+  const [base, local, remote] = sides();
+  // Local moves b out of row into card, after c1.
+  const row = find(nodesOf(local), 'row');
+  const [b] = row.children.splice(1, 1);
+  find(nodesOf(local), 'card').children.splice(1, 0, b);
+  // Remote edits b and styles it.
+  const rb = find(nodesOf(remote), 'b');
+  rb.text = 'B edited';
+  rb.style = { weight: 'bold' };
+
+  for (const [l, r] of [[local, remote], [remote, local]]) {
+    const res = mergeDecks(base, l, r);
+    assert.equal(res.ok, true);
+    const nodes = nodesOf(res.deck);
+    assert.deepEqual(outline(nodes), ['head', { row: ['a', { card: ['c1', 'b', 'c2'] }] }, 'foot']);
+    assert.equal(find(nodes, 'b').text, 'B edited');
+    assert.deepEqual(find(nodes, 'b').style, { weight: 'bold' });
+  }
+});
+
+test('tree: moving a node to the top level merges with inserts in its old parent', () => {
+  const [base, local, remote] = sides();
+  const card = find(nodesOf(local), 'card');
+  const [c1] = card.children.splice(0, 1);
+  nodesOf(local).splice(1, 0, c1); // c1 after head at top level
+  find(nodesOf(remote), 'card').children.push({ id: 'c3', type: 'text', text: 'C3' });
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.deepEqual(outline(nodesOf(res.deck)), ['head', 'c1', { row: ['a', 'b', { card: ['c2', 'c3'] }] }, 'foot']);
+});
+
+test('tree: moving the same node to different parents conflicts', () => {
+  const [base, local, remote] = sides();
+  const take = (deck) => {
+    const row = find(nodesOf(deck), 'row');
+    return row.children.splice(0, 1)[0]; // a
+  };
+  find(nodesOf(local), 'card').children.push(take(local));
+  nodesOf(remote).push(take(remote));
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, false);
+  assert.equal(res.conflicts[0].path, 'slides[t1].tree.nodes[a]');
+  assert.equal(res.conflicts[0].reason, 'Moved to different parents on each side');
+});
+
+test('tree: moves that would nest two groups inside each other conflict', () => {
+  const base = treeDeck();
+  nodesOf(base).push({ id: 'g2', type: 'frame', children: [{ id: 'z', type: 'text', text: 'Z' }] });
+  const local = structuredClone(base);
+  const remote = structuredClone(base);
+  // Local puts g2 inside card; remote puts card inside g2.
+  const lNodes = nodesOf(local);
+  find(lNodes, 'card').children.push(lNodes.pop());
+  const rRow = find(nodesOf(remote), 'row');
+  const rCard = rRow.children.pop();
+  find(nodesOf(remote), 'g2').children.push(rCard);
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, false);
+  assert.ok(res.conflicts.some((c) => c.reason === 'Moves on each side form a cycle'));
+});
+
+test('tree: reorders on both sides in different parents merge', () => {
+  const [base, local, remote] = sides();
+  nodesOf(local).reverse(); // top level: foot, row, head
+  find(nodesOf(remote), 'card').children.reverse(); // c2, c1
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.deepEqual(outline(nodesOf(res.deck)), ['foot', { row: ['a', 'b', { card: ['c2', 'c1'] }] }, 'head']);
+});
+
+test('tree: identical reorders on both sides merge', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'row').children.reverse();
+  find(nodesOf(remote), 'row').children.reverse();
+  find(nodesOf(remote), 'head').text = 'Remote heading';
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.deepEqual(ids(find(nodesOf(res.deck), 'row').children), ['card', 'b', 'a']);
+  assert.equal(find(nodesOf(res.deck), 'head').text, 'Remote heading');
+});
+
+test('tree: different reorders of the same children conflict with an order path', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'row').children.reverse();
+  const rRow = find(nodesOf(remote), 'row');
+  [rRow.children[0], rRow.children[1]] = [rRow.children[1], rRow.children[0]];
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, false);
+  assert.equal(res.conflicts[0].path, 'slides[t1].tree.nodes[row].children.order');
+});
+
+test('tree: a reorder on one side merges with an insert in the same list on the other', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'row').children.reverse(); // card, b, a
+  find(nodesOf(remote), 'row').children.splice(1, 0, { id: 'a2', type: 'text', text: 'A2' }); // after a
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.deepEqual(ids(find(nodesOf(res.deck), 'row').children), ['card', 'b', 'a', 'a2']);
+});
+
+test('tree: both sides adding the same node identically merge; differently conflict', () => {
+  const [base, local, remote] = sides();
+  const node = { id: 'new', type: 'text', text: 'Same' };
+  nodesOf(local).push(structuredClone(node));
+  nodesOf(remote).push(structuredClone(node));
+  find(nodesOf(remote), 'a').text = 'Remote A';
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.deepEqual(ids(nodesOf(res.deck)), ['head', 'row', 'foot', 'new']);
+
+  const [base2, local2, remote2] = sides();
+  nodesOf(local2).push({ id: 'new', type: 'text', text: 'Mine' });
+  nodesOf(remote2).push({ id: 'new', type: 'text', text: 'Theirs' });
+  const res2 = mergeDecks(base2, local2, remote2);
+  assert.equal(res2.ok, false);
+  assert.equal(res2.conflicts[0].path, 'slides[t1].tree.nodes[new].text');
+});
+
+test('tree: both sides converting a slide to a tree merge their node lists', () => {
+  const base = makeDeck();
+  const local = structuredClone(base);
+  const remote = structuredClone(base);
+  local.slides[1].tree = { v: 1, nodes: [{ id: 'x', type: 'text', text: 'X' }] };
+  remote.slides[1].tree = { v: 1, nodes: [{ id: 'x', type: 'text', text: 'X', style: { size: 'l' } }] };
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.deepEqual(res.deck.slides[1].tree.nodes, [{ id: 'x', type: 'text', text: 'X', style: { size: 'l' } }]);
+});
+
+test('tree: emptying a group keeps an empty children array', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'card').children = [];
+  find(nodesOf(remote), 'head').text = 'Remote heading';
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.deepEqual(find(nodesOf(res.deck), 'card').children, []);
+});
+
+test('tree: merged nodes keep their key order', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'row').style.gap = 'l';
+  find(nodesOf(remote), 'c1').text = 'Remote';
+
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, true);
+  assert.deepEqual(Object.keys(find(nodesOf(res.deck), 'row')), ['id', 'type', 'style', 'children']);
+});
+
+test('arrays without unique ids stay atomic', () => {
+  const base = makeDeck({ tags: ['a', 'b'] });
+  const local = structuredClone(base);
+  const remote = structuredClone(base);
+  local.tags = ['a', 'b', 'c'];
+  remote.tags = ['z', 'a', 'b'];
+  const res = mergeDecks(base, local, remote);
+  assert.equal(res.ok, false);
+  assert.equal(res.conflicts[0].path, 'tags');
+
+  const [b2, l2, r2] = sides();
+  nodesOf(l2).push({ id: 'head', type: 'text', text: 'Duplicate id' });
+  find(nodesOf(r2), 'a').text = 'Remote A';
+  const res2 = mergeDecks(b2, l2, r2);
+  assert.equal(res2.ok, false);
+  assert.equal(res2.conflicts[0].path, 'slides[t1].tree.nodes');
+});
+
+test('tree: merge result does not share objects with its inputs', () => {
+  const [base, local, remote] = sides();
+  find(nodesOf(local), 'head').text = 'Local';
+  find(nodesOf(remote), 'c1').text = 'Remote';
+  const res = mergeDecks(base, local, remote);
+  find(nodesOf(res.deck), 'row').style.gap = 'xl';
+  find(nodesOf(res.deck), 'c2').src = 'changed';
+  assert.equal(find(nodesOf(local), 'row').style.gap, 's');
+  assert.equal(find(nodesOf(remote), 'c2').src, 'assets/x.png');
+  assert.equal(find(nodesOf(base), 'c2').src, 'assets/x.png');
+});
