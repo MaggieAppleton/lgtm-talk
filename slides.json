@@ -243,7 +243,7 @@
       "title": "“Abundant intelligence changes what people can want in the first place.”",
       "sub": "Venkatesh Rao, Cognitive Mercantilism",
       "html": "<div class=\"ft-slide\" data-default-sub-size=\"24\" style=\"display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; padding: var(--slide-pad-top) var(--slide-pad-x) var(--slide-pad-bottom); text-align: center; overflow: hidden\">\n<h2 data-id=\"rao:title\" data-slot=\"title\" style=\"max-width: 18ch\"></h2>\n<p class=\"sub\" data-id=\"rao:sub\" data-slot=\"sub\" style=\"max-width: 38ch; font-size: var(--sub-size, 24px)\"></p>\n<img data-id=\"media:assets/fleet-opening/rao-cognitive-mercantilism.webp\" src=\"assets/fleet-opening/rao-cognitive-mercantilism.webp\" alt=\"\" aria-hidden=\"true\" style=\"position: absolute; left: 1360px; top: 48px; width: 685.9px; height: 624px; border-radius: var(--frame-radius) 0 0 var(--frame-radius); box-shadow: var(--frame-shadow)\">\n</div>",
-      "notes": "“Abundant intelligence changes what people can want in the first place.”\n\n[NEEDS MAGGIE] Your line into the quote, if any.",
+      "notes": "“Abundant intelligence changes what people can want in the first place.” This is a quote from Venkat Rao who is a legendary online writer who recently wrote a piece called Cognitive Mercantilism that I strongly recommend reading. ",
       "animate": "rao"
     },
     {
@@ -256,7 +256,7 @@
       "mediaSrc": "assets/fleet-opening/rao-cognitive-mercantilism.webp",
       "mediaType": "image",
       "animate": "rao",
-      "notes": "You should all go read this article by Venkatesh Rao. I think it’s really good.\n\nSource: Venkatesh Rao, “Cognitive Mercantilism”, Contraptions, 25 Oct 2026. https://contraptions.venkateshrao.com/p/cognitive-mercantilism",
+      "notes": "In it he compares our new abundance of intelligence to early capitalism when ordinary people could access goods like tea, sugar and tobacco\n\nheaper goods created new wants, and the same will happen with intelligence. When  became affordable, people didn't work less: they chose to work more to get them (the \"industrious revolution\"). Demand for intelligence likewise isn't fixed. The real question isn't how much intelligence we can produce, but how much we can find uses for.\n\nYou should all go read this article by Venkatesh Rao. I think it’s really good.\n",
       "style": {
         "mediaStyle": "framed",
         "mediaEdge": "bleed",
@@ -351,7 +351,7 @@
       "media": "Ostrich in a quiet dune",
       "mediaSrc": "assets/research/ostrich-quiet-dune.png",
       "mediaType": "image",
-      "notes": "Tweets: @poteto: “PRs are so last month, i merge straight to main now” and @shadcn: “So long, Merge pull request button.”\n\nWhen we see people say they no longer use PRs and merge directly to main, we might find that an inconvenient truth, but we should also pay attention to it\n\nWhen we work at a company that’s been around for a while like GitHub, where it has established ways of doing things and is built on assumptions about the previous world of software development, I think it puts us in a very hard position. We all know this. But there are some inconvenient truths that will just continue to be true, whether we acknowledge them or not.",
+      "notes": "When we see people say they no longer use PRs and merge directly to main, we might find that an inconvenient truth, but we should also pay attention to it",
       "themeRole": "transition",
       "layout": "media-overlay",
       "animate": "scout",
@@ -522,16 +522,15 @@
       "layout": "split-right",
       "title": "Home-Cooked Software",
       "sub": "Talk, 2024",
-      "media": "Home-Cooked Software and Barefoot Developers on maggieappleton.com",
-      "mediaSrc": "assets/essays-talks/home-cooked-software-site-2x.jpg",
-      "mediaType": "image",
+      "media": "Home-Cooked Software talk: title slide and the golden-age thesis slide",
       "style": {
         "mediaStyle": "framed",
         "mediaEdge": "bleed",
         "splitRatio": 40,
         "titleSize": 44
       },
-      "notes": "The way that I choose to write them down is often sharing them as conference talks or essays. Times where I’ve written down my theories and it’s made a big impact: home-cooked software and barefoot developers, and the dark forest and generative AI. I think writing is the best way to clarify what you actually think.\n\nWriting essays or giving talks is a great way to do this.\n\nDRAFT: “The emerging golden age of home-cooked software, barefoot developers, and why the local-first community should help build it”"
+      "notes": "The way that I choose to write them down is often sharing them as conference talks or essays. Times where I’ve written down my theories and it’s made a big impact: home-cooked software and barefoot developers, and the dark forest and generative AI. I think writing is the best way to clarify what you actually think.\n\nWriting essays or giving talks is a great way to do this.\n\nDRAFT: “The emerging golden age of home-cooked software, barefoot developers, and why the local-first community should help build it”\n\nDRAFT: Key slide is the thesis (“language models will create a golden age of local, home-cooked software and barefoot developers”) since it states the whole talk in one line; alternatives were the “What we’re going to talk about” outline or the “Home cooked apps” slide.",
+      "html": "<div class=\"ft-slide\" style=\"position: relative; width: 100%; height: 100%; background: transparent\"><img data-id=\"essays-stack-top\" src=\"assets/essays-talks/home-cooked-software-title-slide.webp\" alt=\"Title slide: Home-cooked Software and Barefoot Developers\" draggable=\"false\" style=\"position: absolute; left: 0; width: 680px; height: 382.5px; max-width: none; max-height: none; margin: 0; object-fit: cover; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow); top: 0\"><img data-id=\"essays-stack-bottom\" src=\"assets/essays-talks/home-cooked-software-golden-age-slide.webp\" alt=\"Things I want to convince you of: language models will create a golden age of local, home-cooked software and barefoot developers\" draggable=\"false\" style=\"position: absolute; left: 0; width: 680px; height: 382.5px; max-width: none; max-height: none; margin: 0; object-fit: cover; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow); top: 406.5px\"></div>"
     },
     {
       "id": "essays-talks-planning",
@@ -539,16 +538,15 @@
       "layout": "split-right",
       "title": "Planning with Agents",
       "sub": "Talk, 2026",
-      "media": "Planning with Agents: Divided Worlds, Boundary Objects, and Thicker Interfaces on maggieappleton.com",
-      "mediaSrc": "assets/essays-talks/planning-agents-site-2x.jpg",
-      "mediaType": "image",
+      "media": "Planning with Agents talk: title slide and the Lucy Suchman quote slide",
       "style": {
         "mediaStyle": "framed",
         "mediaEdge": "bleed",
         "splitRatio": 40,
         "titleSize": 44
       },
-      "notes": "DRAFT: “Why we need richer, thicker interfaces and better boundary objects for collaborative planning with agents”"
+      "notes": "DRAFT: “Why we need richer, thicker interfaces and better boundary objects for collaborative planning with agents”\n\nDRAFT: Key slide is the Suchman quote (“Plans are best viewed as a weak resource for ad hoc activity”) since it’s the idea the talk is built on; alternatives were “Problem 1: the plan is an imagined journey” or the “Imagine your ideal way to plan” prompt.",
+      "html": "<div class=\"ft-slide\" style=\"position: relative; width: 100%; height: 100%; background: transparent\"><img data-id=\"essays-stack-top\" src=\"assets/essays-talks/planning-agents-title-slide.jpg\" alt=\"Title slide: Collaborative Planning with Agents\" draggable=\"false\" style=\"position: absolute; left: 0; width: 680px; height: 382.5px; max-width: none; max-height: none; margin: 0; object-fit: cover; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow); top: 0\"><img data-id=\"essays-stack-bottom\" src=\"assets/essays-talks/planning-agents-suchman-quote-slide.jpg\" alt=\"Plans are best viewed as a weak resource for ad hoc activity, Lucy Suchman, Plans and Situated Actions\" draggable=\"false\" style=\"position: absolute; left: 0; width: 680px; height: 382.5px; max-width: none; max-height: none; margin: 0; object-fit: cover; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow); top: 406.5px\"></div>"
     },
     {
       "id": "essays-talks-gastown",
@@ -566,22 +564,6 @@
         "titleSize": 44
       },
       "notes": "DRAFT: “On agent orchestration patterns, why design and critical thinking are the new bottlenecks, and whether we should let go of looking at code”"
-    },
-    {
-      "id": "aber",
-      "kind": "demo",
-      "layout": "media-bleed",
-      "title": "Aber",
-      "media": "Aber: themes and their signals beside an open theory, with its confidence, when it happens, and what would change my mind",
-      "mediaSrc": "assets/fleet-writing/aber-theory.webp",
-      "mediaType": "image",
-      "style": {
-        "titleSize": 44,
-        "mediaStyle": "framed",
-        "mediaPad": 14
-      },
-      "notes": "Aber is my tool for keeping track of theories.\n\n[NEEDS MAGGIE] The walkthrough.",
-      "background": "ink"
     },
     {
       "id": "s-q5zwwm",
