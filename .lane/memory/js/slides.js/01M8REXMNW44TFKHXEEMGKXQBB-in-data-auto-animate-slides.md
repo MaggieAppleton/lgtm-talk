@@ -4,9 +4,9 @@ anchor: function renderSection
 created: 2026-12-01T09:28:07Z
 norm: '1'
 sig: 02d5a6c459bcf980
-body_hash: f940ba89db9e2ba3
-raw_hash: 677b1049ae78b55c
-vouched: 2026-12-01T16:54:25Z
+body_hash: 192c59ca31a54d70
+raw_hash: 8ba797c3f1c96a41
+vouched: 2026-12-02T11:59:51Z
 lines: 909-994
 supersedes: 01M8P59JXJPP70ARH2EE5D5JTA
 ---

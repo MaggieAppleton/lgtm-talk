@@ -4,8 +4,9 @@ anchor: function resolveDeckTheme
 created: 2026-11-27T17:12:24Z
 norm: '1'
 sig: 278d3965c2ef677c
-body_hash: 9a265d6fc018e406
-raw_hash: a883414ea7660385
+body_hash: 38de8fa61f4faa73
+raw_hash: a36ebc3181add832
+vouched: 2026-12-02T11:59:51Z
 lines: 179-209
 ---
 

@@ -4,8 +4,9 @@ anchor: method endElDrag
 created: 2026-12-02T10:21:47Z
 norm: '1'
 sig: 22f19af2b2bc678e
-body_hash: 578c28af3e7c7ea7
-raw_hash: 487b982792c6645d
+body_hash: 8a0ea06f72e34e55
+raw_hash: 2aba4790479e5040
+vouched: 2026-12-02T11:59:51Z
 lines: 654-678
 ---
 
