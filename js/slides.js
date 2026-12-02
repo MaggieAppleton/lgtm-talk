@@ -3,6 +3,8 @@
 // preview matches what the audience sees. Theme roles, grounds, grain and marks come from js/theme.js.
 
 import { themeOf, decorMarkup, runtime, activeTheme, settleMarks, PALETTE_SLOTS, THEME_SHAPES, inlineMarkShapeOf, inlineMarkMarkup } from './theme.js';
+import { isTreeSlide } from './tree.js';
+import { renderTreeInto, markDecor } from './tree-render.js';
 
 export const KINDS = ['title', 'divider', 'text', 'visual', 'demo'];
 export const KIND_LABELS = { title: 'Title', divider: 'Divider', text: 'Text', visual: 'Visual', demo: 'Demo' };
@@ -628,7 +630,7 @@ function bodyBlocksMarkup(text) {
   return out;
 }
 
-function bodyInlineMarkup(text) {
+export function bodyInlineMarkup(text) {
   const blocks = String(text || '').replace(/\r/g, '').split(/\n\s*\n/);
   const parts = [];
   for (const block of blocks) {
@@ -651,7 +653,7 @@ export function splitBodyItems(text) {
   return clean.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
 }
 
-function renderBody(text, { cards = false } = {}) {
+export function renderBody(text, { cards = false } = {}) {
   const wrap = document.createElement('div');
   wrap.className = 'body';
   const blocks = String(text).replace(/\r/g, '').split(/\n\s*\n/);
@@ -868,7 +870,26 @@ export function hydrateSlottedScene(html, slide, markShape) {
   return out;
 }
 
-function mediaSlot(slide, slot, ctx, always, animate = false, markShape = null) {
+// The content a bound slot shows, as hydrateSlottedScene() fills it: `tag` decides inline (p, span) or block body.
+// Mirrors slot_markup() in build.py.
+export function slotMarkup(slot, idx, tag, slide, markShape) {
+  const inlineTag = tag === 'p' || tag === 'span';
+  const item = (list) => list[idx] ?? '';
+  if (slot === 'title') return headingMarkup(slide?.title || '');
+  if (slot === 'title-item') return headingMarkup(item(String(slide?.title || '').split(/\s+\/\s+|\s*\|\s*|\n+/).map((x) => x.trim()).filter(Boolean)));
+  if (slot === 'sub') return subtitleMarkup(slide?.sub || '', markShape);
+  if (slot === 'sub-item') return subtitleMarkup(item(String(slide?.sub || '').split(/\s*\|\s*|\n+/).map((x) => x.trim()).filter(Boolean)), markShape);
+  if (slot === 'body') return inlineTag ? bodyInlineMarkup(slide?.body || '') : bodyBlocksMarkup(slide?.body || '');
+  const bodyItem = item(splitBodyItems(slide?.body || ''));
+  if (slot === 'body-item') return inlineTag ? bodyInlineMarkup(bodyItem) : bodyBlocksMarkup(bodyItem);
+  if (slot === 'body-item-title' || slot === 'body-item-desc') {
+    const [itemTitle, itemDesc] = splitCardItem(bodyItem);
+    return bodyInlineMarkup((slot === 'body-item-title' ? itemTitle : itemDesc) || '');
+  }
+  return null;
+}
+
+export function mediaSlot(slide, slot, ctx, always, animate = false, markShape = null) {
   if (!slot && slide.html) {
     const custom = document.createElement('div');
     if (isInlineScene(slide.html)) {
@@ -997,7 +1018,11 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
   for (const [prop, value] of styleVars(flat)) s.style.setProperty(prop, value);
   // Same trusted, generated markup as build.py: background, marks and grain, under the text.
   // Leaf data-ids keep background/grain rock-solid while letting .theme-mark glide and recolour independently.
-  const baseDecor = applyMarkBox(decorMarkup(theme), flat);
+  // A tree slide (or the editor's derived tree for the focused slide) draws its nodes; anything else draws its
+  // fields exactly as before. Only the editor's canvas addresses nodes (data-node).
+  const tree = ctx.tree || (isTreeSlide(slide) ? slide.tree : null);
+  const address = Boolean(tree) && ctx.mode === 'canvas';
+  const baseDecor = tree ? markDecor(decorMarkup(theme), tree.mark?.style, address) : applyMarkBox(decorMarkup(theme), flat);
   const decor = animated ? applyDecorAnimateIds(baseDecor) : baseDecor;
   s.insertAdjacentHTML('afterbegin', decor);
   runtime.applyCustom(s, activeTheme());
@@ -1016,7 +1041,9 @@ export function renderSection(slide, ctx = { mode: 'canvas' }) {
     return n;
   };
 
-  if (kind === 'divider') {
+  if (tree) {
+    renderTreeInto(s, tree, { slide, flat, kind, theme, ctx, animated, group, hidden, address });
+  } else if (kind === 'divider') {
     // A divider's subtitle is its kicker (the migrated deck stores the section
     // number there); with no subtitle it shows its position among dividers.
     applyBox(el('p', `num ${dividerKickerClass(slide.sub)}`, slide.sub ? 'sub' : null, slide.sub || String(ctx.number ?? ''), s, textDataId('sub')), flat, 'sub');

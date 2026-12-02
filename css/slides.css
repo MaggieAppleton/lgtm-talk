@@ -11,15 +11,15 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
    The star sits inline on the first line, centred on its x-height (vertical-align: 0.5ex less half the star),
    so it stays level with the text in any body font or line height. slide.style.bulletSize sets its size. */
 .reveal section.theme .body ul { list-style: none; padding-left: 0; }
-.reveal section.theme .body ul li { position: relative; padding-left: 1.25em; }
+.reveal section.theme .body ul li { position: relative; padding-left: var(--bullet-indent, 1.25em); }
 .reveal section.theme .body ul li::before {
   --bullet: var(--slide-bullet-size, 0.6em);
   content: "";
   display: inline-block;
   width: var(--bullet);
   height: var(--bullet);
-  margin-left: -1.25em;
-  margin-right: calc(1.25em - var(--bullet));
+  margin-left: calc(-1 * var(--bullet-indent, 1.25em));
+  margin-right: calc(var(--bullet-indent, 1.25em) - var(--bullet));
   vertical-align: calc(0.5ex - var(--bullet) / 2);
   background: var(--slide-small-mark, var(--slide-mark));
   -webkit-mask: var(--mark-mask) center / contain no-repeat;
@@ -345,6 +345,11 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 /* Framed media (style.mediaStyle "framed"): the deck's one image treatment for screenshots and covers. A small
    radius, a hairline edge and a soft, low shadow so the image lifts just off the ground. */
 .reveal .slides section {
+  /* Editor v2 shadow presets (tree node style.shadow); frame is the framed-image treatment below. */
+  --shadow-hairline: 0 0 0 1px color-mix(in srgb, var(--slide-fg, #2B201A) 12%, transparent);
+  --shadow-frame: var(--frame-shadow);
+  --shadow-soft: 0 2px 12px color-mix(in srgb, var(--slide-fg, #2B201A) 12%, transparent);
+  --shadow-lifted: 0 0 0 1px color-mix(in srgb, var(--slide-fg, #2B201A) 10%, transparent), 0 14px 36px -14px color-mix(in srgb, var(--slide-fg, #2B201A) 28%, transparent);
   --frame-radius: 10px;
   --frame-edge: color-mix(in srgb, var(--theme-ink, #2B201A) 14%, transparent);
   --frame-shadow: 0 0 0 1px var(--frame-edge), 0 1px 2px rgb(43 32 26 / 0.06), 0 14px 36px -14px rgb(43 32 26 / 0.28);
@@ -373,8 +378,15 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal section.media-bleed.layout-split-right > .media-frame :is(img, video) { border-top-right-radius: 0; border-bottom-right-radius: 0; }
 .reveal section.media-bleed.layout-split-left > .media-frame :is(img, video) { border-top-left-radius: 0; border-bottom-left-radius: 0; }
 
-/* Boxes: a moved, resized or scaled element. Offsets don't reflow the rest of the slide. */
+/* Boxes: a moved, resized or scaled element. Offsets don't reflow the rest of the slide. The --box-* values never
+   inherit, so a moved group (editor v2 tree frame) doesn't shift a child that only sets its own width. */
+@property --box-x { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --box-y { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --box-w { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@property --box-scale { syntax: "<number>"; inherits: false; initial-value: 1; }
 .reveal .has-box { translate: var(--box-x, 0px) var(--box-y, 0px); scale: var(--box-scale, 1); }
+/* A tree node with a z-index: positioned only where nothing else positions it (inline or stronger rules win). */
+.reveal :where(.box-z) { position: relative; }
 .reveal .has-box.box-w { width: var(--box-w); max-width: var(--box-w); flex: none; box-sizing: border-box; }
 .reveal .media-pair > .has-box.box-w { justify-self: center; }
 

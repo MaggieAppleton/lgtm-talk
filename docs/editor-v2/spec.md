@@ -41,7 +41,8 @@ Other machinery v2 must respect: Magic Move matches `data-id` across consecutive
 
 - `nodes` are the section's content, in document order. Decor (ground, grain), notes and the section element itself stay generated from slide fields (`kind`, `layout`, `style`, `background`, `themeRole`, `animate`), exactly as today.
 - `mark` styles the theme star in the decor (replaces `boxes.mark`). The star stays under all content.
-- When `tree` is present it wins: `boxes` is not allowed beside it (materialize moves boxes into node styles) and an inline scene's `html` is removed (its elements are now nodes). Sandboxed (iframe) `html` stays and is drawn by an `embed` node.
+- When `tree` is present it wins: `boxes` is not allowed beside it (materialize moves boxes into node styles). An inline scene's `html` stays as the original source: the theme role, star placement and slot size defaults still read it, Reset to layout returns to it, but it no longer renders. Sandboxed (iframe) `html` is drawn by an `embed` node.
+- The theme counts `tree.mark` as a hand-placed star, as it does `boxes.mark` (content and diagram slides only show a star that was placed).
 - `slide.style` keeps working on tree slides: its values are section-level defaults (CSS variables), and node styles override them.
 
 ### 3.2 Node
@@ -52,11 +53,11 @@ Other machinery v2 must respect: Magic Move matches `data-id` across consecutive
 | `type` | `frame` `text` `image` `video` `svg` `media` `embed` | |
 | `tag` | HTML tag name | optional; defaults: frame `div`, text `p`, image `img`, video `video`, svg `svg`. Allowed tags are listed in `tree.js TAGS` |
 | `class` | words `[A-Za-z0-9_-]+`, single spaces | authored classes kept from conversion (`slide-copy`, `carousel-item`, `fragment`…) |
-| `attrs` | `{name: string}` | allowed: `data-*` (except `data-node*`), `aria-*`, `role`, `alt`, `title`, `lang`, `dir`, `id`, `width`, `height`, `viewBox`, `preserveAspectRatio`, `fill`, `stroke`, `xmlns`, `loading`, `decoding`, `draggable`. Never `on*`, `style`, `class`, `src`, `href`, `srcdoc` |
+| `attrs` | `{name: string}` | names are lowercase. Allowed: `data-*` (except `data-node*`), `aria-*`, `role`, `alt`, `title`, `lang`, `dir`, `id`, `width`, `height`, `viewbox`, `preserveaspectratio`, `fill`, `stroke`, `xmlns`, `loading`, `decoding`, `draggable`, `muted`, `loop`, `playsinline`, `autoplay`, `preload`; an `svg` node may also keep any presentation attribute (`stroke-opacity`…). Never `on*`, `style`, `class`, `src`, `href`, `srcdoc`. Scene slots keep `data-slot` and `data-item-index` here, since CSS reads them |
 | `css` | string | authored declarations from conversion, emitted first. Same safety checks as inline scenes today (no `<`, `{`, `}`, `@`, `url(` except `data:image/`, `expression(`, `javascript:`) |
 | `style` | object | the token-constrained edit vocabulary (3.4), emitted after `css`, so edits win |
 | `children` | Node[] | `frame` only |
-| `ws` | `true` | `frame` only: the source had whitespace between children, so one space is kept between them (inline layout gaps) |
+| `space` | `true` | whitespace came before this node in its parent, so one space is rendered before it (inline layout gaps); travels with the node |
 | `text` | string | `text` only: the deck's inline markup (`*em*`, `**bold**`, `==accent==`, newlines) |
 | `html` | string | `text` only: converted phrasing HTML (strong, em, span, br, a, small, code, sup, sub, b, i, mark, s, u, time), sanitised like scenes |
 | `slot` | see 3.3 | binds content (and some attributes) to slide fields |
@@ -151,17 +152,17 @@ All numbers reach CSS through `cssNumber` (round half up, same in Python). Token
   - `data-slot` elements become `text` nodes with that slot (and `item` from `data-item-index`), keeping tag, attributes and `css`. The first `title`/`sub`/`body` slot takes `boxes.title/sub/body`, as hydration does today.
   - `img` → `image`, `video` → `video`, `svg` → `svg` (attributes kept, inner markup as `markup`).
   - An element with any non-whitespace text or phrasing child → `text` with `html` (its inner HTML, kept verbatim).
-  - Any other element → `frame` (whitespace between children sets `ws`).
+  - Any other element → `frame`. Whitespace before a child sets its `space`; comments are dropped.
 - **Sandboxed HTML**: an `embed` node with slot `html`.
 - **Ids**: a valid authored `data-id` slug, else the slot (`title`, `sub-item-2`), else the type (`image`, `frame`), made unique with `-2`, `-3`… in document order. Layout nodes are `copy`, `title`, `sub`, `body`, `media`, `media2`, `pair`. Authored `data-id` stays in `attrs` (it is the Magic Move key); node ids never become `data-id` on their own.
 
-`materialize(slide)` sets `slide.tree = deriveTree(slide)`, deletes `boxes`, and deletes an inline scene's `html`. The editor runs it inside the same `store.change()` as the first edit, so one undo restores the legacy slide. **Reset to layout** (inspector) deletes `tree`; the slide re-derives from its fields, and any edits are gone.
+`materialize(slide)` sets `slide.tree = deriveTree(slide)` and deletes `boxes` (an inline scene keeps `html` as its source). The editor runs it inside the same `store.change()` as the first edit, so one undo restores the legacy slide. **Reset to layout** (inspector) deletes `tree`; the slide re-derives from its fields, and any edits are gone.
 
 On a tree slide the Layout picker is replaced by a note and Reset to layout: layout presets don't apply to a free-form slide. Kind, theme role, background, `style.*`, Hide text, text fields and media fields keep working.
 
 ## 5. Render path API
 
-New files: `js/html-tree.js` (tokenizer, parse, serialize, sanitise), `js/tree.js` (schema, vocabulary, validation helpers, `deriveTree`, `materialize`, `nodeCss`, tree operations), `js/tree-render.js` (string renderer). Python mirrors in `tree.py` (validate, vocabulary, parse, derive, render). `build.py` and `deck.py` import it.
+New files: `js/html-tree.js` (lossless tokenizer, parse, serialize), `js/tree.js` (schema, vocabulary, `deriveTree`, `materialize`, `nodeCss`, `patchStyle`, tree operations), `js/tree-render.js` (draws nodes into the section's DOM, reusing the renderer's own title, subtitle, body and media pieces). Python: `tree.py` (tokenizer, vocabulary, `node_css`, `derive_tree`, `materialize`, `validate_tree`) and `render_tree_parts()` in `build.py`; `deck.py` calls `validate_tree()`.
 
 ```js
 // js/tree.js (pure, no DOM; runs in Node)
@@ -173,7 +174,10 @@ export function isTreeSlide(slide)
 export function walk(tree, fn)                 // fn(node, parent, index, depth); parent null at top level
 export function findNode(tree, id)             // { node, parent, index } or null
 export function newNodeId(tree, base)          // unique id from a base word
-export function patchNodeStyle(node, patch)    // canonical: clamps, rounds, drops defaults (x/y 0, scale 1, rotate 0), null deletes, empty style removed
+export function patchStyle(style, patch)       // pure: a new canonical style or null. Clamps, rounds, snaps sizes and weights to the scale, drops defaults (x/y 0, scale 1, rotate 0), null deletes, invalid values ignored, vocabulary key order
+export function patchNodeStyle(node, patch)    // patchStyle() onto node.style (removed when empty)
+export function styleOf(style)                 // the valid part, in vocabulary order
+export function resetToLayout(slide)           // delete slide.tree
 export function insertNode(tree, parentId, index, node)   // parentId null = top level
 export function removeNode(tree, id)           // returns the node
 export function moveNode(tree, id, parentId, index)
@@ -182,14 +186,16 @@ export function ungroupNode(tree, id)          // splices a frame's children int
 export function nodeCss(node, ctx)             // { classes: [], vars: [[prop, value]], decls: [[prop, value]], inner: [[prop, value]] }
 export function colourCss(token)               // CSS string or null
 
-// js/tree-render.js
-export function renderTreeHtml(slide, tree, ctx)   // the section's content markup (between decor and notes)
-// ctx: { mode: 'canvas' | 'present', number, markShape, animated, group, hidden, address: boolean }
+// js/tree-render.js (renderSection calls these; editor code calls renderSection)
+export function renderTreeInto(section, tree, env)  // appends each node's element to the section
+// env: { slide, flat, kind, theme, ctx, animated, group, hidden, address }
+export function markDecor(decorHtml, style, address) // the theme star with tree.mark.style
+export function styleText(css, pairs)                // authored CSS then declarations, as build.py style_text()
 ```
 
-- `renderSection(slide, ctx)` draws `treeOf(slide)` when `slide.tree` is valid or when `ctx.tree` is given (the editor passes a derived tree for the focused slide); otherwise today's code runs unchanged. `slide_markup()` in `build.py` does the same with `render_tree_html()`.
-- **Addressing**: with `ctx.address` (canvas mode only), every rendered node carries `data-node="<id>"` and `data-node-type="<type>"`; the star carries `data-node="mark"`. Present, speaker and index.html never carry them, so their markup only changes on slides that were edited.
-- JS and Python produce **identical strings** for the same slide and tree (parity tests). Both use `cssNumber`.
+- `renderSection(slide, ctx)` draws the tree when `slide.tree` is valid or when `ctx.tree` is given (the editor passes `deriveTree(slide)` for the focused slide, so every slide is selectable before it converts); otherwise today's code runs unchanged. `slide_markup()` in `build.py` does the same with `render_tree_parts()`.
+- **Addressing**: in canvas mode (`ctx.mode === 'canvas'`) a tree-drawn section gives every rendered node `data-node="<id>"` and `data-node-type="<type>"`, and the star `data-node="mark"`. Present, speaker and index.html never carry them. Bound nodes with an empty field (no subtitle, no media) render nothing.
+- JS (DOM) and Python (strings) render the same markup for the same tree: tests compare them after normalising attribute order, and in a browser by element rects and computed styles. Both format numbers with `cssNumber`/`css_number`.
 
 ## 6. Editor contracts (for slices 2 to 6)
 
@@ -257,7 +263,7 @@ Colour controls show the five palette swatches plus Text, Ground, Label and Mark
 - `deck.py validate()` checks `tree` fully: node fields, allowed tags and attributes, id uniqueness, `css`/`html`/`markup` safety, every style key and value against `STYLE_PROPS`, slots against fields, `tree` beside `boxes` or inline `html` rejected. Errors name the slide and node.
 - **Byte identity**: with no `tree`, `render()` output for the real deck is unchanged (compared against master's `build.py` during slice 1 and by the existing parity tests).
 - **Conversion identity**: for every real slide, `render(materialize(s))` equals `render(s)` after normalising attribute order, class order, whitespace runs and declaration order (JS and Python). In the browser, element rects and key computed styles match on present.html for every slide.
-- **JS/Python parity**: `deriveTree` (JSON), `renderTreeHtml` (exact strings), `STYLE_PROPS` and token tables, `nodeCss`, for fixtures and the real deck.
+- **JS/Python parity**: `deriveTree` (JSON), tree renders (normalised markup, plus addressing), `STYLE_PROPS` and token tables, `nodeCss`, for fixtures and the real deck.
 - **Round trip**: `serialize(parse(html)) === html` for every real scene, in both languages.
 - **Editor**: `node --test` for pure geometry, commands and panels with fake DOM; browser checks on a lane server (own port, copy of the deck in /tmp, never 8766).
 - Run: `python3 -m unittest discover -s tests -v` and `node --test tests/*.test.mjs`.

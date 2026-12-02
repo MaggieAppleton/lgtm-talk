@@ -9,6 +9,7 @@ from deck import (ANIMATE_MAX, BODY_STYLE_RANGES, BOX_RANGES, HEADING_STYLE_RANG
                   SUB_STYLE_RANGES, body_value_ok, heading_value_ok, in_range, migrate, sub_value_ok, validate)
 from theme import (SLOTS, decor_markup, inline_mark_markup, inline_mark_shape_of, is_hex, normalize_deck_theme,
                    resolve_deck_theme, theme_of, theme_vars)
+from tree import VOID_TAGS, css_number, escape_attr, is_tree_slide, node_css, style_text
 
 ROOT = Path(__file__).resolve().parent
 e = html.escape
@@ -118,7 +119,7 @@ def split_body_items(text):
     return [part.strip() for part in re.split(r"\n\s*\n", clean) if part.strip()]
 
 
-def body_markup(text, slide=None, animate=False, data_id=None):
+def body_markup(text, slide=None, animate=False, data_id=None, css=None):
     cards = layout_of(slide) == "cards" if slide else False
     blocks = []
     for block in re.split(r"\n\s*\n", text.replace("\r", "")):
@@ -152,7 +153,7 @@ def body_markup(text, slide=None, animate=False, data_id=None):
         else:
             blocks.append("<p>" + "<br>".join(accent_markup(line) for line in lines) + "</p>")
     plain = str(not bool(re.search(r"^\s*(?:[-*]|\d+\.)\s+", text, re.MULTILINE))).lower()
-    classes, style = box_attrs(slide or {}, "body")
+    classes, style = css_attrs(css) if css else box_attrs(slide or {}, "body")
     resolved_id = data_id if data_id is not None else ("body" if animate else None)
     data_id_attr = f' data-id="{e(resolved_id)}"' if resolved_id else ""
     return (f'<div class="{" ".join(["body", *classes])}" data-field="body" data-plain="{plain}"{data_id_attr}{style}>'
@@ -224,12 +225,6 @@ def media_type_of(slide, slot=""):
 
 # css_number, style_vars, style_classes, box_vars and box_classes mirror js/slides.js (tested for parity).
 # Only validated numbers are emitted, so nothing from the deck is interpolated into CSS as text.
-def css_number(value, places=1):
-    factor = 10 ** places
-    rounded = math.floor(value * factor + 0.5) / factor + 0.0
-    return str(int(rounded)) if rounded.is_integer() else repr(rounded)
-
-
 def heading_style_of(deck):
     """The valid part of deck.headingStyle, keys in a fixed order."""
     style = deck.get("headingStyle") if isinstance(deck.get("headingStyle"), dict) else {}
@@ -429,10 +424,29 @@ def box_attrs(slide, key):
 
 
 def with_box(tag, base, slide, key, data_id=None):
+    return _with_box(tag, base, slide, key, data_id)
+
+
+def _with_box(tag, base, slide, key, data_id=None):
     """An opening tag with the element's base classes plus its box classes, optional data-id, and style."""
     classes, style = box_attrs(slide, key)
     names = " ".join([*base, *classes])
     class_attr = f' class="{names}"' if names else ""
+    id_attr = f' data-id="{e(data_id)}"' if data_id else ""
+    return f"<{tag}{class_attr}{id_attr}{style}>"
+
+
+def css_attrs(css, base=()):
+    """Classes and a style attribute (with its leading space) from a tree node's node_css(), shaped like
+    box_attrs(), so a converted slide renders as it did from slide.boxes."""
+    pairs = list(css["vars"]) + list(css["decls"])
+    return list(base) + list(css["classes"]), (f' style="{escape_attr(declarations(pairs))}"' if pairs else "")
+
+
+def css_tag(tag, base, css, data_id=None):
+    """with_box() for a tree node: base classes, then the node's classes, data-id and declarations."""
+    classes, style = css_attrs(css, base)
+    class_attr = f' class="{" ".join(classes)}"' if classes else ""
     id_attr = f' data-id="{e(data_id)}"' if data_id else ""
     return f"<{tag}{class_attr}{id_attr}{style}>"
 
@@ -583,6 +597,30 @@ def hydrate_slotted_scene(html, slide, mark_shape=None):
     return "".join(out)
 
 
+def slot_markup(slot, idx, tag, slide, mark_shape):
+    """The content a bound slot shows, as hydrate_slotted_scene() fills it. Mirrors slotMarkup() in js/slides.js."""
+    inline_tag = tag in ("p", "span")
+    pick = lambda items: items[idx] if idx < len(items) else ""
+    if slot == "title":
+        return heading_markup(slide.get("title") or "")
+    if slot == "title-item":
+        return heading_markup(pick([x.strip() for x in re.split(r"\s+/\s+|\s*\|\s*|\n+", str(slide.get("title") or "")) if x.strip()]))
+    if slot == "sub":
+        return subtitle_markup(slide.get("sub") or "", mark_shape)
+    if slot == "sub-item":
+        return subtitle_markup(pick([x.strip() for x in re.split(r"\s*\|\s*|\n+", str(slide.get("sub") or "")) if x.strip()]), mark_shape)
+    if slot == "body":
+        body = slide.get("body") or ""
+        return body_inline_markup(body) if inline_tag else body_blocks_markup(body)
+    item = pick(split_body_items(slide.get("body") or ""))
+    if slot == "body-item":
+        return body_inline_markup(item) if inline_tag else body_blocks_markup(item)
+    if slot in ("body-item-title", "body-item-desc"):
+        title, desc = split_card_item(item)
+        return body_inline_markup((title if slot == "body-item-title" else desc) or "")
+    return None
+
+
 def media_caption(slide, slot):
     """The small caption above main-slot media, as mediaSlot() in js/slides.js adds it: (frame classes, markup)."""
     caption = slide.get("mediaCaption") if not slot else None
@@ -590,9 +628,16 @@ def media_caption(slide, slot):
     return (["has-caption"], f'<p class="media-caption">{e(caption)}</p>') if caption else ([], "")
 
 
-def media_slot_markup(slide, slot="", always=False, animate=False, mark_shape=None):
-    """One media slot, as mediaSlot() in js/slides.js renders it for the presenter."""
+def media_slot_markup(slide, slot="", always=False, animate=False, mark_shape=None, css=None):
+    """One media slot, as mediaSlot() in js/slides.js renders it for the presenter. With `css` (a tree node's
+    node_css()), its classes and declarations stand in for slide.boxes and its surface declarations go on the image
+    or video (not on a curated diagram)."""
     key = f"media{slot}"
+
+    def with_box(tag, base, slide, key, data_id=None):
+        return css_tag(tag, base, css, data_id) if css else _with_box(tag, base, slide, key, data_id)
+
+    inner = f' style="{escape_attr(style_text("", css["inner"]))}"' if css and css["inner"] else ""
     if not slot and slide.get("html"):
         if is_inline_scene(slide["html"]):
             raw = slide["html"].strip()
@@ -613,9 +658,9 @@ def media_slot_markup(slide, slot="", always=False, animate=False, mark_shape=No
         if media_type == "video":
             aria = f' aria-label="{e(label)}"' if label else ""
             return (with_box("div", ["media-frame", "video", *cap_class], slide, key) + cap
-                    + f'<video src="{source}" muted loop playsinline preload="auto" data-autoplay{aria}{media_id_attr}></video></div>')
+                    + f'<video src="{source}" muted loop playsinline preload="auto" data-autoplay{aria}{media_id_attr}{inner}></video></div>')
         if not is_diagram_svg(raw_src):
-            img = f'<img src="{source}" alt="{e(label)}" decoding="async" draggable="false"{media_id_attr}>'
+            img = f'<img src="{source}" alt="{e(label)}" decoding="async" draggable="false"{media_id_attr}{inner}>'
             return with_box("div", ["media-frame", "image", *cap_class], slide, key) + cap + img + "</div>"
         # A curated diagram: inlined so its var(--diag-*) colours follow the deck theme (as mediaSlot() in
         # js/slides.js does once it has fetched it). A missing or unusable file stays an <img>.
@@ -645,6 +690,135 @@ def apply_mark_box(decor_html, slide):
     return re.sub(r'(<svg\s+class="theme-mark[^"]*)(")', rf'\1 {cls}\2 style="{style}"', decor_html, count=1)
 
 
+def mark_decor(decor_html, style, address=False):
+    """The theme star's tag with a tree's mark style (and address). Mirrors markDecor() in js/tree-render.js."""
+    css = node_css(style)
+    decls = declarations(list(css["vars"]) + list(css["decls"]))
+    if not css["classes"] and not decls and not address:
+        return decor_html
+    cls = (" " + " ".join(css["classes"])) if css["classes"] else ""
+    tail = (f' style="{escape_attr(decls)}"' if decls else "") + (' data-node="mark" data-node-type="mark"' if address else "")
+    return re.sub(r'(<svg\s+class="theme-mark[^"]*)(")', lambda m: f"{m[1]}{cls}{m[2]}{tail}", decor_html, count=1)
+
+
+def _class_words(*lists):
+    return " ".join(w for words in lists for w in words if w)
+
+
+def _open_tag(tag, node, css, address, base=()):
+    """An authored node's opening tag: class, attributes, CSS then the node's declarations. As build() in
+    js/tree-render.js."""
+    attrs = []
+    cls = _class_words(base, str(node.get("class") or "").split(" "), css["classes"])
+    if cls:
+        attrs.append(("class", cls))
+    attrs += list((node.get("attrs") or {}).items())
+    style = style_text(node.get("css"), list(css["vars"]) + list(css["decls"]))
+    if style:
+        attrs.append(("style", style))
+    if address:
+        attrs += [("data-node", node["id"]), ("data-node-type", node["type"])]
+    return f"<{tag}" + "".join(f' {k}="{escape_attr(v)}"' for k, v in attrs) + ">"
+
+
+def _decorate(markup, node, css, address):
+    """Add a bound node's own classes, attributes and address to the opening tag the renderer produced."""
+    extra = str(node.get("class") or "").split(" ")
+    attrs = "".join(f' {k}="{escape_attr(v)}"' for k, v in (node.get("attrs") or {}).items())
+    if address:
+        attrs += f' data-node="{escape_attr(node["id"])}" data-node-type="{node["type"]}"'
+    words = [w for w in extra if w]
+    if not words and not attrs:
+        return markup
+    end = markup.index(">")
+    head, rest = markup[:end], markup[end:]
+    if words:
+        if ' class="' in head:
+            head = re.sub(r' class="([^"]*)"', lambda m: f' class="{m[1]} {" ".join(words)}"', head, count=1)
+        else:
+            head += f' class="{" ".join(words)}"'
+    return head + attrs + rest
+
+
+class TreeEnv:
+    def __init__(self, slide, kind, theme, number, animated, group, hidden, address):
+        self.slide, self.kind, self.theme, self.number = slide, kind, theme, number
+        self.animated, self.group, self.hidden, self.address = animated, group, hidden, address
+
+
+def _layout_text(node, css, env):
+    slide, kind = env.slide, env.kind
+    slot = node["slot"]
+    morph = f"{env.group}:{slot}" if node.get("morph") and env.animated and env.group and not env.hidden else None
+    if slot == "title":
+        tag = "h1" if kind == "title" else "h2"
+        return css_tag(tag, [], css, morph) + heading_markup(slide.get("title") or "") + f"</{tag}>"
+    if slot == "sub" and kind == "divider":
+        return (css_tag("p", ["num", divider_kicker_class(slide.get("sub"))], css, morph)
+                + f'{e(slide.get("sub") or str(env.number or ""))}</p>')
+    if slot == "sub":
+        if not slide.get("sub"):
+            return ""
+        return css_tag("p", ["sub"], css, morph) + subtitle_markup(slide["sub"], env.theme["markShape"]) + "</p>"
+    if slot == "body":
+        if not slide.get("body"):
+            return ""
+        return body_markup(slide["body"], slide, data_id=morph, css=css)
+    return ""
+
+
+def _render_node(node, env):
+    if not isinstance(node, dict):
+        return ""
+    kind = node.get("type")
+    css = node_css(node.get("style"), media=kind == "media")
+    if kind == "frame":
+        base = (["slide-copy"] + (["is-hidden"] if env.hidden else [])) if node.get("slot") == "copy" else (
+            ["media-pair"] if node.get("slot") == "pair" else [])
+        tag = node.get("tag") or "div"
+        return _open_tag(tag, node, css, env.address, base) + _render_nodes(node.get("children"), env) + f"</{tag}>"
+    if kind == "text":
+        if node.get("slot") and not node.get("tag"):
+            markup = _layout_text(node, css, env)
+            return _decorate(markup, node, css, env.address) if markup else ""
+        tag = node.get("tag") or "p"
+        if node.get("slot"):
+            inner = slot_markup(node["slot"], node.get("item", 0), tag, env.slide, env.theme["markShape"]) or ""
+        elif isinstance(node.get("html"), str):
+            inner = node["html"]
+        else:
+            inner = body_inline_markup(node.get("text") or "")
+        return _open_tag(tag, node, css, env.address) + inner + ("" if tag in VOID_TAGS else f"</{tag}>")
+    if kind in ("image", "video"):
+        tag = node.get("tag") or ("img" if kind == "image" else "video")
+        markup = _open_tag(tag, node, css, env.address)
+        if isinstance(node.get("src"), str):
+            markup = markup[:-1] + f' src="{escape_attr(node["src"])}">'
+        return markup + ("" if tag in VOID_TAGS else f"</{tag}>")
+    if kind == "svg":
+        return _open_tag("svg", node, css, env.address) + (node.get("markup") or "") + "</svg>"
+    if kind in ("media", "embed"):
+        slot = "2" if node.get("slot") == "media2" else ""
+        always = layout_of(env.slide) == "two-up"
+        markup = media_slot_markup(env.slide, slot, always, animate=env.animated, mark_shape=env.theme["markShape"], css=css)
+        return _decorate(markup, node, css, env.address) if markup else ""
+    return ""
+
+
+def _render_nodes(nodes, env):
+    out = []
+    for i, node in enumerate(nodes if isinstance(nodes, list) else []):
+        if i and isinstance(node, dict) and node.get("space") is True:
+            out.append(" ")
+        out.append(_render_node(node, env))
+    return "".join(out)
+
+
+def render_tree_parts(slide, tree, env):
+    """Each top-level node's markup, for slide_markup() to join like its other parts. Mirrors renderTreeInto()."""
+    return [_render_node(node, env) for node in tree["nodes"]]
+
+
 def apply_decor_animate_ids(decor_html):
     return (decor_html
             .replace('<div class="theme-bg"', '<div class="theme-bg" data-id="decor-bg"', 1)
@@ -653,19 +827,28 @@ def apply_decor_animate_ids(decor_html):
             .replace('<div class="theme-grain is-light"', '<div class="theme-grain is-light" data-id="decor-grain-light"', 1))
 
 
-def slide_markup(slide, number=None, deck_theme=None):
-    """`deck_theme` is a resolved deck colour scheme (theme.resolve_deck_theme); absent, the approved default."""
+def slide_markup(slide, number=None, deck_theme=None, address=False):
+    """`deck_theme` is a resolved deck colour scheme (theme.resolve_deck_theme); absent, the approved default.
+    A slide with a tree draws its nodes (render_tree_parts); `address` adds data-node, as the editor's canvas
+    does (tests only)."""
     kind = slide["kind"]
     theme = theme_of(slide, deck_theme)
     animated = is_auto_animated(slide)
     group = animate_of(slide)
     hidden = text_hidden(slide)
     text_data_id = lambda field: f"{group}:{field}" if (animated and group and not hidden) else None
-    decor = apply_mark_box(decor_markup(theme), slide)
+    tree = slide["tree"] if is_tree_slide(slide) else None
+    if tree:
+        decor = mark_decor(decor_markup(theme), (tree.get("mark") or {}).get("style"), address)
+    else:
+        decor = apply_mark_box(decor_markup(theme), slide)
     if animated:
         decor = apply_decor_animate_ids(decor)
     parts = [decor]
-    if kind == "divider":
+    if tree:
+        env = TreeEnv(slide, kind, theme, number, animated, group, hidden, address)
+        parts += [part for part in render_tree_parts(slide, tree, env) if part]
+    elif kind == "divider":
         parts.append(with_box("p", ["num", divider_kicker_class(slide.get("sub"))], slide, "sub", data_id=text_data_id("sub"))
                      + f'{e(slide.get("sub") or str(number or ""))}</p>')
         parts.append(with_box("h2", [], slide, "title", data_id=text_data_id("title"))

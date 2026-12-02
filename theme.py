@@ -55,7 +55,9 @@ def mark_spot(slide, role):
         return "free"
     if THEME["roles"][role]["use"] == "none":
         boxes = slide.get("boxes")
-        placed = isinstance(boxes, dict) and isinstance(boxes.get("mark"), dict)
+        tree = slide.get("tree")
+        placed = ((isinstance(boxes, dict) and isinstance(boxes.get("mark"), dict))
+                  or (isinstance(tree, dict) and isinstance(tree.get("mark"), dict)))
         return "free" if placed and kind != "divider" else "none"
     if slide.get("sub") and kind != "divider":
         return "sub"

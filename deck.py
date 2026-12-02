@@ -9,6 +9,7 @@ import tempfile
 import threading
 from urllib.parse import urlsplit
 
+from tree import validate_tree
 from theme import (
     GRAIN_BLENDS, GRAIN_RANGES, GRAIN_SIDES,
     PRESETS as THEME_PRESETS, ROLES as THEME_ROLES, SHAPES as THEME_SHAPES, SLOTS as THEME_SLOTS,
@@ -278,6 +279,7 @@ def validate(deck):
                     or animate != animate.strip() or any(ord(c) < 32 or ord(c) == 127 for c in animate)):
                 raise ValueError(f"{label} animate must be true, false, or non-empty text up to {ANIMATE_MAX} characters.")
         validate_tweaks(slide, label)
+        validate_tree(slide, label)
         for slot in ("", "2"):
             if slide.get(f"mediaType{slot}") and slide[f"mediaType{slot}"] not in {"image", "video"}:
                 raise ValueError(f"{label} media type must be image or video.")
