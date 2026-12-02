@@ -40,6 +40,7 @@ class FakeEl {
   removeEventListener() {}
   dispatch(type, init = {}) { for (const fn of this.listeners[type] || []) fn({ type, target: this, preventDefault() {}, ...init }); }
   click() { this.dispatch('click'); }
+  remove() {}
   blur() {}
   all(pred, out = []) { if (pred(this)) out.push(this); for (const c of this.children) c.all(pred, out); return out; }
   find(pred) { return this.all(pred)[0] || null; }
@@ -205,6 +206,19 @@ test('the Flex panel shows for frames, not for plain text', () => {
   assert.ok(mount(slide, ['group']).panel());
   assert.ok(mount(slide, ['copy']).panel(), 'the copy column is a container too');
   assert.equal(mount(slide, ['body']).panel(), null);
+  // A media wrapper computes to flex (to centre its image) but isn't offered as a container.
+  globalThis.getComputedStyle = () => ({ display: 'flex', getPropertyValue: () => '' });
+  try {
+    const flexPanel = (slide, id) => {
+      const root = new FakeEl('div');
+      const section = { querySelector: () => new FakeEl('div'), append() {} };
+      const ei = new EI.ElementInspector({ root, store: makeStore([slide]), editTree, resolveSection: () => section });
+      ei.show({ slideId: slide.id, ids: [id] });
+      return root.find((e) => e.attrs['data-panel'] === 'flex');
+    };
+    assert.equal(flexPanel({ ...layoutSlide(), id: 's2', mediaSrc: 'assets/a.png' }, 'media'), null);
+    assert.ok(flexPanel({ ...layoutSlide(), id: 's3' }, 'body'), 'text that lays out as flex is a container');
+  } finally { delete globalThis.getComputedStyle; }
 });
 
 test('display, direction, wrap, gap, align, justify and padding write canonical values, one step each', () => {

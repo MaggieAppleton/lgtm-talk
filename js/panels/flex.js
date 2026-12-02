@@ -159,8 +159,9 @@ function renderChildren(list, c) {
 
 // --- the panel -----------------------------------------------------------------------------------------------------------
 
+// Frames, and text elements that lay out as flex or grid. A media node's wrapper is flex only to centre its image.
 const isContainer = (node, el) => node.type === 'frame'
-  || (typeof getComputedStyle === 'function' && el && /flex|grid/.test(getComputedStyle(el).display));
+  || (node.type === 'text' && typeof getComputedStyle === 'function' && el && /flex|grid/.test(getComputedStyle(el).display));
 
 let sidesOpen = false;
 
