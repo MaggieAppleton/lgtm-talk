@@ -55,9 +55,30 @@
     },
     {
       "id": "s-c75284",
-      "kind": "text",
-      "title": "Who I am intro slide",
-      "notes": "I’m here to talk to you about this because I’m a research engineer, but actually I’m a designer, at GitHub Next.\n\n[NEEDS MAGGIE] The rest of your introduction."
+      "kind": "visual",
+      "title": "I’m Maggie",
+      "notes": "I’m technically a Staff Research Engineer, but I’m really a designer / design engineer / front-end engineer — a whole mix of things. I’ve been at GitHub Next a little over a year, and I’ve been working on AI and knowledge tools for five years. Before that, I was in developer education.",
+      "layout": "split-left",
+      "background": "paper",
+      "body": "- \"Staff Research Engineer\"\n- But actually a designer\n- A little over a year at GitHub Next\n- 5+ years working on AI, science tools, and knowledge work",
+      "media": "Portrait of Maggie Appleton in a striped shirt",
+      "mediaSrc": "assets/reused/maggie-portrait-stripes.jpg",
+      "mediaType": "image",
+      "style": {
+        "mediaStyle": "framed",
+        "bodySize": 28,
+        "splitRatio": 38,
+        "bodyColor": "ink",
+        "copyOpacity": 80,
+        "titleSize": 80
+      },
+      "boxes": {
+        "media": {
+          "x": -76,
+          "y": -4,
+          "scale": 1.039
+        }
+      }
     },
     {
       "id": "github-next",
@@ -68,25 +89,46 @@
       "mediaSrc": "assets/reused/github-next-homepage-2x.jpg",
       "mediaType": "image",
       "style": {
-        "bodySize": 22,
+        "bodySize": 28,
         "mark": "none",
         "mediaStyle": "framed",
         "mediaEdge": "bleed",
-        "splitRatio": 37
+        "splitRatio": 37,
+        "bodyColor": "ink",
+        "bulletSize": 75,
+        "titleSize": 70
       },
       "notes": "I’m here talking to you about this because I work at GitHub Next, which, if you haven’t crossed paths with us, is the R&D lab inside GitHub. It is our job to think about the riskier bets that GitHub should be making, beyond normal product horizons, and try to prototype them early to validate if they’re even possible, and then whether they’re worth pursuing.",
       "background": "paper",
-      "body": "- GitHub’s R&D Labs team\n- Thinking about the **far future** and riskier bets beyond normal product horizons\n- **Prototyping early** to make unfamiliar ideas tangible enough to test\n- **Validating** whether a bet is worth pursuing"
+      "body": "- GitHub’s R&D Labs team\n- Thinking about the far future and riskier bets beyond normal product horizons\n- Prototypes to make unfamiliar ideas tangible enough to test\n- Validating whether a bet is worth pursuing",
+      "boxes": {
+        "media": {
+          "scale": 0.99,
+          "x": 16.3
+        }
+      },
+      "mediaCaption": "githubnext.com"
     },
     {
       "id": "github-next-projects",
       "kind": "visual",
       "layout": "media-bleed",
       "background": "paper",
-      "title": "A decent history of prototyping the future early",
+      "title": "Next has a decent history of prototyping the future early",
       "media": "Carousel of four GitHub Next projects",
       "notes": "Next has a decent history of prototyping the future early. This is the team that invented GitHub Copilot. The very first AI coding assistant, the thing that has made us all the money, was theorized and incubated within this team.\n\nThere’s also GitHub Spark, which unfortunately is now sunset, but was essentially Lovable before Lovable came along. Copilot Workspace, which was the task-centric agentic development environment, frankly is looking more and more like what we do now, but very ahead of its time. Again, unfortunately, sunset. And then Agentic Workflows is doing really well. It’s essentially being able to build a software factory on GitHub Actions; it’s currently active, and customers love it.\n\nThese are all pretty decent evidence. This team has a good track record of being correct about future predictions. And I don’t take any credit for that; I’ve only been on the team for a little over a year. But the way this team works, I think, has proven that having people dedicated to hunting around on the margins of what’s possible, and then trying to prototype that into reality, is working really well. And we want to see more of that energy spread throughout the entire organization. It’s not just the Next team’s job to prototype the future. Everyone should be doing it, especially now.",
-      "html": "<div class=\"ft-slide\" data-default-title-size=\"56\" data-default-sub-size=\"24\" data-default-body-size=\"22\" style=\"width: 1280px; height: 720px; box-sizing: border-box; position: relative; color: var(--slide-fg); font-family: var(--font-body); background: transparent\">\n<div style=\"position: absolute; left: 88px; top: 56px; display: flex; flex-direction: column; gap: 8px; z-index: 1\"><h2 data-id=\"gnp-title\" data-slot=\"title\" style=\"margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 56px); font-weight: 400; line-height: 1.1; color: var(--title-color, var(--slide-fg))\">Wilder bets, tested in practice</h2><p data-slot=\"sub\" style=\"margin: 0; font-family: var(--sub-font, var(--font-body)); font-size: var(--sub-size, 24px); line-height: 1.3; color: var(--slide-label)\">Some ship as flagship products. Others get sunset.</p></div>\n<div class=\"carousel\"><div class=\"carousel-track\">\n<figure class=\"carousel-item\" style=\"--n: 0; margin: 0\"><img src=\"assets/github-next/copilot-2021.jpg\" alt=\"GitHub Copilot suggesting a whole Python function in the June 2021 technical preview demo\"><figcaption class=\"carousel-caption\"><strong>GitHub Copilot</strong> The first LLM coding assistant. Now a flagship product.</figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 1; margin: 0\"><img src=\"assets/github-next/github-spark.jpg\" alt=\"Three GitHub Spark screens on a phone: the Spark home screen, a Spark News app with theme controls, and an allowance tracker with its data\"><figcaption class=\"carousel-caption\"><strong>GitHub Spark</strong> Personal micro apps from natural language. Sunset.</figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 2; margin: 0\"><img src=\"assets/github-next/copilot-workspace.jpg\" alt=\"Copilot Workspace showing a plan of file changes beside the code diff it produced\"><figcaption class=\"carousel-caption\"><strong>Copilot Workspace</strong> A task-centric agentic dev environment. Sunset.</figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 3; margin: 0\"><img src=\"assets/github-next/agentic-workflows.jpg\" alt=\"The GitHub Agentic Workflows site: a prompt creates a daily workflow file that opens an issue summary each morning\"><figcaption class=\"carousel-caption\"><strong>Agentic Workflows</strong> A software factory on GitHub Actions. Live, and customers love it.</figcaption></figure>\n</div><div class=\"carousel-steps\"><span class=\"fragment\"></span><span class=\"fragment\"></span><span class=\"fragment\"></span></div></div>\n</div>"
+      "html": "<div class=\"ft-slide\" data-default-title-size=\"56\" data-default-sub-size=\"24\" data-default-body-size=\"22\" style=\"width: 1280px; height: 720px; box-sizing: border-box; position: relative; color: var(--slide-fg); font-family: var(--font-body); background: transparent\">\n<div style=\"position: absolute; left: 88px; top: 56px; display: flex; flex-direction: column; gap: 8px; z-index: 1\"><h2 data-id=\"gnp-title\" data-slot=\"title\" style=\"margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 56px); font-weight: 400; line-height: 1.1; max-width: 18em; text-wrap: balance; color: var(--title-color, var(--slide-fg))\">Wilder bets, tested in practice</h2><p data-slot=\"sub\" style=\"margin: 0; font-family: var(--sub-font, var(--font-body)); font-size: var(--sub-size, 24px); line-height: 1.3; color: var(--slide-label)\">Some ship as flagship products. Others get sunset.</p></div>\n<div class=\"carousel\"><div class=\"carousel-track\">\n<figure class=\"carousel-item\" style=\"--n: 0; margin: 0\"><img src=\"assets/github-next/copilot-2021.jpg\" alt=\"GitHub Copilot suggesting a whole Python function in the June 2021 technical preview demo\"><figcaption class=\"carousel-caption\"><strong>GitHub Copilot</strong> The first LLM coding assistant. Now a flagship product.</figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 1; margin: 0\"><img src=\"assets/github-next/github-spark.jpg\" alt=\"Three GitHub Spark screens on a phone: the Spark home screen, a Spark News app with theme controls, and an allowance tracker with its data\"><figcaption class=\"carousel-caption\"><strong>GitHub Spark</strong> Personal micro apps from natural language. Sunset.</figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 2; margin: 0\"><img src=\"assets/github-next/copilot-workspace.jpg\" alt=\"Copilot Workspace showing a plan of file changes beside the code diff it produced\"><figcaption class=\"carousel-caption\"><strong>Copilot Workspace</strong> A task-centric agentic dev environment. Sunset.</figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 3; margin: 0\"><img src=\"assets/github-next/agentic-workflows.jpg\" alt=\"The GitHub Agentic Workflows site: a prompt creates a daily workflow file that opens an issue summary each morning\"><figcaption class=\"carousel-caption\"><strong>Agentic Workflows</strong> A software factory on GitHub Actions. Live, and customers love it.</figcaption></figure>\n</div><div class=\"carousel-steps\"><span class=\"fragment\"></span><span class=\"fragment\"></span><span class=\"fragment\"></span></div></div>\n</div>",
+      "style": {
+        "titleSize": 52
+      },
+      "boxes": {
+        "media": {
+          "x": 4
+        },
+        "title": {
+          "w": 1049.8
+        }
+      }
     },
     {
       "id": "slide-1-3",
@@ -100,7 +142,8 @@
       "style": {
         "mediaBg": "#ffffff",
         "splitRatio": 50,
-        "bodySize": 24
+        "bodySize": 24,
+        "bodyOpacity": 80
       },
       "notes": "At the moment we are living in a very weird time, what I would call an unreasonable time, in the sense that it’s unreasonable for us to keep up with the pace of development. Every day it feels like you wake up and there’s a new model. And if there’s not a new model, there’s a new ADE or skill set or piece of agent infrastructure or product that we need to pay attention to and understand in order to do our jobs well.\n\nEveryone, even people within the big labs, have whiplash from the speed of progress. And it makes it very hard to understand today’s reality, let alone figure out how to correctly react to that reality."
     },
@@ -117,7 +160,13 @@
         "titleSize": 44
       },
       "background": "ink",
-      "animate": "speculative-design-in-un"
+      "animate": "speculative-design-in-un",
+      "boxes": {
+        "title": {
+          "w": 800,
+          "y": 12.6
+        }
+      }
     },
     {
       "kind": "visual",
@@ -132,11 +181,16 @@
         "titleSize": 44
       },
       "background": "ink",
-      "animate": "speculative-design-in-un"
+      "animate": "speculative-design-in-un",
+      "boxes": {
+        "title": {
+          "y": 19.7
+        }
+      }
     },
     {
       "kind": "visual",
-      "title": "And faster: more tokens per second, fewer minutes per task",
+      "title": "Tokens go brrrr faster: more tokens per second, fewer minutes per task",
       "media": "Chart: Artificial Analysis output speed & time per task",
       "mediaSrc": "assets/diagrams/chart-aa-speed.svg",
       "mediaType": "image",
@@ -147,7 +201,12 @@
         "titleSize": 44
       },
       "background": "ink",
-      "animate": "speculative-design-in-un"
+      "animate": "speculative-design-in-un",
+      "boxes": {
+        "title": {
+          "w": 793.2
+        }
+      }
     },
     {
       "kind": "text",
@@ -157,19 +216,23 @@
       "style": {
         "bodySize": 32,
         "markShape": "asterisk",
-        "bodyAlign": "left"
+        "bodyAlign": "left",
+        "titleSize": 80,
+        "align": "left"
       },
       "body": "- Agents will do week and month long tasks independently\n- Agent labour only gets faster and cheaper\n- We all run more agents per person\n- We find uses for agents we never imagined",
       "background": "a2",
       "layout": "center",
       "boxes": {
         "title": {
-          "w": 567,
-          "y": 11.6,
-          "x": 1.5
+          "w": 714.5,
+          "y": -13.6,
+          "x": 189.5
         },
         "body": {
-          "y": 14.5
+          "y": -2.7,
+          "x": 187,
+          "w": 835.6
         }
       }
     },
@@ -204,7 +267,7 @@
     {
       "kind": "text",
       "title": "Any design ideas anchored on today’s capabilities will have a short shelf life",
-      "sub": "We need to continuously model the future to make decisions about it",
+      "sub": "We need to continuously model the future to design for it",
       "notes": "The implications for us as designers is that we’re trying to make design decisions and product decisions in a world where the ground is shifting under our feet all the time. So any design ideas we have today, anything we think to prototype or pursue, is anchored on today’s capabilities, but those have a very short shelf life. So we need to get used to continuously modeling the future, in order to make the correct decisions about it, and therefore design the correct thing that is more future-facing.",
       "id": "slide-1-9",
       "layout": "split-right",
@@ -214,7 +277,7 @@
           "w": 677.6
         },
         "sub": {
-          "w": 546.9,
+          "w": 375.3,
           "y": 7.4
         },
         "media": {
@@ -254,11 +317,11 @@
     {
       "id": "slide-2-1-stage-3",
       "kind": "visual",
-      "title": "It is unhelpful to ignore reality",
+      "title": "It is particularly unhelpful to ignore reality",
       "media": "Ostrich in a quiet dune",
       "mediaSrc": "assets/research/ostrich-quiet-dune.png",
       "mediaType": "image",
-      "notes": "[NEEDS MAGGIE] Script for this slide (you’re drafting it). Your rehearsed lines to work from:\n\nIt is extremely unhelpful to ignore reality and pretend like we are not in a time of exponential change. I think there are some inconvenient truths.\n\nWhen we work at a company that’s been around for a while like GitHub, where it has established ways of doing things and is built on assumptions about the previous world of software development, I think it puts us in a very hard position. We all know this. But there are some inconvenient truths that will just continue to be true, whether we acknowledge them or not.",
+      "notes": "It is extremely unhelpful to ignore reality and pretend like we are not in a time of exponential change. I think there are some inconvenient truths.",
       "themeRole": "transition",
       "layout": "media-overlay",
       "animate": "scout",
@@ -271,15 +334,53 @@
       "sub": "Inconvenient truths will continue to be true, whether we acknowledge them or not",
       "boxes": {
         "sub": {
-          "w": 660.2
+          "w": 484.9,
+          "y": 43.4
+        },
+        "title": {
+          "x": -0.5,
+          "y": 30.6,
+          "w": 700.6
         }
       }
+    },
+    {
+      "id": "s-7y0lc7",
+      "kind": "visual",
+      "title": "It is particularly unhelpful to ignore reality",
+      "media": "Ostrich in a quiet dune",
+      "mediaSrc": "assets/research/ostrich-quiet-dune.png",
+      "mediaType": "image",
+      "notes": "Tweets: @poteto: “PRs are so last month, i merge straight to main now” and @shadcn: “So long, Merge pull request button.”\n\nWhen we see people say they no longer use PRs and merge directly to main, we might find that an inconvenient truth, but we should also pay attention to it\n\nWhen we work at a company that’s been around for a while like GitHub, where it has established ways of doing things and is built on assumptions about the previous world of software development, I think it puts us in a very hard position. We all know this. But there are some inconvenient truths that will just continue to be true, whether we acknowledge them or not.",
+      "themeRole": "transition",
+      "layout": "media-overlay",
+      "animate": "scout",
+      "style": {
+        "markShape": "asterisk",
+        "align": "left",
+        "valign": "top"
+      },
+      "background": "paper",
+      "sub": "Inconvenient truths will continue to be true, whether we acknowledge them or not",
+      "boxes": {
+        "sub": {
+          "w": 484.9,
+          "y": 43.4
+        },
+        "title": {
+          "x": -0.5,
+          "y": 30.6,
+          "w": 700.6
+        }
+      },
+      "html": "<div class=\"ft-slide\" style=\"position: relative; width: 1280px; height: 720px; overflow: hidden\"><img data-id=\"media:assets/research/ostrich-quiet-dune.png\" src=\"assets/research/ostrich-quiet-dune.png\" alt=\"An ostrich with its head buried in a quiet dune\" style=\"position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0\"><img data-id=\"tweet-poteto\" src=\"assets/research/tweet-poteto-merge-straight-to-main.png\" alt=\"Andrew Ambrosino: @poteto how many PRs did you ship this week. lauren @poteto: PRs are so last month, i merge straight to main now\" style=\"position: absolute; left: 64px; width: 500px; height: auto; margin: 0; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow); top: 96px\"><img data-id=\"tweet-shadcn\" src=\"assets/research/tweet-shadcn-so-long-merge-button.png\" alt=\"shadcn: So long, Merge pull request button. With an image of the green Merge pull request button\" style=\"position: absolute; left: 64px; width: 500px; height: auto; margin: 0; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow); top: 285px\"></div>",
+      "hideText": true
     },
     {
       "id": "section-2",
       "kind": "divider",
       "layout": "center",
-      "background": "a3",
+      "background": "a2",
       "title": "Practical speculative design tools",
       "notes": "I now want to talk to you about some practical speculative design tools that I personally find helpful.",
       "sub": "2",
@@ -399,7 +500,7 @@
       "kind": "visual",
       "layout": "media-bleed",
       "title": "What can we conclude?",
-      "html": "<div class=\"ft-slide\" data-default-title-size=\"44\" data-default-body-size=\"24\" style=\"width: 1280px; height: 720px; overflow: hidden; box-sizing: border-box; color: var(--slide-fg); font-family: var(--font-body); padding: 40px; display: grid; grid-template-columns: minmax(0, 1fr) 600px; column-gap: 48px; padding-top: 16px; padding-right: 16px; padding-bottom: 16px; padding-left: 16px; position: relative; background: transparent\">\n<div style=\"display: flex; flex-direction: column; justify-content: space-between; padding: 24px 0 24px 32px; padding-left: 40px; padding-right: 64px\">\n\n<span aria-hidden=\"true\" style=\"display: block; flex: none; height: 34px\"></span><div style=\"display: flex; flex-direction: column; gap: 32px\">\n<div data-dc-group=\"\" style=\"box-sizing: border-box; display: flex; flex-direction: column; gap: 32px; justify-content: normal; align-items: normal\"><div data-dc-group=\"\" style=\"box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; justify-content: normal; align-items: normal\"><h2 data-id=\"ws-conclude-title\" data-slot=\"title\" style=\"margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 44px); font-weight: 400; line-height: 1.15; letter-spacing: 0; width: 436px; color: var(--title-color, var(--slide-fg))\">What can we conclude?</h2><div style=\"display: flex; flex-direction: column; margin-top: 8px; width: 100%\"><div style=\"display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: start; column-gap: 16px; padding: 10px 0; width: 100%; height: 100%\"><span style=\"font-family: var(--font-body); font-size: 16px; line-height: 1; color: var(--slide-fg); width: 34px; height: 34px; box-sizing: border-box; background: color-mix(in srgb, var(--theme-a3, #C9C27F) 60%, var(--slide-bg)); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center\">1</span><span data-slot=\"body-item\" data-item-index=\"0\" style=\"font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 24px); line-height: 1.2; letter-spacing: 0; color: var(--slide-body, var(--slide-fg)); padding-top: 0px; width: 100%\">We’ve been sleeping on non-LLM intelligence: decision models, classifiers and embeddings</span></div><div style=\"display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: start; column-gap: 16px; padding: 10px 0; width: 100%; height: 100%\"><span style=\"font-family: var(--font-body); font-size: 16px; line-height: 1; color: var(--slide-fg); width: 34px; height: 34px; box-sizing: border-box; background: color-mix(in srgb, var(--theme-a3, #C9C27F) 60%, var(--slide-bg)); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center\">2</span><span data-slot=\"body-item\" data-item-index=\"1\" style=\"font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 24px); line-height: 1.2; letter-spacing: 0; color: var(--slide-body, var(--slide-fg)); padding-top: 0px; width: 100%\">Models orders of magnitude faster and cheaper than frontier models unlock completely different use cases</span></div><div style=\"display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: start; column-gap: 16px; padding: 10px 0; width: 100%; height: 100%\"><span style=\"font-family: var(--font-body); font-size: 16px; line-height: 1; color: var(--slide-fg); width: 34px; height: 34px; box-sizing: border-box; background: color-mix(in srgb, var(--theme-a3, #C9C27F) 60%, var(--slide-bg)); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center\">3</span><span data-slot=\"body-item\" data-item-index=\"2\" style=\"font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 24px); line-height: 1.2; letter-spacing: 0; color: var(--slide-body, var(--slide-fg)); padding-top: 0px; width: 100%\">Rise in local, always-on intelligence</span></div><div style=\"display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: start; column-gap: 16px; padding: 10px 0; width: 100%; height: 100%\"><span style=\"font-family: var(--font-body); font-size: 16px; line-height: 1; color: var(--slide-fg); width: 34px; height: 34px; box-sizing: border-box; background: color-mix(in srgb, var(--theme-a3, #C9C27F) 60%, var(--slide-bg)); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center\">4</span><span data-slot=\"body-item\" data-item-index=\"3\" style=\"font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 24px); line-height: 1.2; letter-spacing: 0; color: var(--slide-body, var(--slide-fg)); padding-top: 0px; width: 100%\">Verbose agent outputs and overwhelm still very unsolved</span></div></div></div><div data-dc-group=\"\" style=\"box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; justify-content: normal; align-items: normal\"></div>\n</div>\n\n\n</div>\n<span></span>\n</div><div data-dc-group=\"\" style=\"box-sizing: border-box; padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; width: 599px; position: relative\"><img data-id=\"ws-img-1\" src=\"assets/reused/signal-flo-100ms.webp\" alt=\"Post by Flo Crivello on X, 9 October 2026: a global keyboard shortcut that summarises what's on screen in 100ms using a Cerebras model\" style=\"position: absolute; left: -59px; top: 8px; width: 320px; height: 277px; border-radius: 12px; box-shadow: 0px 5px 20px 0px color-mix(in srgb, var(--slide-fg) 14%, transparent)\"><img data-id=\"ws-img-2\" src=\"assets/reused/signal-digup-gemma.webp\" alt=\"CleanShot 2026-10-14 at 15.21.08@2x\" width=\"1194\" height=\"1438\" style=\"position: absolute; left: 272px; top: 42px; width: 320px; height: 385px; border-radius: 12px; box-shadow: 0px 5px 20px 0px color-mix(in srgb, var(--slide-fg) 14%, transparent)\"><img data-id=\"ws-img-3\" src=\"assets/reused/signal-intelligence-cost.webp\" alt=\"CleanShot 2026-10-14 at 16.09.32@2x\" width=\"2878\" height=\"1642\" style=\"position: absolute; left: 272px; top: 438px; width: 320px; height: 183px; border-radius: 12px; box-shadow: 0px 5px 20px 0px color-mix(in srgb, var(--slide-fg) 14%, transparent)\"><img data-id=\"ws-img-4\" src=\"assets/reused/signal-jev-typesafe.webp\" alt=\"CleanShot 2026-10-14 at 16.11.21@2x\" width=\"2118\" height=\"832\" style=\"position: absolute; left: -59px; top: 554px; width: 320px; height: 126px; border-radius: 12px; box-shadow: 0px 5px 20px 0px color-mix(in srgb, var(--slide-fg) 14%, transparent)\"><img data-id=\"ws-img-5\" src=\"assets/reused/signal-ms-decision-1.webp\" alt=\"CleanShot 2026-10-14 at 16.10.04@2x\" width=\"1930\" height=\"1488\" style=\"position: absolute; left: -59px; top: 296px; width: 320px; height: 247px; border-radius: 12px; box-shadow: 0px 5px 20px 0px color-mix(in srgb, var(--slide-fg) 14%, transparent)\"></div>\n\n<div data-id=\"tool-marker\" data-ft-clear=\"\" style=\"position: absolute; left: 48px; top: 40px; z-index: 5; display: flex; align-items: center; gap: 14px; font-family: var(--font-sub); font-size: 16px; line-height: 1; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap\"><span style=\"display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 17px; background: var(--theme-a3, #C9C27F); color: var(--slide-fg); font-weight: 600\">Tool 1</span><span style=\"color: var(--slide-label); font-weight: 600\">Collect weak signals</span></div></div>",
+      "html": "<div class=\"ft-slide\" data-default-title-size=\"44\" data-default-body-size=\"24\" style=\"width: 1280px; height: 720px; overflow: hidden; box-sizing: border-box; color: var(--slide-fg); font-family: var(--font-body); padding: 40px; display: grid; grid-template-columns: minmax(0, 1fr) 600px; column-gap: 48px; padding-top: 16px; padding-right: 16px; padding-bottom: 16px; padding-left: 16px; position: relative; background: transparent\">\n<div style=\"display: flex; flex-direction: column; justify-content: space-between; padding: 24px 0 24px 32px; padding-left: 40px; padding-right: 64px\">\n\n<span aria-hidden=\"true\" style=\"display: block; flex: none; height: 34px\"></span><div style=\"display: flex; flex-direction: column; gap: 32px\">\n<div data-dc-group=\"\" style=\"box-sizing: border-box; display: flex; flex-direction: column; gap: 32px; justify-content: normal; align-items: normal\"><div data-dc-group=\"\" style=\"box-sizing: border-box; display: flex; flex-direction: column; gap: 12px; justify-content: normal; align-items: normal\"><h2 data-id=\"ws-conclude-title\" data-slot=\"title\" style=\"margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 44px); font-weight: 400; line-height: 1.15; letter-spacing: 0; width: 436px; color: var(--title-color, var(--slide-fg))\">What can we conclude?</h2><div style=\"display: flex; flex-direction: column; margin-top: 8px; width: 100%\"><div style=\"display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: start; column-gap: 16px; padding: 10px 0; width: 100%; height: 100%\"><span style=\"font-family: var(--font-body); font-size: 16px; line-height: 1; color: var(--slide-fg); width: 34px; height: 34px; box-sizing: border-box; background: color-mix(in srgb, var(--theme-a3, #C9C27F) 60%, var(--slide-bg)); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center\">1</span><span data-slot=\"body-item\" data-item-index=\"0\" style=\"font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 24px); line-height: 1.2; letter-spacing: 0; color: var(--slide-body, var(--slide-fg)); padding-top: 0px; width: 100%\">We’ve been sleeping on non-LLM intelligence: decision models, classifiers and embeddings</span></div><div class=\"fragment rise\" data-fragment-index=\"0\" style=\"display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: start; column-gap: 16px; padding: 10px 0; width: 100%; height: 100%\"><span style=\"font-family: var(--font-body); font-size: 16px; line-height: 1; color: var(--slide-fg); width: 34px; height: 34px; box-sizing: border-box; background: color-mix(in srgb, var(--theme-a3, #C9C27F) 60%, var(--slide-bg)); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center\">2</span><span data-slot=\"body-item\" data-item-index=\"1\" style=\"font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 24px); line-height: 1.2; letter-spacing: 0; color: var(--slide-body, var(--slide-fg)); padding-top: 0px; width: 100%\">Models orders of magnitude faster and cheaper than frontier models unlock completely different use cases</span></div><div class=\"fragment rise\" data-fragment-index=\"1\" style=\"display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: start; column-gap: 16px; padding: 10px 0; width: 100%; height: 100%\"><span style=\"font-family: var(--font-body); font-size: 16px; line-height: 1; color: var(--slide-fg); width: 34px; height: 34px; box-sizing: border-box; background: color-mix(in srgb, var(--theme-a3, #C9C27F) 60%, var(--slide-bg)); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center\">3</span><span data-slot=\"body-item\" data-item-index=\"2\" style=\"font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 24px); line-height: 1.2; letter-spacing: 0; color: var(--slide-body, var(--slide-fg)); padding-top: 0px; width: 100%\">Rise in local, always-on intelligence</span></div><div class=\"fragment rise\" data-fragment-index=\"2\" style=\"display: grid; grid-template-columns: 34px minmax(0, 1fr); align-items: start; column-gap: 16px; padding: 10px 0; width: 100%; height: 100%\"><span style=\"font-family: var(--font-body); font-size: 16px; line-height: 1; color: var(--slide-fg); width: 34px; height: 34px; box-sizing: border-box; background: color-mix(in srgb, var(--theme-a3, #C9C27F) 60%, var(--slide-bg)); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center\">4</span><span data-slot=\"body-item\" data-item-index=\"3\" style=\"font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 24px); line-height: 1.2; letter-spacing: 0; color: var(--slide-body, var(--slide-fg)); padding-top: 0px; width: 100%\">Verbose agent outputs and overwhelm still very unsolved</span></div></div></div><div data-dc-group=\"\" style=\"box-sizing: border-box; display: flex; flex-direction: column; gap: 8px; justify-content: normal; align-items: normal\"></div>\n</div>\n\n\n</div>\n<span></span>\n</div><div data-dc-group=\"\" style=\"box-sizing: border-box; padding-top: 24px; padding-right: 24px; padding-bottom: 24px; padding-left: 24px; display: flex; flex-direction: column; gap: 12px; align-items: center; justify-content: center; width: 599px; position: relative\"><img data-id=\"ws-img-1\" src=\"assets/reused/signal-flo-100ms.webp\" alt=\"Post by Flo Crivello on X, 9 October 2026: a global keyboard shortcut that summarises what's on screen in 100ms using a Cerebras model\" style=\"position: absolute; left: -59px; top: 8px; width: 320px; height: 277px; border-radius: 12px; box-shadow: 0px 5px 20px 0px color-mix(in srgb, var(--slide-fg) 14%, transparent)\"><img data-id=\"ws-img-2\" src=\"assets/reused/signal-digup-gemma.webp\" alt=\"CleanShot 2026-10-14 at 15.21.08@2x\" width=\"1194\" height=\"1438\" style=\"position: absolute; left: 272px; top: 42px; width: 320px; height: 385px; border-radius: 12px; box-shadow: 0px 5px 20px 0px color-mix(in srgb, var(--slide-fg) 14%, transparent)\"><img data-id=\"ws-img-3\" src=\"assets/reused/signal-intelligence-cost.webp\" alt=\"CleanShot 2026-10-14 at 16.09.32@2x\" width=\"2878\" height=\"1642\" style=\"position: absolute; left: 272px; top: 438px; width: 320px; height: 183px; border-radius: 12px; box-shadow: 0px 5px 20px 0px color-mix(in srgb, var(--slide-fg) 14%, transparent)\"><img data-id=\"ws-img-4\" src=\"assets/reused/signal-jev-typesafe.webp\" alt=\"CleanShot 2026-10-14 at 16.11.21@2x\" width=\"2118\" height=\"832\" style=\"position: absolute; left: -59px; top: 554px; width: 320px; height: 126px; border-radius: 12px; box-shadow: 0px 5px 20px 0px color-mix(in srgb, var(--slide-fg) 14%, transparent)\"><img data-id=\"ws-img-5\" src=\"assets/reused/signal-ms-decision-1.webp\" alt=\"CleanShot 2026-10-14 at 16.10.04@2x\" width=\"1930\" height=\"1488\" style=\"position: absolute; left: -59px; top: 296px; width: 320px; height: 247px; border-radius: 12px; box-shadow: 0px 5px 20px 0px color-mix(in srgb, var(--slide-fg) 14%, transparent)\"></div>\n\n<div data-id=\"tool-marker\" data-ft-clear=\"\" style=\"position: absolute; left: 48px; top: 40px; z-index: 5; display: flex; align-items: center; gap: 14px; font-family: var(--font-sub); font-size: 16px; line-height: 1; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap\"><span style=\"display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 17px; background: var(--theme-a3, #C9C27F); color: var(--slide-fg); font-weight: 600\">Tool 1</span><span style=\"color: var(--slide-label); font-weight: 600\">Collect weak signals</span></div></div>",
       "notes": "First, we have all been sleeping on non-language-model intelligence. Decision models and classifiers and embeddings have been around for a long time, but they’ve actually been poorly leveraged, because everyone became obsessed with huge frontier language models. These models are orders of magnitude faster and cheaper than frontier models, which unlock completely different use cases. We’re seeing this rise in local, always-on intelligence. And then we’re seeing that verbose agent outputs and overwhelm are still a very unsolved problem.",
       "animate": "weak-signals-2",
       "body": "1. We’ve been sleeping on non-LLM intelligence: decision models, classifiers and embeddings\n2. Models orders of magnitude faster and cheaper than frontier models unlock completely different use cases\n3. Rise in local, always-on intelligence\n4. Verbose agent outputs and overwhelm still very unsolved"
@@ -413,30 +514,74 @@
       "sub": "Make them concrete, falsifiable, and open to challenge",
       "body": "1. **Write it down concretely** — Vague vibes aren’t theories. Make a specific claim that could be proven wrong.\n2. **Share it and defend it** — Put it on the table with your team and actively invite pushback.\n3. **Back it up with evidence** — Ground your claim in real data, costs, benchmarks, and signals — and update when reality changes.",
       "notes": "Write down your theories: write it down concretely, share it and defend it, back it up with evidence. I think this is important. This is core to theory building.\n\nWriting theories clearly, and using writing as a tool for thinking, is underestimated and important. If you’re going to make theories about the future, state them clearly in your own words and back them up with evidence and data.",
-      "html": "<div class=\"ft-slide\" data-default-title-size=\"60\" data-default-sub-size=\"24\" data-default-body-size=\"20\" style=\"width: 1280px; height: 720px; box-sizing: border-box; color: var(--slide-fg); font-family: var(--font-body); padding: 98px 56px 56px; display: flex; flex-direction: column; justify-content: center; gap: 56px; position: relative; background: transparent\"><div style=\"display: flex; flex-direction: column; gap: 16px\"><h2 data-slot=\"title\" style=\"margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 60px); font-weight: 400; line-height: 1.15; letter-spacing: 0; color: var(--title-color, var(--slide-fg))\"></h2><p data-slot=\"sub\" style=\"margin: 0; font-family: var(--sub-font, var(--font-sub)); font-size: var(--sub-size, 24px); line-height: 1.3; letter-spacing: -0.01em; color: var(--sub-color, color-mix(in srgb, var(--slide-fg) 78%, var(--slide-bg)))\"></p></div><div style=\"display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px\"><div data-ft-clear=\"\" style=\"border-radius: 12px; background: var(--diag-card); box-shadow: 0px 4px 15px 0px color-mix(in srgb, var(--slide-fg) 10%, transparent); padding: 20px 24px; border-style: solid; border-width: 1px; border-color: #1414131B\"><div data-slot=\"body-item\" data-item-index=\"0\" style=\"font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 20px); line-height: 1.3; color: var(--slide-body, var(--slide-fg))\"></div></div><div data-ft-clear=\"\" style=\"border-radius: 12px; background: var(--diag-card); box-shadow: 0px 4px 15px 0px color-mix(in srgb, var(--slide-fg) 10%, transparent); padding: 20px 24px; border-style: solid; border-width: 1px; border-color: #1414131B\"><div data-slot=\"body-item\" data-item-index=\"1\" style=\"font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 20px); line-height: 1.3; color: var(--slide-body, var(--slide-fg))\"></div></div><div data-ft-clear=\"\" style=\"border-radius: 12px; background: var(--diag-card); box-shadow: 0px 4px 15px 0px color-mix(in srgb, var(--slide-fg) 10%, transparent); padding: 20px 24px; border-style: solid; border-width: 1px; border-color: #1414131B\"><div data-slot=\"body-item\" data-item-index=\"2\" style=\"font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 20px); line-height: 1.3; color: var(--slide-body, var(--slide-fg))\"></div></div></div><div data-id=\"tool-marker\" data-ft-clear=\"\" style=\"position: absolute; left: 48px; top: 40px; z-index: 5; display: flex; align-items: center; gap: 14px; font-family: var(--font-sub); font-size: 16px; line-height: 1; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap\"><span style=\"display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 17px; background: var(--theme-a3, #C9C27F); color: var(--slide-fg); font-weight: 600\">Tool 2</span><span style=\"color: var(--slide-label); font-weight: 600\">Write down your theories</span></div></div>"
+      "html": "<div class=\"ft-slide\" data-default-title-size=\"60\" data-default-sub-size=\"24\" data-default-body-size=\"19\" style=\"width: 1280px; height: 720px; box-sizing: border-box; color: var(--slide-fg); font-family: var(--font-body); padding: 98px 56px 56px; display: flex; flex-direction: column; justify-content: center; gap: 56px; position: relative; background: transparent\"><div style=\"display: flex; flex-direction: column; gap: 16px\"><h2 data-slot=\"title\" style=\"margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 60px); font-weight: 400; line-height: 1.15; letter-spacing: 0; color: var(--title-color, var(--slide-fg))\"></h2><p data-slot=\"sub\" style=\"margin: 0; font-family: var(--sub-font, var(--font-sub)); font-size: var(--sub-size, 24px); line-height: 1.3; letter-spacing: -0.01em; color: var(--sub-color, color-mix(in srgb, var(--slide-fg) 78%, var(--slide-bg)))\"></p></div><div style=\"display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 48px; align-items: start\"><div style=\"display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 16px; row-gap: 10px; align-content: start; align-items: start\"><span aria-hidden=\"true\" style=\"grid-column: 1; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-top: 2px; border-radius: 50%; background: color-mix(in srgb, var(--theme-a3, #C9C27F) 62%, var(--theme-paper, #F2ECE0)); color: color-mix(in srgb, var(--slide-fg) 88%, var(--theme-a3, #C9C27F)); font-family: var(--font-body); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; line-height: 1\">01</span><span data-slot=\"body-item-title\" data-item-index=\"0\" style=\"grid-column: 2; grid-row: 1; display: block; font-family: var(--font-heading); font-size: calc(var(--body-size, 19px) * 1.84); font-weight: var(--heading-weight, 400); font-variation-settings: var(--heading-axes); line-height: 1.12; letter-spacing: var(--heading-tracking, -0.015em); text-wrap: balance; color: var(--slide-fg)\"></span><p data-slot=\"body-item-desc\" data-item-index=\"0\" style=\"grid-column: 2; grid-row: 2; margin: 0; font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 19px); line-height: 1.44; color: var(--slide-body, var(--slide-fg))\"></p></div><div style=\"display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 16px; row-gap: 10px; align-content: start; align-items: start\"><span aria-hidden=\"true\" style=\"grid-column: 1; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-top: 2px; border-radius: 50%; background: color-mix(in srgb, var(--theme-a3, #C9C27F) 62%, var(--theme-paper, #F2ECE0)); color: color-mix(in srgb, var(--slide-fg) 88%, var(--theme-a3, #C9C27F)); font-family: var(--font-body); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; line-height: 1\">02</span><span data-slot=\"body-item-title\" data-item-index=\"1\" style=\"grid-column: 2; grid-row: 1; display: block; font-family: var(--font-heading); font-size: calc(var(--body-size, 19px) * 1.84); font-weight: var(--heading-weight, 400); font-variation-settings: var(--heading-axes); line-height: 1.12; letter-spacing: var(--heading-tracking, -0.015em); text-wrap: balance; color: var(--slide-fg)\"></span><p data-slot=\"body-item-desc\" data-item-index=\"1\" style=\"grid-column: 2; grid-row: 2; margin: 0; font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 19px); line-height: 1.44; color: var(--slide-body, var(--slide-fg))\"></p></div><div style=\"display: grid; grid-template-columns: 34px minmax(0, 1fr); column-gap: 16px; row-gap: 10px; align-content: start; align-items: start\"><span aria-hidden=\"true\" style=\"grid-column: 1; grid-row: 1; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; margin-top: 2px; border-radius: 50%; background: color-mix(in srgb, var(--theme-a3, #C9C27F) 62%, var(--theme-paper, #F2ECE0)); color: color-mix(in srgb, var(--slide-fg) 88%, var(--theme-a3, #C9C27F)); font-family: var(--font-body); font-size: 13.5px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.02em; line-height: 1\">03</span><span data-slot=\"body-item-title\" data-item-index=\"2\" style=\"grid-column: 2; grid-row: 1; display: block; font-family: var(--font-heading); font-size: calc(var(--body-size, 19px) * 1.84); font-weight: var(--heading-weight, 400); font-variation-settings: var(--heading-axes); line-height: 1.12; letter-spacing: var(--heading-tracking, -0.015em); text-wrap: balance; color: var(--slide-fg)\"></span><p data-slot=\"body-item-desc\" data-item-index=\"2\" style=\"grid-column: 2; grid-row: 2; margin: 0; font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 19px); line-height: 1.44; color: var(--slide-body, var(--slide-fg))\"></p></div></div><div data-id=\"tool-marker\" data-ft-clear=\"\" style=\"position: absolute; left: 48px; top: 40px; z-index: 5; display: flex; align-items: center; gap: 14px; font-family: var(--font-sub); font-size: 16px; line-height: 1; letter-spacing: 0.1em; text-transform: uppercase; white-space: nowrap\"><span style=\"display: inline-flex; align-items: center; height: 34px; padding: 0 16px; border-radius: 17px; background: var(--theme-a3, #C9C27F); color: var(--slide-fg); font-weight: 600\">Tool 2</span><span style=\"color: var(--slide-label); font-weight: 600\">Write down your theories</span></div></div>"
     },
     {
       "id": "essays-talks",
       "kind": "visual",
-      "layout": "media-bleed",
-      "title": "Essays and talks",
-      "media": "Four of my essays and talks: The Dark Forest and Generative AI; Home-Cooked Software and Barefoot Developers; Planning with Agents; One Developer, Two Dozen Agents, Zero Alignment",
-      "html": "<div class=\"ft-slide\" data-default-title-size=\"56\" style=\"width: 1280px; height: 720px; box-sizing: border-box; position: relative; color: var(--slide-fg); font-family: var(--font-body); background: transparent\">\n<div style=\"position: absolute; left: 88px; top: 0; bottom: 0; width: 360px; display: flex; align-items: center; z-index: 1\"><h2 data-id=\"et-title\" data-slot=\"title\" style=\"margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 56px); font-weight: 400; line-height: 1.1; color: var(--title-color, var(--slide-fg))\">Essays and talks</h2></div>\n<div style=\"position: absolute; right: 88px; top: 0; bottom: 0; width: 700px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 36px; row-gap: 36px; align-content: center\"><figure data-id=\"et-item-0\" style=\"margin: 0; display: flex; flex-direction: column; gap: 16px; min-width: 0\"><img src=\"assets/fleet-writing/dark-forest-essay.webp\" alt=\"Illustration from the essay: a tree growing out of a box among Twitter birds and the OpenAI logo\" style=\"display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0; object-fit: contain; background: #fff; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow)\"><figcaption style=\"margin: 0; font-family: var(--font-body); font-size: 22px; line-height: 1.3; color: var(--slide-fg); text-wrap: balance\">The dark forest and generative AI</figcaption></figure><figure data-id=\"et-item-1\" style=\"margin: 0; display: flex; flex-direction: column; gap: 16px; min-width: 0\"><img src=\"assets/fleet-writing/home-cooked-talk.webp\" alt=\"Title slide of the talk Home-cooked Software and Barefoot Developers, Local-First Conference, Berlin, May 2024\" style=\"display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0; object-fit: cover; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow)\"><figcaption style=\"margin: 0; font-family: var(--font-body); font-size: 22px; line-height: 1.3; color: var(--slide-fg); text-wrap: balance\">Home-cooked software and barefoot developers</figcaption></figure><figure data-id=\"et-item-2\" style=\"margin: 0; display: flex; flex-direction: column; gap: 16px; min-width: 0\"><img src=\"assets/fleet-writing/planning-with-agents-talk.webp\" alt=\"Title slide of the talk Collaborative Planning with Agents: Divided Worlds, Boundary Objects, and Thicker Interfaces\" style=\"display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0; object-fit: cover; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow)\"><figcaption style=\"margin: 0; font-family: var(--font-body); font-size: 22px; line-height: 1.3; color: var(--slide-fg); text-wrap: balance\">Planning with agents</figcaption></figure><figure data-id=\"et-item-3\" style=\"margin: 0; display: flex; flex-direction: column; gap: 16px; min-width: 0\"><img src=\"assets/fleet-writing/zero-alignment-talk.webp\" alt=\"Title slide of the talk One Developer, Two Dozen Agents, Zero Alignment, AI Engineer Conference, London, April 2026\" style=\"display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; margin: 0; object-fit: cover; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow)\"><figcaption style=\"margin: 0; font-family: var(--font-body); font-size: 22px; line-height: 1.3; color: var(--slide-fg); text-wrap: balance\">One developer, two dozen agents, zero alignment</figcaption></figure></div>\n</div>",
-      "notes": "The way that I choose to write them down is often sharing them as conference talks or essays. Times where I’ve written down my theories and it’s made a big impact: home-cooked software and barefoot developers, and the dark forest and generative AI. I think writing is the best way to clarify what you actually think.\n\nWriting essays or giving talks is a great way to do this."
+      "layout": "split-right",
+      "title": "Home-Cooked Software",
+      "sub": "Talk, 2024",
+      "media": "Home-Cooked Software and Barefoot Developers on maggieappleton.com",
+      "mediaSrc": "assets/essays-talks/home-cooked-software-site-2x.jpg",
+      "mediaType": "image",
+      "style": {
+        "mediaStyle": "framed",
+        "mediaEdge": "bleed",
+        "splitRatio": 40,
+        "titleSize": 44
+      },
+      "notes": "The way that I choose to write them down is often sharing them as conference talks or essays. Times where I’ve written down my theories and it’s made a big impact: home-cooked software and barefoot developers, and the dark forest and generative AI. I think writing is the best way to clarify what you actually think.\n\nWriting essays or giving talks is a great way to do this.\n\nDRAFT: “The emerging golden age of home-cooked software, barefoot developers, and why the local-first community should help build it”"
+    },
+    {
+      "id": "essays-talks-planning",
+      "kind": "visual",
+      "layout": "split-right",
+      "title": "Planning with Agents",
+      "sub": "Talk, 2026",
+      "media": "Planning with Agents: Divided Worlds, Boundary Objects, and Thicker Interfaces on maggieappleton.com",
+      "mediaSrc": "assets/essays-talks/planning-agents-site-2x.jpg",
+      "mediaType": "image",
+      "style": {
+        "mediaStyle": "framed",
+        "mediaEdge": "bleed",
+        "splitRatio": 40,
+        "titleSize": 44
+      },
+      "notes": "DRAFT: “Why we need richer, thicker interfaces and better boundary objects for collaborative planning with agents”"
+    },
+    {
+      "id": "essays-talks-gastown",
+      "kind": "visual",
+      "layout": "split-right",
+      "title": "Gas Town",
+      "sub": "Essay, 2026",
+      "media": "Gas Town’s Agent Patterns, Design Bottlenecks, and Vibecoding at Scale on maggieappleton.com",
+      "mediaSrc": "assets/essays-talks/gastown-site-2x.jpg",
+      "mediaType": "image",
+      "style": {
+        "mediaStyle": "framed",
+        "mediaEdge": "bleed",
+        "splitRatio": 40,
+        "titleSize": 44
+      },
+      "notes": "DRAFT: “On agent orchestration patterns, why design and critical thinking are the new bottlenecks, and whether we should let go of looking at code”"
     },
     {
       "id": "aber",
       "kind": "demo",
-      "layout": "stack",
+      "layout": "media-bleed",
       "title": "Aber",
       "media": "Aber: themes and their signals beside an open theory, with its confidence, when it happens, and what would change my mind",
       "mediaSrc": "assets/fleet-writing/aber-theory.webp",
       "mediaType": "image",
       "style": {
         "titleSize": 44,
-        "mediaStyle": "framed"
+        "mediaStyle": "framed",
+        "mediaPad": 14
       },
-      "notes": "Aber is my tool for keeping track of theories.\n\n[NEEDS MAGGIE] The walkthrough."
+      "notes": "Aber is my tool for keeping track of theories.\n\n[NEEDS MAGGIE] The walkthrough.",
+      "background": "ink"
     },
     {
       "id": "s-q5zwwm",
@@ -568,24 +713,24 @@
     {
       "kind": "visual",
       "title": "Today’s AI products sell us complex problem solving, but show us toy problems",
-      "media": "Three whole App Store screenshots (ChatGPT, Gemini, Claude) showing toy requests, building in one at a time",
-      "notes": "If you look at how current AI companies are marketing their tools and frontier models, it’s what I would call toy problems. It’s not just the demos. They’re optimizing these tools for toy problems: low-stakes, simple stuff, like “help me figure out what to make for dinner”, or “help me figure out what to see in Seattle”. These are not difficult problems.\n\n(The screenshots show sleep tips, Seattle sights and a flashcard game; match your examples to them, or not.)\n\nSources (App Store screenshots, retrieved 1 Dec 2026): ChatGPT https://apps.apple.com/us/app/chatgpt/id6448311069 ; Gemini https://apps.apple.com/us/app/google-gemini/id6477489729 ; Claude https://apps.apple.com/us/app/claude-by-anthropic/id6473753684",
+      "media": "Carousel of three official desktop screenshots, one per step: ChatGPT, Gemini, Claude",
+      "notes": "If you look at how current AI companies are marketing their tools and frontier models, it’s what I would call toy problems. It’s not just the demos. They’re optimizing these tools for toy problems: low-stakes, simple stuff, like “help me figure out what to make for dinner”, or “help me figure out what to see in Seattle”. These are not difficult problems.\n\n(The screenshots show dinner from what’s in the fridge, a three-day trip to Rome, and a space-junk tracker app.)\n\nSources (official marketing, retrieved 1 Dec 2026):\n- ChatGPT: chatgpt.com in desktop Chrome, from the ChatGPT overview page https://openai.com/chatgpt/overview/ (image https://images.ctfassets.net/8su2tbn87fck/1HKIsAZ11GjpEEyopYfLIW/094b52522ff5edf1b2b7d1b0200fd1be/Chat.png)\n- Gemini: frame at 0:10 of the video in Google’s Gemini 3 app post, November 2025, https://blog.google/products/gemini/gemini-3-gemini-app/ (video https://storage.googleapis.com/gweb-uniblog-publish-prod/original_videos/Visual_Layout_Blog_1920x1080_1.mp4)\n- Claude: frame at 0:06 of “Turn artifacts into Mac and Windows apps” https://www.youtube.com/watch?v=vBDP--QD_Og , from https://claude.com/resources/articles/install-as-app (24 Nov 2026)",
       "id": "slide-3-1",
       "layout": "media-bleed",
-      "html": "<div class=\"ft-slide\" data-default-title-size=\"44\" data-default-sub-size=\"24\" data-default-body-size=\"22\" style=\"width: 1280px; height: 720px; box-sizing: border-box; position: relative; color: var(--slide-fg); font-family: var(--font-body); background: transparent\">\n<h2 data-id=\"toy-title\" data-slot=\"title\" style=\"position: absolute; left: 88px; top: 56px; width: 1080px; z-index: 1; margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 44px); font-weight: 400; line-height: 1.1; color: var(--title-color, var(--slide-fg))\">Today’s AI products sell us complex problem solving, but show us toy problems</h2>\n<div style=\"position: absolute; left: 0; right: 0; top: 182px; display: flex; justify-content: center; gap: 28px\">\n<figure style=\"margin: 0; width: 320px; display: flex; flex-direction: column; align-items: center; gap: 12px\"><img src=\"assets/fleet-theory1/chatgpt-app-store-health-questions.webp\" alt=\"ChatGPT’s App Store screenshot, “Navigate your health questions”: a phone answering “Give me a few simple steps to improve my sleep” with a sleep reset list\" style=\"display: block; height: 430px; width: auto; max-width: none; max-height: none; margin: 0; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow)\"><figcaption style=\"margin: 0; font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 22px); line-height: 1.3; color: var(--slide-body, var(--slide-fg)); text-align: center\"><strong style=\"font-weight: 600; color: var(--slide-fg)\">ChatGPT</strong> Simple steps to improve my sleep.</figcaption></figure>\n<figure class=\"fragment\" style=\"margin: 0; width: 320px; display: flex; flex-direction: column; align-items: center; gap: 12px\"><img src=\"assets/fleet-theory1/gemini-app-store-google-apps.webp\" alt=\"Gemini’s App Store screenshot, “Connect your favorite Google apps”: a phone asked “Show me Seattle’s must-see sights that are toddler-friendly” above a map\" style=\"display: block; height: 430px; width: auto; max-width: none; max-height: none; margin: 0; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow)\"><figcaption style=\"margin: 0; font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 22px); line-height: 1.3; color: var(--slide-body, var(--slide-fg)); text-align: center\"><strong style=\"font-weight: 600; color: var(--slide-fg)\">Gemini</strong> Seattle’s toddler-friendly sights.</figcaption></figure>\n<figure class=\"fragment\" style=\"margin: 0; width: 320px; display: flex; flex-direction: column; align-items: center; gap: 12px\"><img src=\"assets/fleet-theory1/claude-app-store-build-apps.webp\" alt=\"Claude’s App Store screenshot, “Build your own app solutions”: a Psych flashcards app built from “Create a flashcard game to help my daughter study for her Psych 101 final”\" style=\"display: block; height: 430px; width: auto; max-width: none; max-height: none; margin: 0; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow)\"><figcaption style=\"margin: 0; font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 22px); line-height: 1.3; color: var(--slide-body, var(--slide-fg)); text-align: center\"><strong style=\"font-weight: 600; color: var(--slide-fg)\">Claude</strong> A flashcard game for my daughter’s Psych 101 final.</figcaption></figure>\n</div>\n</div>"
+      "html": "<div class=\"ft-slide\" data-default-title-size=\"44\" data-default-sub-size=\"24\" data-default-body-size=\"22\" style=\"width: 1280px; height: 720px; box-sizing: border-box; position: relative; color: var(--slide-fg); font-family: var(--font-body); background: transparent\">\n<h2 data-id=\"toy-title\" data-slot=\"title\" style=\"position: absolute; left: 88px; top: 56px; width: 1080px; z-index: 1; margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 44px); font-weight: 400; line-height: 1.1; text-wrap: balance; color: var(--title-color, var(--slide-fg))\">Today’s AI products sell us complex problem solving, but show us toy problems</h2>\n<div class=\"carousel\"><div class=\"carousel-track\">\n<figure class=\"carousel-item\" style=\"--n: 0; margin: 0\"><img src=\"assets/toy-problems/chatgpt-desktop-fridge-dinner.jpg\" alt=\"ChatGPT on the web, asked “Can you help me figure out dinner tonight? i don’t want to go to the grocery story so only want to use what’s in my fridge”, suggesting a garlic lime chicken stir-fry\" style=\"object-position: top\"><figcaption class=\"carousel-caption\"><strong>ChatGPT</strong> Help me figure out dinner tonight from what’s in my fridge.</figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 1; margin: 0\"><img src=\"assets/toy-problems/gemini-desktop-rome-trip.jpg\" alt=\"The Gemini web app, asked “Help me plan a 3 day trip to Rome for next summer”, answering with “Your 3-Day Roman Adventure in Summer”, photos and an itinerary\" style=\"object-position: top\"><figcaption class=\"carousel-caption\"><strong>Gemini</strong> Help me plan a 3 day trip to Rome for next summer.</figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 2; margin: 0\"><img src=\"assets/toy-problems/claude-desktop-space-junk-tracker.jpg\" alt=\"The Claude Mac app, asked “Build me an app that tracks every piece of space junk in orbit”, with the Debris space tracker app it built open beside the chat\" style=\"object-position: top\"><figcaption class=\"carousel-caption\"><strong>Claude</strong> Build me an app that tracks every piece of space junk in orbit.</figcaption></figure>\n</div><div class=\"carousel-steps\"><span class=\"fragment\"></span><span class=\"fragment\"></span></div></div>\n</div>"
     },
     {
       "id": "toy-claims",
       "kind": "visual",
       "layout": "media-bleed",
-      "title": "Stated ambitions vs. reality",
-      "media": "Four sourced quotes from AI lab leaders (left) beside three agent launch demos that put things in shopping carts (right, appears on click)",
-      "notes": "On one hand, the leaders of AI frontier labs are promising us that AI is going to cure cancer and solve climate change. And on the other hand, all we’re being shown is “make me a flashcard game”. There’s a cognitive dissonance between our stated ambitions and the reality of what we’re driving people towards using models for.\n\nSources:\n- Demis Hassabis, CBS 60 Minutes, first aired 20 April 2025. “I think one day maybe we can cure all disease with the help of AI.” Asked “The end of disease?”, he answered: “I think that's within reach. Maybe within the next decade or so, I don't see why not.” https://www.cbsnews.com/news/artificial-intelligence-google-deepmind-ceo-demis-hassabis-60-minutes-transcript/\n- Dario Amodei, “Machines of Loving Grace”, October 2024. “Elimination of most cancer.” is one item in his list of what powerful AI might achieve in biology within 5–10 years. https://www.darioamodei.com/essay/machines-of-loving-grace\n- Sam Altman, “Abundant Intelligence”, 23 September 2025. https://blog.samaltman.com/abundant-intelligence\n- Sam Altman, “The Intelligence Age”, 23 September 2024. Full sentence: “Although it will happen incrementally, astounding triumphs – fixing the climate, establishing a space colony, and the discovery of all of physics – will eventually become commonplace.” https://ia.samaltman.com/\n- Operator (OpenAI, 23 January 2025): frame at 3:26 of “OpenAI Operator Research Preview”, the video on the launch page, cropped to the browser. The user asked it to find a linguine with clams recipe on Allrecipes and add the ingredients to an Instacart cart; at 3:46 Operator reports it has, for a total of $47.08. Video: https://player.vimeo.com/video/1049531514 The page says Operator can handle tasks “such as filling out forms, ordering groceries, and even creating memes.” https://openai.com/index/introducing-operator/\n- Project Mariner (Google DeepMind, December 2024): frame from Google DeepMind’s official demo video (already in assets/research), cropped to the browser; the prompt was “Find the most famous post-impressionist. Find a colorful painting of theirs on Google Arts and Culture, then add some colorful paints to my Etsy cart.” https://www.youtube.com/watch?v=_uBg6syzXhk ; launch post https://blog.google/technology/google-deepmind/google-gemini-ai-update-december-2024/ . The Safeway grocery cart was a private demo to TechCrunch, with no official image: https://techcrunch.com/2024/12/11/google-unveils-project-mariner-ai-agents-to-use-the-web-for-you/\n- Comet (Perplexity): screenshot from “Comet Assistant puts you in control”, 14 November 2025, https://www.perplexity.ai/en-GB/hub/blog/comet-assistant-puts-you-in-control . The launch post (9 July 2025) says “Ask Comet to buy something you forgot.” https://www.perplexity.ai/hub/blog/introducing-comet",
-      "html": "<div class=\"ft-slide\" data-default-title-size=\"56\" data-default-sub-size=\"24\" data-default-body-size=\"22\" style=\"width: 1280px; height: 720px; box-sizing: border-box; position: relative; color: var(--slide-fg); font-family: var(--font-body); background: transparent\">\n<div style=\"position: absolute; left: 88px; top: 56px; display: flex; flex-direction: column; gap: 8px; z-index: 1\"><h2 data-slot=\"title\" style=\"margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 56px); font-weight: 400; line-height: 1.1; color: var(--title-color, var(--slide-fg))\">Stated ambitions vs. reality</h2></div>\n<div style=\"position: absolute; left: 88px; top: 184px; width: 472px; display: flex; flex-direction: column; gap: 24px\"><div><p style=\"margin: 0; font-size: 24px; line-height: 1.3; font-weight: 600; color: var(--slide-fg)\">“I think one day maybe we can cure all disease with the help of AI.”</p><p style=\"margin: 0; font-size: 24px; line-height: 1.3; color: var(--slide-label)\">Demis Hassabis, Google DeepMind, 2025</p></div><div><p style=\"margin: 0; font-size: 24px; line-height: 1.3; font-weight: 600; color: var(--slide-fg)\">“Elimination of most cancer.”</p><p style=\"margin: 0; font-size: 24px; line-height: 1.3; color: var(--slide-label)\">Dario Amodei, Anthropic, 2024</p></div><div><p style=\"margin: 0; font-size: 24px; line-height: 1.3; font-weight: 600; color: var(--slide-fg)\">“Maybe with 10 gigawatts of compute, AI can figure out how to cure cancer.”</p><p style=\"margin: 0; font-size: 24px; line-height: 1.3; color: var(--slide-label)\">Sam Altman, OpenAI, 2025</p></div><div><p style=\"margin: 0; font-size: 24px; line-height: 1.3; font-weight: 600; color: var(--slide-fg)\">“astounding triumphs – fixing the climate, establishing a space colony, and the discovery of all of physics”</p><p style=\"margin: 0; font-size: 24px; line-height: 1.3; color: var(--slide-label)\">Sam Altman, OpenAI, 2024</p></div></div>\n<div class=\"fragment\" style=\"position: absolute; left: 616px; top: 184px; width: 576px; display: flex; flex-direction: column; gap: 24px\"><figure style=\"margin: 0; display: flex; align-items: center; gap: 24px\"><img src=\"assets/fleet-research/openai-operator-instacart-linguine-cart.jpg\" alt=\"Operator in Instacart’s Gus’s Community Market storefront, searching for white onion while it fills a cart with ingredients for linguine with clams\" style=\"flex: none; display: block; width: 256px; height: 144px; margin: 0; object-fit: cover; object-position: left top; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow)\"><figcaption style=\"margin: 0; font-size: 24px; line-height: 1.3\"><strong style=\"display: block; font-weight: 600; color: var(--slide-fg)\">Operator</strong><span style=\"color: var(--slide-body, var(--slide-label))\">Linguine ingredients into an Instacart cart</span></figcaption></figure><figure style=\"margin: 0; display: flex; align-items: center; gap: 24px\"><img src=\"assets/fleet-research/google-project-mariner-etsy-paint-cart.jpg\" alt=\"Project Mariner on an Etsy watercolour paint listing, after the prompt to find a post-impressionist painting and add some colourful paints to an Etsy cart\" style=\"flex: none; display: block; width: 256px; height: 144px; margin: 0; object-fit: cover; object-position: left top; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow)\"><figcaption style=\"margin: 0; font-size: 24px; line-height: 1.3\"><strong style=\"display: block; font-weight: 600; color: var(--slide-fg)\">Project Mariner</strong><span style=\"color: var(--slide-body, var(--slide-label))\">Watercolour paints into an Etsy cart</span></figcaption></figure><figure style=\"margin: 0; display: flex; align-items: center; gap: 24px\"><img src=\"assets/research/perplexity-comet-logitech-shopping.png\" alt=\"Comet on Logitech’s MX Master 4 page, working on “Go to Logitech and add the MX Master mouse to my cart”\" style=\"flex: none; display: block; width: 256px; height: 144px; margin: 0; object-fit: cover; object-position: left top; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow)\"><figcaption style=\"margin: 0; font-size: 24px; line-height: 1.3\"><strong style=\"display: block; font-weight: 600; color: var(--slide-fg)\">Comet</strong><span style=\"color: var(--slide-body, var(--slide-label))\">A mouse into a Logitech cart</span></figcaption></figure></div>\n</div>"
+      "title": "Stated ambitions",
+      "media": "Carousel of three sourced quotes from AI lab leaders, one per step: Hassabis, Amodei, Altman",
+      "notes": "On one hand, the leaders of AI frontier labs are promising us that AI is going to cure cancer and solve climate change. And on the other hand, all we’re being shown is “make me a flashcard game”. There’s a cognitive dissonance between our stated ambitions and the reality of what we’re driving people towards using models for.\n\nSources:\n- Demis Hassabis, CBS 60 Minutes, first aired 20 April 2025. “I think one day maybe we can cure all disease with the help of AI.” Asked “The end of disease?”, he answered: “I think that's within reach. Maybe within the next decade or so, I don't see why not.” https://www.cbsnews.com/news/artificial-intelligence-google-deepmind-ceo-demis-hassabis-60-minutes-transcript/\n- Dario Amodei, “Machines of Loving Grace”, October 2024. “Elimination of most cancer.” is one item in his list of what powerful AI might achieve in biology within 5–10 years. https://www.darioamodei.com/essay/machines-of-loving-grace\n- Sam Altman, “The Intelligence Age”, 23 September 2024. Full sentence: “Although it will happen incrementally, astounding triumphs – fixing the climate, establishing a space colony, and the discovery of all of physics – will eventually become commonplace.” https://ia.samaltman.com/\n- Dropped from the slide: Sam Altman, “Abundant Intelligence”, 23 September 2025: “Maybe with 10 gigawatts of compute, AI can figure out how to cure cancer.” https://blog.samaltman.com/abundant-intelligence",
+      "html": "<div class=\"ft-slide\" data-default-title-size=\"44\" data-default-sub-size=\"24\" data-default-body-size=\"22\" style=\"width: 1280px; height: 720px; box-sizing: border-box; position: relative; color: var(--slide-fg); font-family: var(--font-body); background: transparent\">\n<h2 data-slot=\"title\" style=\"position: absolute; left: 88px; top: 56px; width: 1104px; z-index: 1; margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 44px); font-weight: 400; line-height: 1.1; text-wrap: balance; color: var(--title-color, var(--slide-fg))\">Stated ambitions</h2>\n<div class=\"carousel\"><div class=\"carousel-track\">\n<figure class=\"carousel-item\" style=\"--n: 0; margin: 0\"><blockquote class=\"carousel-panel carousel-quote\" style=\"margin: 0\"><p>“I think one day maybe we can cure all disease with the help of AI.”</p></blockquote><figcaption class=\"carousel-caption\"><strong>Demis Hassabis</strong> CEO, Google DeepMind, 2025</figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 1; margin: 0\"><blockquote class=\"carousel-panel carousel-quote\" style=\"margin: 0\"><p>“Elimination of most cancer.”</p></blockquote><figcaption class=\"carousel-caption\"><strong>Dario Amodei</strong> CEO, Anthropic, 2024</figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 2; margin: 0\"><blockquote class=\"carousel-panel carousel-quote\" style=\"margin: 0\"><p>“Astounding triumphs – fixing the climate, establishing a space colony, and the discovery of all of physics.”</p></blockquote><figcaption class=\"carousel-caption\"><strong>Sam Altman</strong> CEO, OpenAI, 2024</figcaption></figure>\n</div><div class=\"carousel-steps\"><span class=\"fragment\"></span><span class=\"fragment\"></span></div></div>\n</div>"
     },
     {
       "kind": "divider",
-      "title": "Theory 1: We need better interfaces for complex problem solving",
+      "title": "Theory 1: Complex, difficult decisions need thicker interfaces",
       "notes": "And this is why I think we need to focus on designing interfaces for complex problem solving. We need to figure out how to design interfaces that allow agents to take on big consequential work, with big knock-on effects.",
       "id": "slide-3-4",
       "layout": "center",
@@ -717,9 +862,9 @@
       "kind": "visual",
       "layout": "media-bleed",
       "title": "Power tools and interfaces for serious work",
-      "media": "Four examples in a 2×2 grid: Elicit, Deep Mirror, AlphaFold, and Jacob Collier in Logic Pro",
+      "media": "Carousel of four, one per step: Elicit, Deep Mirror, AlphaFold, Jacob Collier in Logic Pro (last three pending)",
       "notes": "I think we should look at interfaces for serious work. Power tools and interfaces for serious work. Maybe I’m biased in this because my previous roles were working on more AI for scientists.\n\nAlphaFold is a really good example of a specific interface. Jacob Collier working in Logic Pro is an extraordinary example of a tool for thought that expands what is possible for humans to think. Elicit and Deep Mirror are really good examples of: this interface enables people to do profoundly complex work. And there’s no way a chat interface is ever going to achieve that.",
-      "html": "<div class=\"ft-slide\" data-default-title-size=\"44\" data-default-sub-size=\"24\" data-default-body-size=\"22\" style=\"width: 1280px; height: 720px; box-sizing: border-box; position: relative; color: var(--slide-fg); font-family: var(--font-body); background: transparent\">\n<h2 data-slot=\"title\" style=\"position: absolute; left: 88px; top: 56px; width: 1104px; z-index: 1; margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 44px); font-weight: 400; line-height: 1.1; color: var(--title-color, var(--slide-fg))\">Power tools and interfaces for serious work</h2>\n<div style=\"position: absolute; left: 0; right: 0; top: 140px; display: grid; grid-template-columns: repeat(2, 384px); justify-content: center; column-gap: 40px; row-gap: 26px\">\n<figure style=\"margin: 0; width: 384px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px\"><img src=\"assets/next-theories/elicit-paper-table-2023.jpg\" alt=\"Elicit: a research question, the papers it found, and the data extracted into a table\" style=\"display: block; width: 384px; height: 216px; max-width: none; max-height: none; margin: 0; object-fit: cover; object-position: top left; border-radius: var(--frame-radius, 10px); box-shadow: var(--frame-shadow)\"><figcaption style=\"margin: 0; font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 22px); line-height: 1.3; color: var(--slide-body, var(--slide-fg)); text-align: left\"><strong style=\"font-weight: 600; color: var(--slide-fg)\">Elicit</strong></figcaption></figure>\n<figure class=\"fragment\" style=\"margin: 0; width: 384px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px\"><div class=\"media visual\" style=\"flex: none; width: 384px; height: 216px; margin: 0; padding: 20px 28px\"><span class=\"tag\">Visual</span><span>PLACEHOLDER: Deep Mirror interface screenshot</span></div><figcaption style=\"margin: 0; font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 22px); line-height: 1.3; color: var(--slide-body, var(--slide-fg)); text-align: left\"><strong style=\"font-weight: 600; color: var(--slide-fg)\">Deep Mirror</strong></figcaption></figure>\n<figure class=\"fragment\" style=\"margin: 0; width: 384px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px\"><div class=\"media visual\" style=\"flex: none; width: 384px; height: 216px; margin: 0; padding: 20px 28px\"><span class=\"tag\">Visual</span><span>PLACEHOLDER: AlphaFold interface screenshot, a predicted protein structure</span></div><figcaption style=\"margin: 0; font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 22px); line-height: 1.3; color: var(--slide-body, var(--slide-fg)); text-align: left\"><strong style=\"font-weight: 600; color: var(--slide-fg)\">AlphaFold</strong></figcaption></figure>\n<figure class=\"fragment\" style=\"margin: 0; width: 384px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px\"><div class=\"media visual\" style=\"flex: none; width: 384px; height: 216px; margin: 0; padding: 20px 28px\"><span class=\"tag\">Visual</span><span>PLACEHOLDER: Jacob Collier working in Logic Pro, video still</span></div><figcaption style=\"margin: 0; font-family: var(--body-font, var(--font-body)); font-size: var(--body-size, 22px); line-height: 1.3; color: var(--slide-body, var(--slide-fg)); text-align: left\"><strong style=\"font-weight: 600; color: var(--slide-fg)\">Jacob Collier</strong> in Logic Pro</figcaption></figure>\n</div>\n</div>"
+      "html": "<div class=\"ft-slide\" data-default-title-size=\"44\" data-default-sub-size=\"24\" data-default-body-size=\"22\" style=\"width: 1280px; height: 720px; box-sizing: border-box; position: relative; color: var(--slide-fg); font-family: var(--font-body); background: transparent\">\n<h2 data-slot=\"title\" style=\"position: absolute; left: 88px; top: 56px; width: 1104px; z-index: 1; margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 44px); font-weight: 400; line-height: 1.1; text-wrap: balance; color: var(--title-color, var(--slide-fg))\">Power tools and interfaces for serious work</h2>\n<div class=\"carousel\"><div class=\"carousel-track\">\n<figure class=\"carousel-item\" style=\"--n: 0; margin: 0\"><img src=\"assets/next-theories/elicit-paper-table-2023.jpg\" alt=\"Elicit: a research question, the papers it found, and the data extracted into a table\" style=\"object-position: top\"><figcaption class=\"carousel-caption\"><strong>Elicit</strong></figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 1; margin: 0\"><div class=\"carousel-panel carousel-pending\"><span>Deep Mirror screenshot to come</span></div><figcaption class=\"carousel-caption\"><strong>Deep Mirror</strong></figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 2; margin: 0\"><div class=\"carousel-panel carousel-pending\"><span>AlphaFold structure to come</span></div><figcaption class=\"carousel-caption\"><strong>AlphaFold</strong></figcaption></figure>\n<figure class=\"carousel-item\" style=\"--n: 3; margin: 0\"><div class=\"carousel-panel carousel-pending\"><span>Video still to come</span></div><figcaption class=\"carousel-caption\"><strong>Jacob Collier</strong> in Logic Pro</figcaption></figure>\n</div><div class=\"carousel-steps\"><span class=\"fragment\"></span><span class=\"fragment\"></span><span class=\"fragment\"></span></div></div>\n</div>"
     },
     {
       "id": "s-y8dvac",
@@ -813,7 +958,7 @@
     },
     {
       "kind": "divider",
-      "title": "Theory 2: We will graduate out of tasks and chat threads",
+      "title": "Theory 2: We need to graduate out of managing chat threads",
       "sub": "One chief of staff, many agents",
       "media2": "OpenAI Codex app (Feb 2026): project threads beside conversation, code diff and terminal",
       "notes": "So now we get onto theory two: we’re going to graduate out of tasks and chat threads. When I say that, I mean this in a couple of ways. One is: I think we’re all going to be moving to a chief of staff pattern, talking to one main orchestrator, who then talks to their leads, who then take care of making sure specific tasks are done, or making decisions and reviewing work.",
@@ -834,19 +979,11 @@
       "id": "next-orchestrator",
       "kind": "visual",
       "layout": "media-bleed",
-      "title": "We’re moving up from chat threads to orchestrators and chiefs of staff",
+      "title": "1. Moving up to orchestrators and chiefs of staff",
       "sub": "The orchestrator talks to leads, which manage individual agents.",
       "notes": "We are moving up from chat threads to talk to orchestrators and chiefs of staff. The whole GitHub Desktop app Projects is kind of in this direction. We’re not managing individual threads. We’re just talking to one agent who takes care of everything else for us.",
       "media": "Diagram: you talk to one orchestrator; it talks to three project leads; each lead manages worker agents for tasks, review and security",
       "html": "<div class=\"ft-slide\" data-default-title-size=\"56\" data-default-sub-size=\"24\" data-default-body-size=\"22\" style=\"width: 1280px; height: 720px; box-sizing: border-box; position: relative; color: var(--slide-fg); font-family: var(--font-body); background: transparent\"><div style=\"position: absolute; left: 88px; top: 56px; display: flex; flex-direction: column; gap: 8px; z-index: 1\"><h2 data-slot=\"title\" style=\"margin: 0; font-family: var(--title-font, var(--font-display)); font-size: var(--title-size, 56px); font-weight: 400; line-height: 1.1; width: 1100px; color: var(--title-color, var(--slide-fg))\">We’re moving up from chat threads to orchestrators and chiefs of staff</h2><p data-slot=\"sub\" style=\"margin: 0; font-family: var(--sub-font, var(--font-body)); font-size: var(--sub-size, 24px); line-height: 1.3; color: var(--slide-label)\">The orchestrator talks to leads, which manage individual agents.</p></div><div role=\"img\" aria-label=\"You talk to one orchestrator. It talks to three project leads. Each lead manages worker agents for tasks, review and security.\" style=\"position: absolute; left: 0; top: 0; width: 1280px; height: 720px\"><svg viewBox=\"0 0 1280 720\" width=\"1280\" height=\"720\" aria-hidden=\"true\" style=\"position: absolute; left: 0; top: 0; display: block; overflow: visible\"><path d=\"M176 470 H232\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M452 470 H568\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M512 470 V378 Q512 366 524 366 H568\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M512 470 V562 Q512 574 524 574 H568\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M760 366 H800\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M760 470 H800\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path><path d=\"M760 574 H800\" style=\"fill: none; stroke: var(--diag-line); stroke-width: 2.5; stroke-linecap: round\"></path></svg><div style=\"position: absolute; left: 88px; top: 426px; width: 88px; height: 88px; display: flex; align-items: center; justify-content: center; border-radius: 44px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; box-shadow: inset 0 0 0 2.5px var(--diag-fg); color: var(--diag-fg)\">You</div><div style=\"position: absolute; left: 232px; top: 434px; width: 220px; height: 72px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-a1); color: var(--diag-on-a1)\">Orchestrator</div><div style=\"position: absolute; left: 568px; top: 336px; width: 192px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-a2); color: var(--diag-on-a2)\">Project lead</div><div style=\"position: absolute; left: 800px; top: 334px; width: 392px; height: 64px; border-radius: 16px; background: color-mix(in srgb, var(--diag-fg) 7%, var(--diag-bg))\"></div><div style=\"position: absolute; left: 808px; top: 342px; width: 104px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Tasks</div><div style=\"position: absolute; left: 922px; top: 342px; width: 116px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Review</div><div style=\"position: absolute; left: 1048px; top: 342px; width: 136px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Security</div><div style=\"position: absolute; left: 568px; top: 440px; width: 192px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-a2); color: var(--diag-on-a2)\">Project lead</div><div style=\"position: absolute; left: 800px; top: 438px; width: 392px; height: 64px; border-radius: 16px; background: color-mix(in srgb, var(--diag-fg) 7%, var(--diag-bg))\"></div><div style=\"position: absolute; left: 808px; top: 446px; width: 104px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Tasks</div><div style=\"position: absolute; left: 922px; top: 446px; width: 116px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Review</div><div style=\"position: absolute; left: 1048px; top: 446px; width: 136px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Security</div><div style=\"position: absolute; left: 568px; top: 544px; width: 192px; height: 60px; display: flex; align-items: center; justify-content: center; border-radius: 12px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-a2); color: var(--diag-on-a2)\">Project lead</div><div style=\"position: absolute; left: 800px; top: 542px; width: 392px; height: 64px; border-radius: 16px; background: color-mix(in srgb, var(--diag-fg) 7%, var(--diag-bg))\"></div><div style=\"position: absolute; left: 808px; top: 550px; width: 104px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Tasks</div><div style=\"position: absolute; left: 922px; top: 550px; width: 116px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Review</div><div style=\"position: absolute; left: 1048px; top: 550px; width: 136px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 10px; font-family: var(--font-body); font-size: 24px; line-height: 1; white-space: nowrap; background: var(--diag-card); box-shadow: 0 0 0 1px var(--diag-card-edge); color: var(--diag-fg)\">Security</div></div></div>"
-    },
-    {
-      "kind": "text",
-      "title": "Decisions and reports,\nnot chats or threads",
-      "sub": "An inbox of rich visual artifacts across threads and projects.",
-      "notes": "The second way: these main orchestrators and leads are assigning individual worker agents to then return us artifacts that we interact with. So: decisions and reports, not managing chats and threads.",
-      "id": "slide-3-7",
-      "layout": "center"
     },
     {
       "kind": "demo",
@@ -860,10 +997,29 @@
       }
     },
     {
+      "kind": "demo",
+      "title": "Demo: Hive",
+      "media": "Clip: Hive chief-of-staff flow (one main agent, leads, returned decisions and reports)",
+      "notes": "We’re working on Hive, and it’s really great.\n\n[NEEDS MAGGIE] The walkthrough.",
+      "id": "s-5zegxm",
+      "layout": "stack",
+      "style": {
+        "titleSize": 44
+      }
+    },
+    {
+      "kind": "text",
+      "title": "2. Decisions and reports,\nnot chats or threads",
+      "sub": "An inbox of rich visual artifacts across threads and projects.",
+      "notes": "The second way: these main orchestrators and leads are assigning individual worker agents to then return us artifacts that we interact with. So: decisions and reports, not managing chats and threads.",
+      "id": "slide-3-7",
+      "layout": "center"
+    },
+    {
       "id": "theory-3-malleable",
       "kind": "divider",
       "layout": "center",
-      "title": "Theory 3: Users will come to expect that software is malleable",
+      "title": "Theory 3: Software should be malleable",
       "themeRole": "transition",
       "background": "a1",
       "notes": "A key part of Hive that I need to explain is: it’s extensible. You can build your own extensions with it. We’re seeing all these people try and build their own agentic development environments. And then everyone else is competing to get developers working in their ADE. The GitHub Copilot desktop app, Codex, Claude: they’re all trying to get you to work in their desktop app, but you don’t have control over that desktop app.\n\nUsers will come to expect that software is malleable, especially developers, especially technical users. You can’t just hand them a pre-baked piece of software that they don’t have any authorship control over. That won’t be acceptable anymore. Everyone will be able to adapt and prompt their own custom interface, but on top of a solid core.",
@@ -871,7 +1027,8 @@
         "title": {
           "y": 15
         }
-      }
+      },
+      "sub": "Users can edit their own instances"
     },
     {
       "id": "malleable",
@@ -880,7 +1037,7 @@
       "title": "Malleable software",
       "body": "- Adapt and prompt your own custom interface, on top of a solid core\n- One generic interface can’t meet everyone’s needs\n- Back-end, front-end, design, DevOps and security all need to see different things",
       "notes": "It just seems mad to us that someone’s going to accept a pre-baked piece of software that they can’t build their own unique needs into. Because it gets into the same principle I was talking about with the decision-making interfaces. It’s the same principle here. You can’t have one agentic development environment that meets the needs of everyone. A back-end developer and a front-end developer and a developer-designer all have very different needs of what they need to see and manage. And same for a DevOps person, or security. So your development environment needs to be flexible and extensible.",
-      "background": "a2",
+      "background": "paper",
       "style": {
         "bodySize": 32,
         "markShape": "asterisk",
@@ -889,8 +1046,7 @@
     },
     {
       "kind": "demo",
-      "title": "Demo: Hive",
-      "sub": "No one control plane to rule them all",
+      "title": "Demo: Hive Extensions",
       "media": "Clip: asking a Hive agent for a custom panel (extensibility)",
       "notes": "This is why we’re doing Hive, which is an agentic development environment, but totally extensible. We provide a core layer, like Pi. It’s the philosophy of Pi. And then you can build whatever you want on top, any extension. It’s the VS Code model of plugins.\n\nIt can’t just be that you’re going to compete on having the best primitives. It needs to be easy for users to just come in and tell their agents, “Hey, I need this kind of custom panel to do this kind of job.” That’s a big bet with Hive that we’re working on.",
       "id": "slide-3-14",
@@ -902,7 +1058,7 @@
     {
       "kind": "divider",
       "title": "Theory 4: Multiplayer collaboration can’t be an afterthought",
-      "sub": "GitHub has always been about collaboration. Why are any of our creations single player?",
+      "sub": "GitHub has always been about collaboration",
       "notes": "And then also this thing of: multiplayer collaboration can’t be an afterthought.",
       "id": "slide-3-15",
       "layout": "center",
@@ -946,27 +1102,16 @@
     {
       "id": "section-4",
       "kind": "divider",
-      "title": "It’s not just the Next team’s job to prototype the future",
+      "title": "It is everyone's job to prototype the future",
       "notes": "It’s not just the Next team’s job to prototype the future. Everyone should be doing it, especially now.\n\n[NEEDS MAGGIE] Your wrap-up line: “in conclusion, the things I want you to walk away with”. (The title is a draft from your slide 12 line.)",
       "background": "a1",
       "layout": "center",
       "sub": "4",
-      "style": {
-        "titleSize": 114
-      },
       "boxes": {
         "title": {
           "y": 56
         }
       }
-    },
-    {
-      "id": "recap",
-      "kind": "text",
-      "layout": "cards",
-      "title": "Our current theories",
-      "body": "1. We need better interfaces for complex problem solving\n2. We will graduate out of tasks and chat threads\n3. Users will come to expect that software is malleable\n4. Multiplayer collaboration can’t be an afterthought",
-      "notes": "Tools and interfaces for complex thought. Moving beyond chat. Focusing on decisions and goals. Malleable and multiplayer systems.\n\n[NEEDS MAGGIE] Your recap, in your words."
     },
     {
       "kind": "text",
@@ -1009,7 +1154,6 @@
       }
     }
   ],
-  "headingFont": "family",
   "headingStyle": {
     "tracking": -0.005
   }
