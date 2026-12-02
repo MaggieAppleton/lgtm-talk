@@ -199,7 +199,10 @@ store.addEventListener('replace', (e) => {
   const d = e.detail || {};
   const liveSync = d.source === 'remote' || d.source === 'merge';
   syncDeckTheme();
-  canvas.render({ skipId: liveSync ? activeInlineSkipId() : null });
+  // Live sync never repaints the slide under a drag (that would drop the gesture): the drag commits onto the
+  // merged deck when it ends, and that repaints it.
+  const skipId = liveSync ? (canvas.elDrag ? canvas.focusedId : activeInlineSkipId()) : null;
+  canvas.render({ skipId });
   if (!liveSync || canvas.selectedId !== inspector.id) inspector.show(canvas.selectedId);
   syncChrome();
 });

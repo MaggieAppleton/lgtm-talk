@@ -46,6 +46,23 @@ Each comment saves straight to `annotations.json` (gitignored) with its `slideId
 
 Agentation's own markers are hidden: they sit in viewport space and can't follow the canvas transform. The slide markers are drawn by `js/annotation-pins.js`. The toolbar is a prebuilt bundle, `vendor/agentation/agentation.js`, built from `scripts/agentation/entry.js`. Rebuild with `npm ci --ignore-scripts && npm run build:agentation`.
 
+## Editing element trees (for agents)
+
+Up close, the editor edits a slide as a tree of elements, stored in `slide.tree`. A slide converts the first time it's edited that way, or with **Convert all slides** in the deck inspector (nothing selected). A slide without `tree` still renders from its fields. The contract is `docs/editor-v2/spec.md`, section 3.
+
+**When a slide has a `tree`, the tree is what renders.** Edit the tree, not `html` or `boxes`:
+
+- `tree.nodes` is the slide's content in document order; `tree.mark.style` places the theme star. Decor, notes, background, `kind`, `themeRole` and `animate` still come from the slide's fields.
+- A node is `{ id, type, ... }`: `frame` (with `children`; groups are frames), `text`, `image`, `video`, `svg`, `media` or `embed`.
+- Text with a `slot` (`title`, `sub`, `body`, `title-item`…) shows that slide field. To change its words, edit `slide.title` (or `sub`, `body`), not the node. Literal text nodes carry `text` (deck markup) or `html`.
+- `style` takes only the keys and tokens in `STYLE_PROPS` (`js/tree.js`, `tree.py`): px numbers for geometry; colours as tokens (`a2`, `ink/40`, `fg`), never hex; font sizes as a role (`heading`, `body`…) or a `TYPE_SCALE` step; weights from `WEIGHTS`. `x`/`y` offset a node from where the layout puts it.
+- Never change an existing node's `id`: the editor's selection, live sync and undo match nodes by id. A new node needs an id that's unique on the slide (`[a-z0-9-]`, up to 48 characters).
+- Magic Move matches `attrs["data-id"]` (and morph text, images and videos) across consecutive slides. A frame never renders its own `data-id` over a child that has one.
+- `boxes` is not allowed beside `tree`, and an inline scene's `html` no longer renders (it's kept as the source for Reset to layout).
+- Deleting `tree` returns the slide to its fields; any element edits are lost.
+
+Save through the server (`PUT /api/deck` with the `revision` you loaded) or edit `slides.json` directly while the editor is open. Live sync merges node arrays by id, so your edit and Maggie's merge unless you both change the same property of the same node; undo in the editor never reverts your edit. After editing JSON directly, check it with `python3 -c "import json, deck; deck.validate(json.load(open('slides.json')))"` (errors name the slide and node), then `python3 build.py`.
+
 ## Files
 
 - `slides.json`: ordered slide source, including section dividers. Each slide has a stable id; array order is presentation order. Text, notes, body, media paths, background and optional HTML belong to the slide.

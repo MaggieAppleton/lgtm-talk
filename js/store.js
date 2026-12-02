@@ -14,6 +14,9 @@ const LEASE_MS = 20000;
 const SAVE_DELAY = 700;
 const COALESCE_MS = 1200;
 const HISTORY_LIMIT = 200;
+// Undo steps kept (rebased) when someone else changes the deck: each costs one 3-way merge (about 3ms on a fully
+// converted deck), so a deep history is cut back to this many.
+const REBASE_LIMIT = 50;
 const POLL_INTERVAL_MS = 1500;
 const SILENT_RETRY_MS = 600;
 const MAX_MERGE_RETRIES = 3;
@@ -331,7 +334,30 @@ export class Store extends EventTarget {
     return Boolean(outcome?.ok);
   }
 
+  /**
+   * Someone else changed the deck from `from` (what we last synced) to `to`. Undo and redo restore whole-deck
+   * snapshots, so each one gets that change merged in; otherwise ⌘Z would quietly revert (and then save over)
+   * another editor's or an agent's edit. The newest REBASE_LIMIT steps are kept; a step that can't merge (it undoes
+   * the very field they changed) is dropped with everything older. A gesture never coalesces across their change.
+   */
+  rebaseHistory(from, to) {
+    this.lastKey = null;
+    if (deepEqual(from, to)) return;
+    const rebase = (stack) => {
+      const kept = [];
+      for (let i = stack.length - 1; i >= 0 && kept.length < REBASE_LIMIT; i--) {
+        const merged = mergeDecks(from, JSON.parse(stack[i]), to);
+        if (!merged.ok) break;
+        kept.unshift(JSON.stringify(merged.deck));
+      }
+      return kept;
+    };
+    this.undoStack = rebase(this.undoStack);
+    this.redoStack = rebase(this.redoStack);
+  }
+
   applyRemote(remoteDeck, remoteRevision) {
+    if (this.undoStack.length || this.redoStack.length || this.lastKey) this.rebaseHistory(this.baseDeck, remoteDeck);
     if (!this.dirty) {
       if (deepEqual(this.deck, remoteDeck)) {
         this.revision = remoteRevision;

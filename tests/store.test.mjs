@@ -449,3 +449,42 @@ test('reconcileRecovery produces a clean merged deck when unsaved edits coexist 
   assert.equal(found.mergedDeck.slides[0].notes, 'Unsaved local note');
   assert.equal(found.mergedDeck.slides[0].sub, 'Agent added sub');
 });
+
+test('undo after someone else edits keeps their edit, and a gesture does not coalesce across it', async () => {
+  const { store } = await tab();
+  store.change((d) => { d.slides[0].title = 'Mine'; }, { key: 'title' });
+  clearTimeout(store.timer);
+  await store.save();
+  const remoteDeck = structuredClone(store.deck);
+  remoteDeck.slides[0].tree = { v: 1, nodes: [{ id: 'title', type: 'text', slot: 'title', style: { rotate: 15 } }] };
+  globalThis.fetch = async (url) => {
+    if (url === '/api/deck/revision') return response({ revision: 'r-agent' });
+    if (url === '/api/deck') return response({ deck: remoteDeck, revision: 'r-agent' });
+    throw new Error(`Unexpected ${url}`);
+  };
+  await store.checkRemote();
+  assert.equal(store.lastKey, null, 'the next keystroke starts a new undo step');
+  store.undo();
+  assert.equal(store.slides[0].title, 'One', 'my edit is undone');
+  assert.deepEqual(store.slides[0].tree, remoteDeck.slides[0].tree, 'their edit stays');
+  store.redo();
+  assert.equal(store.slides[0].title, 'Mine');
+  assert.deepEqual(store.slides[0].tree, remoteDeck.slides[0].tree);
+});
+
+test('undo steps that would revert the field someone else changed are dropped', async () => {
+  const { store } = await tab();
+  store.change((d) => { d.slides[0].title = 'Mine'; });
+  clearTimeout(store.timer);
+  await store.save();
+  const remoteDeck = structuredClone(store.deck);
+  remoteDeck.slides[0].title = 'Theirs';
+  globalThis.fetch = async (url) => {
+    if (url === '/api/deck/revision') return response({ revision: 'r-agent' });
+    if (url === '/api/deck') return response({ deck: remoteDeck, revision: 'r-agent' });
+    throw new Error(`Unexpected ${url}`);
+  };
+  await store.checkRemote();
+  assert.equal(store.slides[0].title, 'Theirs');
+  assert.equal(store.canUndo, false);
+});
