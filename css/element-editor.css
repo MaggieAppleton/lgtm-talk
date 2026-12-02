@@ -70,3 +70,9 @@
 .el-frame[data-kind="multi"] .el-rotate,
 .el-overlay.is-active .el-rotate { display: none; }
 .viewport.is-rotating, .viewport.is-rotating * { cursor: var(--rotate-cursor, crosshair) !important; }
+
+/* Convert all slides: an offscreen slide holder for the legacy vs converted rect check (js/convert-all.js). */
+.convert-probe { position: fixed; left: -20000px; top: 0; width: 1280px; height: 720px; overflow: hidden; pointer-events: none; contain: strict; }
+.convert-probe .reveal, .convert-probe .slides { position: absolute; inset: 0; }
+.convert-probe .slides section { position: relative; width: 1280px; height: 720px; }
+.link-btn:disabled { color: var(--muted); cursor: default; text-decoration: none; }

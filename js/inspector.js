@@ -11,6 +11,7 @@ import { ElementInspector, loadPanels } from './element-inspector.js';
 import { editTree } from './edit.js';
 import { commands, runCommand } from './commands.js';
 import { isTreeSlide, resetToLayout } from './tree.js';
+import { convertAll, convertSummary } from './convert-all.js';
 
 // Default follows the theme role. The old white and teal values still stored on some slides also read as Default.
 // The other swatches are the deck's active palette (deck.theme), refreshed by syncBackground().
@@ -336,7 +337,12 @@ export class Inspector {
       h('div', { class: 'field' },
         h('label', { for: 'f-deck-title' }, 'Deck title'),
         this.deckTitle = h('input', { id: 'f-deck-title', type: 'text', autocomplete: 'off' })),
-      this.emptyNote = h('p', { class: 'muted' }));
+      this.emptyNote = h('p', { class: 'muted' }),
+      h('div', { class: 'field convert-all' },
+        h('div', { class: 'field-head' },
+          this.treeCount = h('span', { class: 'label' }),
+          this.convertBtn = h('button', { type: 'button', class: 'link-btn', onclick: () => this.convertAll() }, 'Convert all slides')),
+        this.convertNote = h('p', { class: 'muted hint', 'aria-live': 'polite', hidden: true })));
     this.deckTitle.addEventListener('input', () => {
       const v = this.deckTitle.value;
       this.store.change((d) => { d.title = v; }, { key: 'deck-title', detail: { ids: [] } });
@@ -467,6 +473,26 @@ export class Inspector {
 
     this.form = h('div', { class: 'insp-form' }, head, notes, sections);
     this.root.replaceChildren(this.empty, this.form);
+  }
+
+  // Convert every slide still drawn from its fields, after checking each one renders the same (js/convert-all.js).
+  async convertAll() {
+    if (this.converting) return;
+    this.converting = true;
+    this.convertBtn.disabled = true;
+    this.convertNote.hidden = false;
+    try {
+      const result = await convertAll(this.store, {
+        parent: this.root.closest('#app') || document.body,
+        progress: (done, total) => { this.convertNote.textContent = `Checking ${done} of ${total}…`; },
+      });
+      this.convertNote.textContent = convertSummary(result);
+    } catch (err) {
+      this.convertNote.textContent = `Couldn't convert: ${err.message}`;
+    } finally {
+      this.converting = false;
+      this.refresh();
+    }
   }
 
   resetToLayout() {
@@ -883,6 +909,9 @@ export class Inspector {
       if (document.activeElement !== this.deckTitle) this.deckTitle.value = this.store.deck?.title || '';
       const n = this.store.deck?.slides.length || 0;
       this.emptyNote.textContent = `${n} slides. Select one to edit it, or double-click to work on it up close.`;
+      const free = (this.store.deck?.slides || []).filter(isTreeSlide).length;
+      this.treeCount.textContent = `${free} of ${n} free-form`;
+      this.convertBtn.disabled = Boolean(this.converting) || free === n;
       return;
     }
     const i = this.store.indexOf(s.id);
