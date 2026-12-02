@@ -9,6 +9,7 @@ import { PALETTE_SLOTS, THEME_ROLES, THEME_ROLE_LABELS, THEME_SHAPES, THEME_SHAP
 import { ColourPicker } from './colour-picker.js';
 import { ElementInspector, loadPanels } from './element-inspector.js';
 import { editTree } from './edit.js';
+import { commands, runCommand } from './commands.js';
 import { isTreeSlide, resetToLayout } from './tree.js';
 
 // Default follows the theme role. The old white and teal values still stored on some slides also read as Default.
@@ -228,7 +229,8 @@ export class Inspector {
     if (!this.canvas) return;
     this.element = new ElementInspector({
       root: this.elementRoot, store: this.store, canvas: this.canvas, editTree,
-      runCommand: this.canvas.runCommand ? (name) => this.canvas.runCommand(name) : null,
+      runCommand: (name) => runCommand(name, this.canvas.commandCtx()),
+      hasCommand: (name) => commands.has(name),
     });
     this.canvas.addEventListener('selection', () => this.syncMode());
     loadPanels().then(() => this.element.refresh(true));

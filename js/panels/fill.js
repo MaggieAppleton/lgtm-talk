@@ -86,7 +86,6 @@ registerPanel({
       row('Sides', sides, { keys: ['borderSides'] }),
       colourRow(ctx, 'Colour', 'borderColor'),
       row('Radius', pair(radius, chips(ctx, { key: 'radius', label: 'Pill', options: [[999, 'Pill']] }))),
-      subhead('Shadow'),
       row('Shadow', shadow, { keys: ['shadow'] }),
       custom,
     ];
@@ -109,7 +108,7 @@ registerPanel({
   render(p) {
     const ctx = p.ctx;
     const rows = [
-      row('Fit', chips(ctx, { key: 'fit', label: 'Fit', options: [['contain', 'Contain'], ['cover', 'Cover'], ['fill', 'Fill'], ['none', 'None']] }), { keys: ['fit'] }),
+      row('Fit', selectField(ctx, { key: 'fit', label: 'Fit', options: [['contain', 'Contain'], ['cover', 'Cover'], ['fill', 'Fill'], ['none', 'None']] }), { keys: ['fit'] }),
       row('Focus', selectField(ctx, {
         key: 'focus', label: 'Focus',
         options: [['center', 'Center'], ['top', 'Top'], ['bottom', 'Bottom'], ['left', 'Left'], ['right', 'Right'],

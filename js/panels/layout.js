@@ -1,7 +1,7 @@
 // Layout panel: position, offset, size (with an aspect lock), scale, rotation, z-index and arrange, and align-self
 // and grow inside a flex or grid parent.
 
-import { registerPanel, h, row, numberField, chips, toggle, readKey } from '../element-inspector.js';
+import { registerPanel, h, row, numberField, chips, selectField, toggle, readKey } from '../element-inspector.js';
 
 const isAbsolute = (ctx) => ctx.value('position') === 'absolute';
 const inFlexParent = (ctx) => {
@@ -41,10 +41,10 @@ registerPanel({
 
     const position = chips(ctx, {
       key: 'position', label: 'Position',
-      options: [[null, 'In flow'], ['relative', 'Relative'], ['absolute', 'Absolute']],
+      options: [[null, 'In flow'], ['absolute', 'Absolute']],
       current: (c) => {
         const s = readKey(c, 'position');
-        return { ...s, value: s.value === 'static' ? null : s.value, set: s.set || !s.mixed, computed: null };
+        return { ...s, value: s.value === 'static' ? null : s.value, computed: null };
       },
     });
     const x = numberField(ctx, { key: 'x', prefix: 'X', label: 'X', alt: { key: 'left', when: isAbsolute } });
@@ -59,7 +59,7 @@ registerPanel({
       type: 'button', class: 'ei-icon-btn', 'aria-label': label, 'data-tip': label, 'data-command': name,
       onclick: () => ctx().runCommand?.(name),
     }, glyph)));
-    const alignSelf = chips(ctx, { key: 'alignSelf', label: 'Align self', options: [['auto', 'Auto'], ['start', 'Start'], ['center', 'Center'], ['end', 'End'], ['stretch', 'Fill']] });
+    const alignSelf = selectField(ctx, { key: 'alignSelf', label: 'Align self', options: [['auto', 'Auto'], ['start', 'Start'], ['center', 'Center'], ['end', 'End'], ['stretch', 'Stretch']], autoLabel: (c) => (c && c !== 'auto' ? `Auto (${c})` : 'Auto') });
     const grow = numberField(ctx, { key: 'grow', prefix: '', label: 'Grow', step: 1, places: 0, scrub: false });
 
     const pair = (...fields) => ({ el: h('div', { class: 'ei-pair' }, fields.map((f) => f.el)), sync: (c) => fields.forEach((f) => f.sync(c)) });
@@ -67,8 +67,8 @@ registerPanel({
       position: row('Position', position, { keys: ['position'] }),
       offset: row('Offset', pair(x, y)),
       size: row('Size', pair(w, hgt, lock)),
-      transform: row('Transform', pair(scale, rotate)),
-      z: row('Stack', pair(z, { el: arrange, sync: (c) => { arrange.hidden = !c.runCommand; } })),
+      transform: row('Transform', pair(rotate, scale)),
+      z: row('Stack', pair(z, { el: arrange, sync: (c) => { for (const b of arrange.children) b.hidden = !c.hasCommand?.(b.getAttribute('data-command')); } })),
       alignSelf: row('Align self', alignSelf, { keys: ['alignSelf'] }),
       grow: row('Grow', grow),
     };

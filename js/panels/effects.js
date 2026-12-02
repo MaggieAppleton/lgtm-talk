@@ -11,9 +11,8 @@ registerPanel({
   applies: (ctx) => ctx.nodes.every((n) => n.type !== 'mark'),
   render(p) {
     const ctx = p.ctx;
-    const pair = (...f) => ({ el: h('div', { class: 'ei-pair' }, f.map((x) => x.el)), sync: (c) => f.forEach((x) => x.sync(c)) });
-    const opacity = numberField(ctx, { key: 'opacity', prefix: 'Opacity', label: 'Opacity', unit: '%', step: 5, places: 0 });
-    const blur = numberField(ctx, { key: 'blur', prefix: 'Blur', label: 'Blur', unit: 'px', step: 1, places: 1 });
+    const opacity = numberField(ctx, { key: 'opacity', label: 'Opacity', unit: '%', step: 5, places: 0, scrub: false });
+    const blur = numberField(ctx, { key: 'blur', label: 'Blur', unit: 'px', step: 1, places: 1, scrub: false });
     const blend = selectField(ctx, { key: 'blend', label: 'Blend', options: BLENDS, autoLabel: () => 'Normal' });
     const hide = toggle(ctx, {
       label: 'Hide',
@@ -21,7 +20,8 @@ registerPanel({
       set: (on) => ctx().edit({ display: on ? 'none' : null }, { key: null }),
     });
     const rows = [
-      row('Opacity', pair(opacity, blur)),
+      row('Opacity', opacity),
+      row('Blur', blur),
       row('Blend', blend, { keys: ['blend'] }),
       row('Visibility', hide, { keys: [] }),
     ];

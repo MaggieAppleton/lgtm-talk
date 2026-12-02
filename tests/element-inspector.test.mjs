@@ -142,7 +142,7 @@ test('patchSelection writes canonical values to nodes and the star', () => {
 
 test('text, image and star each get their panels', () => {
   assert.deepEqual(mount(textSlide(), ['title']).panels().filter((p) => !p.startsWith('test-')), ['layout', 'type', 'fill', 'effects', 'css']);
-  assert.deepEqual(mount(textSlide(), ['media']).panels().filter((p) => !p.startsWith('test-')), ['layout', 'type', 'fill', 'image', 'effects', 'css']);
+  assert.deepEqual(mount(textSlide(), ['media']).panels().filter((p) => !p.startsWith('test-')), ['layout', 'fill', 'image', 'effects', 'css']);
   assert.deepEqual(mount(textSlide(), ['mark']).panels().filter((p) => !p.startsWith('test-')), ['layout', 'star', 'css']);
 });
 
@@ -216,7 +216,7 @@ test('Typography panel: font, size from roles and scale, weight, align and colou
 
 test('Fill panel: background, hairline border, border colour, radius and shadow presets or custom', () => {
   const m = mount(textSlide(), ['media']);
-  const fillStrip = m.root.all((e) => e.classList.contains('ei-colour-strip'))[1];
+  const fillStrip = m.root.all((e) => e.classList.contains('ei-colour-strip'))[0];
   fillStrip.find((b) => b.attrs['data-base'] === 'paper').click();
   choose(m.byKey('borderWidth'), 'hairline');
   choose(m.byKey('borderStyle'), 'dashed');
@@ -234,7 +234,7 @@ test('Fill panel: background, hairline border, border colour, radius and shadow 
   type(blur, '500');
   st = styleOf(m.slide(), 'media');
   assert.equal(st.shadow.blur, 200, 'custom shadow parts clamp');
-  chip(m.byKey('fit'), 'Cover').click();
+  choose(m.byKey('fit'), 'cover');
   choose(m.byKey('focus'), 'top-left');
   assert.equal(styleOf(m.slide(), 'media').fit, 'cover');
   assert.equal(styleOf(m.slide(), 'media').focus, 'top-left');
@@ -285,7 +285,7 @@ test('per-property reset, Reset element and Reset to layout', () => {
   choose(m.byKey('fontWeight'), '700');
   type(m.byKey('opacity'), '50');
   m.resync();
-  const sizeRow = m.byKey('fontWeight').parentElement.parentElement.parentElement;
+  const sizeRow = m.byKey('fontWeight').parentElement.parentElement;
   assert.ok(sizeRow.classList.contains('is-set'));
   sizeRow.find((e) => e.classList.contains('ei-reset')).click();
   assert.deepEqual(styleOf(m.slide(), 'title'), { opacity: 50 });

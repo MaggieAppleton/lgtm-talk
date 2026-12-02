@@ -427,15 +427,16 @@ export class ElementInspector {
   /**
    * root: the element to fill. store: the deck store. canvas: exposes selection and focusedSection.
    * editTree: js/edit.js editTree. resolveSection(slideId): optional, the rendered section of a slide.
-   * runCommand(name): optional, runs a registered command (the arrange buttons).
+   * runCommand(name), hasCommand(name): optional, run registered commands (the arrange buttons).
    */
-  constructor({ root, store, canvas = null, editTree, resolveSection = null, runCommand = null }) {
+  constructor({ root, store, canvas = null, editTree, resolveSection = null, runCommand = null, hasCommand = null }) {
     this.root = root;
     this.store = store;
     this.canvas = canvas;
     this.editTree = editTree;
     this.resolveSection = resolveSection;
     this.runCommand = runCommand;
+    this.hasCommand = hasCommand || (() => false);
     this.slideId = null;
     this.ids = [];
     this.mounted = [];
@@ -505,6 +506,7 @@ export class ElementInspector {
       edit: (patch, opts) => self.edit(patch, opts),
       select: (ids) => self.select(ids),
       runCommand: this.runCommand,
+      hasCommand: this.hasCommand,
       // The live colour of a token in this slide's scheme, read through a probe inside the section.
       tokenColour: (token) => {
         if (!tokenCache.has(token)) tokenCache.set(token, probeColour(section, colourCss(token)));
@@ -563,7 +565,8 @@ export class ElementInspector {
         parts.push(h('span', { class: 'ei-sep', 'aria-hidden': 'true' }, '›'));
         parts.push(h('button', { type: 'button', class: `ei-crumb${node.id === ctx.ids[0] ? ' is-current' : ''}`, title: node.id, onclick: () => this.select([node.id]) }, nodeLabel(node)));
       }
-      const type = ctx.primary.type === 'text' && ctx.primary.tag ? ctx.primary.tag : ctx.primary.type;
+      const tag = ctx.primary.tag || ctx.els[ctx.els.length - 1]?.tagName?.toLowerCase();
+      const type = ctx.primary.type === 'text' || ctx.primary.type === 'frame' ? tag || ctx.primary.type : ctx.primary.type;
       parts.push(h('span', { class: 'ei-type' }, type));
     } else {
       parts.push(h('span', { class: 'ei-sep', 'aria-hidden': 'true' }, '›'));
