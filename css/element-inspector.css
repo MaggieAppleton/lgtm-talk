@@ -1,0 +1,174 @@
+/*
+Element mode of the inspector (js/element-inspector.js). Same chrome as the slide inspector: Inter 13px only,
+weight and colour for emphasis. Values set on the node read in ink at 600 with a reset on hover; unset values show
+what the browser computes, muted.
+*/
+
+.el-insp { display: none; flex-direction: column; gap: 10px; }
+.inspector.is-element .el-insp { display: flex; animation: insp-in 200ms var(--ease); }
+.inspector.is-element .insp-form,
+.inspector.is-element .insp-empty { display: none; }
+
+/* Path: Slide › Column › Title, then the node's type. */
+.ei-path { display: flex; flex-wrap: wrap; align-items: center; gap: 2px; min-height: 28px; }
+.ei-crumb {
+  border: 0; background: transparent; padding: 2px 4px; margin: 0 -2px; border-radius: 5px;
+  color: var(--muted); font-weight: 500;
+}
+.ei-crumb:hover { background: var(--sunk); color: var(--text); }
+.ei-crumb.is-current { color: var(--text); font-weight: 600; }
+.ei-sep { color: var(--faint); padding: 0 1px; }
+.ei-type { margin-left: auto; color: var(--faint); }
+
+/* Panels: a quiet disclosure per panel, hairline between them. */
+.ei-panels { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.ei-panel { border-bottom: 1px solid var(--line); padding: 4px 0; }
+.ei-panel-head {
+  width: 100%; display: flex; align-items: center; gap: 6px; padding: 5px 6px; margin-left: -6px;
+  border: 0; border-radius: 6px; background: transparent; text-align: left; color: var(--muted); font-weight: 500;
+}
+.ei-panel-head::before {
+  content: ''; width: 5px; height: 5px; margin: 0 3px 0 2px; flex: none;
+  border-right: 1.5px solid var(--faint); border-bottom: 1.5px solid var(--faint);
+  transform: rotate(-45deg); transition: transform 200ms var(--ease);
+}
+.ei-panel-head[aria-expanded="true"] { color: var(--text); font-weight: 600; }
+.ei-panel-head[aria-expanded="true"]::before { transform: rotate(45deg); }
+.ei-panel-head:hover { background: var(--sunk); color: var(--text); }
+.ei-panel-body { padding: 6px 0 10px; }
+
+.ei-rows { display: flex; flex-direction: column; gap: 6px; }
+.ei-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 16px; align-items: center; gap: 8px; min-height: 28px; }
+.ei-label { color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ei-row.is-set > .ei-label { color: var(--text); font-weight: 600; }
+.ei-subhead { color: var(--muted); font-weight: 600; padding-top: 6px; }
+.ei-pair { display: flex; gap: 6px; min-width: 0; }
+.ei-pair > * { flex: 1 1 0; min-width: 0; }
+.ei-pair > .ei-toggle, .ei-pair > .ei-arrange { flex: none; }
+
+/* Per-property reset: appears on hover while the property is set. */
+.ei-reset, .ei-field-reset {
+  width: 16px; height: 16px; padding: 0; border: 0; border-radius: 4px; background: transparent;
+  color: var(--faint); line-height: 1; opacity: 0; pointer-events: none; transition: opacity 120ms, color 120ms;
+}
+.ei-row.is-set:hover > .ei-reset, .ei-row.is-set > .ei-reset:focus-visible { opacity: 1; pointer-events: auto; }
+.ei-reset:hover, .ei-field-reset:hover { color: var(--text); background: var(--sunk); }
+
+/* Number field: prefix (drag to scrub), value, unit, reset. */
+.ei-num {
+  position: relative; display: flex; align-items: center; height: 28px; min-width: 0;
+  border: 1px solid transparent; border-radius: 6px; background: var(--sunk);
+  transition: border-color 120ms, background-color 120ms;
+}
+.ei-num:hover { border-color: var(--line-strong); }
+.ei-num:focus-within { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 3px var(--accent-soft); }
+.ei-prefix { flex: none; padding: 0 2px 0 7px; color: var(--faint); user-select: none; white-space: nowrap; }
+.ei-prefix.can-scrub { cursor: ew-resize; }
+.ei-num input {
+  flex: 1; min-width: 0; width: 100%; height: 100%; padding: 0 6px; border: 0; background: transparent;
+  font-variant-numeric: tabular-nums; outline: none;
+}
+.ei-num input::placeholder { color: var(--muted); opacity: 1; }
+.ei-num.is-set input { color: var(--text); font-weight: 600; }
+.ei-num.is-mixed input::placeholder { color: var(--muted); font-style: normal; }
+.ei-unit { flex: none; padding-right: 6px; color: var(--faint); }
+.ei-field-reset { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); background: var(--sunk); }
+.ei-num.is-set:hover .ei-field-reset { opacity: 1; pointer-events: auto; }
+.ei-num.is-set:hover .ei-unit { visibility: hidden; }
+
+/* Chips: a segmented choice. The computed value is outlined, the set value lifted. */
+.ei-chips { display: flex; gap: 2px; padding: 2px; background: var(--sunk); border-radius: 7px; min-width: 0; }
+.ei-chips.ei-wrap { flex-wrap: wrap; }
+.ei-chips button {
+  flex: 1 1 auto; min-width: 0; height: 24px; padding: 0 5px; border: 0; border-radius: 5px; background: transparent;
+  color: var(--muted); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  transition: background-color 150ms var(--press), color 150ms, box-shadow 150ms;
+}
+.ei-chips button:hover { color: var(--text); }
+.ei-chips button.is-computed { box-shadow: inset 0 0 0 1px var(--line-strong); }
+.ei-chips button[aria-checked="true"] { background: #fff; color: var(--text); font-weight: 600; box-shadow: var(--shadow-1); }
+.ei-fonts button[data-value], .ei-fonts button:nth-child(1) { font-family: "Allo", Inter, sans-serif; }
+.ei-fonts button:nth-child(2) { font-family: "Lyon Text", Georgia, serif; }
+.ei-fonts button:nth-child(3) { font-family: "Test Family", Georgia, serif; }
+
+/* Select. */
+.ei-select { min-width: 0; }
+.ei-select select {
+  width: 100%; height: 28px; padding: 0 6px; border: 1px solid transparent; border-radius: 6px;
+  background: var(--sunk); color: var(--muted); font-variant-numeric: tabular-nums;
+}
+.ei-select select:hover { border-color: var(--line-strong); }
+.ei-select select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.ei-select.is-set select { color: var(--text); font-weight: 600; }
+
+/* Toggle (Hide, aspect lock). */
+.ei-toggle {
+  height: 28px; min-width: 28px; padding: 0 8px; border: 1px solid transparent; border-radius: 6px;
+  background: var(--sunk); color: var(--muted); font-weight: 500;
+}
+.ei-toggle:hover { border-color: var(--line-strong); color: var(--text); }
+.ei-toggle[aria-pressed="true"] { background: #fff; color: var(--text); font-weight: 600; box-shadow: var(--shadow-1); }
+.ei-lock {
+  display: inline-block; width: 9px; height: 7px; margin-top: 4px; position: relative;
+  border: 1.5px solid currentColor; border-radius: 2px;
+}
+.ei-lock::before {
+  content: ''; position: absolute; left: 0.5px; bottom: 100%; width: 5px; height: 4px;
+  border: 1.5px solid currentColor; border-bottom: 0; border-radius: 3px 3px 0 0;
+}
+.ei-toggle[aria-pressed="false"] .ei-lock::before { left: 3px; }
+
+.ei-arrange { display: flex; gap: 2px; }
+.ei-icon-btn {
+  width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: transparent; color: var(--muted);
+}
+.ei-icon-btn:hover { background: var(--sunk); color: var(--text); }
+
+/* Colour: the token (swatch and name) opens a strip of the nine bases and the opacity steps. */
+.ei-colour-row { display: flex; flex-direction: column; gap: 6px; }
+.ei-colour {
+  display: flex; align-items: center; gap: 8px; width: 100%; height: 28px; padding: 0 7px;
+  border: 1px solid transparent; border-radius: 6px; background: var(--sunk); color: var(--muted); text-align: left;
+}
+.ei-colour:hover { border-color: var(--line-strong); }
+.ei-colour[aria-expanded="true"] { border-color: var(--accent); background: #fff; }
+.ei-colour-field.is-set .ei-colour { color: var(--text); font-weight: 600; }
+.ei-swatch {
+  width: 14px; height: 14px; flex: none; border-radius: 4px; background: var(--swatch, transparent);
+  box-shadow: inset 0 0 0 1px var(--line-strong);
+}
+.ei-swatch.is-mixed { background: linear-gradient(135deg, var(--sunk) 45%, var(--faint) 45% 55%, var(--sunk) 55%); }
+.ei-colour-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ei-colour-strip { display: flex; align-items: center; gap: 8px; padding-left: 72px; }
+.ei-swatches { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; }
+.ei-swatch-btn {
+  width: 18px; height: 18px; padding: 0; border: 0; border-radius: 50%;
+  background: var(--swatch, #fff); box-shadow: inset 0 0 0 1px var(--line-strong);
+  transition: transform 120ms var(--press), box-shadow 150ms;
+}
+.ei-swatch-btn:hover { transform: scale(1.1); }
+.ei-swatch-btn[aria-checked="true"] { box-shadow: 0 0 0 2px var(--chrome), 0 0 0 3.5px var(--accent); }
+.ei-alpha {
+  flex: none; height: 24px; padding: 0 4px; border: 1px solid transparent; border-radius: 6px;
+  background: var(--sunk); color: var(--text); font-variant-numeric: tabular-nums;
+}
+.ei-shadow-custom { padding-top: 2px; }
+
+/* CSS panel. */
+.ei-css {
+  margin: 0; padding: 8px 10px; border-radius: 7px; background: var(--sunk);
+  font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; color: var(--text);
+  white-space: pre-wrap; word-break: break-word; user-select: text;
+}
+
+/* Footer actions. */
+.ei-foot { display: flex; gap: 6px; padding-top: 4px; }
+.ei-action {
+  height: 28px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: 7px; background: #fff;
+  color: var(--text); font-weight: 500;
+}
+.ei-action:hover { background: var(--sunk); }
+.ei-action:disabled { color: var(--faint); cursor: default; background: transparent; }
+
+/* Slide mode on a free-form slide: a note and Reset to layout instead of the layout picker. */
+.tree-note { display: flex; align-items: center; justify-content: space-between; gap: 8px; }

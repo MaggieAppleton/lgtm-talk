@@ -7,6 +7,9 @@ import { sampleImageEdge } from './edge-colour.js';
 import { icon, layoutIcon } from './icons.js';
 import { PALETTE_SLOTS, THEME_ROLES, THEME_ROLE_LABELS, THEME_SHAPES, THEME_SHAPE_LABELS, activeTheme, defaultRole, isLegacyBackground, runtime, themeOf } from './theme.js';
 import { ColourPicker } from './colour-picker.js';
+import { ElementInspector, loadPanels } from './element-inspector.js';
+import { editTree } from './edit.js';
+import { isTreeSlide, resetToLayout } from './tree.js';
 
 // Default follows the theme role. The old white and teal values still stored on some slides also read as Default.
 // The other swatches are the deck's active palette (deck.theme), refreshed by syncBackground().
@@ -197,9 +200,10 @@ function autosize(ta) {
 }
 
 export class Inspector {
-  constructor({ root, store, onUpload, onDuplicate, onDelete }) {
+  constructor({ root, store, canvas = null, onUpload, onDuplicate, onDelete }) {
     this.root = root;
     this.store = store;
+    this.canvas = canvas;
     this.onUpload = onUpload;
     this.onDuplicate = onDuplicate;
     this.onDelete = onDelete;
@@ -208,10 +212,44 @@ export class Inspector {
     this.sections = {};
     this.sectionState = loadSectionState();
     this.build();
+    this.buildElementMode();
     store.addEventListener('change', (e) => {
       if (!e.detail.ids || e.detail.ids.includes(this.id) || e.detail.reorder) this.refresh();
+      this.refreshElement();
     });
-    store.addEventListener('replace', (e) => this.refresh(e.detail?.source === 'remote'));
+    store.addEventListener('replace', (e) => { this.refresh(e.detail?.source === 'remote'); this.refreshElement(); });
+  }
+
+  // --- element mode: a non-empty canvas selection swaps the slide form for the element panels ------------------
+
+  buildElementMode() {
+    this.elementRoot = h('div', { class: 'el-insp', 'aria-label': 'Selected elements' });
+    this.root.append(this.elementRoot);
+    if (!this.canvas) return;
+    this.element = new ElementInspector({
+      root: this.elementRoot, store: this.store, canvas: this.canvas, editTree,
+      runCommand: this.canvas.runCommand ? (name) => this.canvas.runCommand(name) : null,
+    });
+    this.canvas.addEventListener('selection', () => this.syncMode());
+    loadPanels().then(() => this.element.refresh(true));
+  }
+
+  syncMode() {
+    const sel = this.canvas?.selection;
+    const on = Boolean(sel && sel.slideId && sel.ids?.length);
+    this.element?.show(on ? { slideId: sel.slideId, ids: sel.ids } : null);
+    this.root.classList.toggle('is-element', on && Boolean(this.element?.active));
+  }
+
+  // After the canvas has redrawn for the same change, so computed values read the new DOM.
+  refreshElement() {
+    if (!this.element?.active || this.elementQueued) return;
+    this.elementQueued = true;
+    queueMicrotask(() => {
+      this.elementQueued = false;
+      this.element.refresh();
+      this.root.classList.toggle('is-element', this.element.active);
+    });
   }
 
   get slide() { return this.id ? this.store.find(this.id) : null; }
@@ -343,8 +381,11 @@ export class Inspector {
     });
     this.hideText = h('input', { type: 'checkbox', id: 'f-hideText' });
     this.hideText.addEventListener('change', () => this.set('hideText', this.hideText.checked || '', { coalesce: false }));
+    this.treeNote = h('div', { class: 'tree-note', hidden: true },
+      h('p', { class: 'muted hint' }, 'Free-form slide: layouts don’t apply.'),
+      h('button', { type: 'button', class: 'link-btn', onclick: () => this.resetToLayout() }, 'Reset to layout'));
     this.layoutField = h('div', { class: 'field' },
-      h('span', { class: 'label' }, 'Composition'), this.layoutGroup,
+      h('span', { class: 'label' }, 'Composition'), this.layoutGroup, this.treeNote,
       h('label', { class: 'check', for: 'f-hideText' }, this.hideText, 'Hide text on slide'));
 
     this.contentSection = this.collapsibleSection('content', 'Content', [
@@ -424,6 +465,14 @@ export class Inspector {
 
     this.form = h('div', { class: 'insp-form' }, head, notes, sections);
     this.root.replaceChildren(this.empty, this.form);
+  }
+
+  resetToLayout() {
+    const id = this.id;
+    this.store.change((deck) => {
+      const s = deck.slides.find((x) => x.id === id);
+      if (s) resetToLayout(s);
+    }, { key: null, detail: { ids: [id], source: 'inspector' } });
   }
 
   toggleAutoAnimate(enabled) {
@@ -850,6 +899,9 @@ export class Inspector {
       b.setAttribute('aria-checked', String(on));
       b.tabIndex = on ? 0 : -1;
     }
+    const tree = isTreeSlide(s);
+    this.layoutGroup.hidden = tree;
+    this.treeNote.hidden = !tree;
     const slotted = isSlottedScene(s.html);
     const textless = TEXTLESS_LAYOUTS.includes(layout) && !slotted;
     this.hideText.checked = textless || (!slotted && s.hideText === true);

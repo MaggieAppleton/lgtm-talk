@@ -38,7 +38,7 @@ const store = new Store();
 const announce = (msg) => { $('announce').textContent = ''; requestAnimationFrame(() => { $('announce').textContent = msg; }); };
 const canvas = new Canvas({ viewport: $('viewport'), store, announce });
 const inspector = new Inspector({
-  root: $('inspector'), store,
+  root: $('inspector'), store, canvas,
   onUpload: (id, file, slot) => uploadInto(id, file, slot),
   onDuplicate: (id) => duplicate(id),
   onDelete: (id) => remove(id),
