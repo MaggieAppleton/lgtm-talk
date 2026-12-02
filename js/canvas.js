@@ -669,7 +669,8 @@ export class Canvas extends EventTarget {
     const moved = d.items.filter((it) => keys.some((key) => it.style[key] !== it.start[key]));
     if (!moved.length) { this.syncOverlay(); return; }
     // One undo step per gesture (materializing the slide is part of it). The repaint settles marks round the text.
-    const byId = new Map(moved.map((it) => [it.id, Object.fromEntries(keys.map((key) => [key, it.style[key] ?? null]))]));
+    // Only the keys the gesture changed, so untouched values (a legacy 3-decimal scale) are never re-rounded.
+    const byId = new Map(moved.map((it) => [it.id, Object.fromEntries(keys.filter((key) => it.style[key] !== it.start[key]).map((key) => [key, it.style[key] ?? null]))]));
     this.store.breakCoalescing();
     patchNodes(this.store, this.focusedId, [...byId.keys()], (id) => byId.get(id), { key: nodeKey(this.focusedId, [...byId.keys()], d.kind) });
     this.store.breakCoalescing();
@@ -1001,6 +1002,10 @@ export class Canvas extends EventTarget {
   }
 
   bindInlineEditing() {
+    // Links inside a slide never navigate the editor away.
+    this.world.addEventListener('click', (e) => {
+      if (e.target.closest?.('a[href]') && !e.target.closest('[contenteditable]')) e.preventDefault();
+    });
     this.world.addEventListener('focusin', (e) => {
       const el = e.target.closest?.('[contenteditable][data-field="title"], [contenteditable][data-field="sub"]');
       if (!el) return;

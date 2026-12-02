@@ -50,6 +50,11 @@
   font: 500 11px/1.3 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums;
 }
 
+/* Up close every element can be hit, whatever pointer-events its scene set (hidden text and the decor stay out). */
+.card.focused section [data-node]:not(.theme-mark) { pointer-events: auto !important; }
+.card.focused section .slide-copy.is-hidden,
+.card.focused section .slide-copy.is-hidden * { pointer-events: none !important; }
+
 /* Up close the slide's elements show the default pointer; a drag shows move. Space pans as before. */
 .card.focused .card-surface { cursor: default; }
 .viewport.is-moving, .viewport.is-moving * { cursor: move !important; }

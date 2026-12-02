@@ -62,6 +62,16 @@ export function slideBox(section, el) {
 
 const isHiddenMark = (el) => !el || el.classList.contains('is-cleared');
 
+// Shown at all: not display none, visibility hidden or opacity 0 (a carousel's resting items), itself or above.
+export function isShown(el) {
+  if (typeof el.checkVisibility === 'function') return el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  for (let p = el; p && p.nodeType === 1; p = p.parentElement) {
+    const cs = getComputedStyle(p);
+    if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+  }
+  return true;
+}
+
 /**
  * The node under a screen point, content first: the innermost text, image, SVG or media under the pointer, even
  * inside a scene's wrappers. A frame is only hit by its own empty area when it paints a fill, border or shadow and
@@ -73,11 +83,15 @@ export function nodeAt(section, clientX, clientY, { deep = false, groups = null,
   if (!section) return null;
   const doc = section.ownerDocument;
   let hit = null;
+  let svgBox = null;
   for (const el of doc.elementsFromPoint(clientX, clientY)) {
     if (!section.contains(el) || el === section) continue;
     if (el.closest('.theme-decor, aside.notes')) continue;
     const owner = ownerNode(section, el);
-    if (!owner || owner.getAttribute('data-node') === 'mark') continue;
+    if (!owner || owner.getAttribute('data-node') === 'mark' || !isShown(owner)) continue;
+    // An SVG counts where it paints (its shapes); its empty box only when nothing else is there, since diagram
+    // overlays often sit over text.
+    if (owner.getAttribute('data-node-type') === 'svg' && el === owner) { svgBox ||= owner; continue; }
     if (owner.getAttribute('data-node-type') === 'frame' && el === owner) {
       const b = slideBox(section, owner);
       if (!paintsBox(owner) || (b.w * b.h) / (SLIDE_W * SLIDE_H) > MAX_FRAME_AREA) continue;
@@ -85,6 +99,7 @@ export function nodeAt(section, clientX, clientY, { deep = false, groups = null,
     hit = owner;
     break;
   }
+  hit ||= svgBox;
   if (!hit) return markAt(section, clientX, clientY) ? 'mark' : null;
   let id = nodeIdOf(hit);
   if (deep || !groups || !groups.size) return id;
@@ -153,7 +168,7 @@ export function pickableNodes(section, { groups = null } = {}) {
   if (!section) return out;
   for (const el of section.querySelectorAll('[data-node]')) {
     const id = nodeIdOf(el);
-    if (id === 'mark' || el.closest('.slide-copy.is-hidden')) continue;
+    if (id === 'mark' || el.closest('.slide-copy.is-hidden') || !isShown(el)) continue;
     const chain = ancestorIds(section, id);
     if (groups && chain.some((a) => groups.has(a))) continue;
     const isFrame = el.getAttribute('data-node-type') === 'frame';
