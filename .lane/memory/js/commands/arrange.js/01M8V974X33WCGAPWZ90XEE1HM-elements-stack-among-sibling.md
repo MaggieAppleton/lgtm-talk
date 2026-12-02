@@ -3,6 +3,10 @@ id: 01M8V974X33WCGAPWZ90XEE1HM
 anchor: '@file'
 created: 2026-12-02T11:46:10Z
 norm: '1'
+sig: e3b0c44298fc1c14
+body_hash: 6c12909e4ae4d66f
+raw_hash: 61d42c25e5eef7fb
+lines: 1-257
 supersedes: 01M8V5GBEBF2QE9PZJWRA7CQM8
 ---
 

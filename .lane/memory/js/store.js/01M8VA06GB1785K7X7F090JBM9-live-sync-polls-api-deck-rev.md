@@ -3,6 +3,10 @@ id: 01M8VA06GB1785K7X7F090JBM9
 anchor: method applyRemote
 created: 2026-12-02T11:59:51Z
 norm: '1'
+sig: 3ee4170f2768c175
+body_hash: 68f3dc5c2fd44675
+raw_hash: efa94f92c5f31715
+lines: 359-419
 supersedes: 01M8P668Z864348TWAPHK3DH5S
 ---
 
