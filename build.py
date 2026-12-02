@@ -9,7 +9,7 @@ from deck import (ANIMATE_MAX, BODY_STYLE_RANGES, BOX_RANGES, HEADING_STYLE_RANG
                   SUB_STYLE_RANGES, body_value_ok, heading_value_ok, in_range, migrate, sub_value_ok, validate)
 from theme import (SLOTS, decor_markup, inline_mark_markup, inline_mark_shape_of, is_hex, normalize_deck_theme,
                    resolve_deck_theme, theme_of, theme_vars)
-from tree import VOID_TAGS, css_number, escape_attr, is_tree_slide, node_css, style_text
+from tree import VOID_TAGS, css_number, escape_attr, frame_attrs, is_tree_slide, node_css, style_text
 
 ROOT = Path(__file__).resolve().parent
 e = html.escape
@@ -776,7 +776,8 @@ def _render_node(node, env):
         base = (["slide-copy"] + (["is-hidden"] if env.hidden else [])) if node.get("slot") == "copy" else (
             ["media-pair"] if node.get("slot") == "pair" else [])
         tag = node.get("tag") or "div"
-        return _open_tag(tag, node, css, env.address, base) + _render_nodes(node.get("children"), env) + f"</{tag}>"
+        shown = {**node, "attrs": frame_attrs(node)}
+        return _open_tag(tag, shown, css, env.address, base) + _render_nodes(node.get("children"), env) + f"</{tag}>"
     if kind == "text":
         if node.get("slot") and not node.get("tag"):
             markup = _layout_text(node, css, env)

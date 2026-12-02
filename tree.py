@@ -616,6 +616,29 @@ def is_tree_slide(slide):
     return isinstance(tree, dict) and tree.get("v") == TREE_VERSION and isinstance(tree.get("nodes"), list)
 
 
+def carries_match_key(node):
+    """Whether a node, or anything inside it, carries its own Magic Move key. Mirrors carriesMatchKey() in js/tree.js."""
+    if not isinstance(node, dict):
+        return False
+    data_id = (node.get("attrs") or {}).get("data-id")
+    if isinstance(data_id, str) and data_id:
+        return True
+    if node.get("morph") is True or node.get("type") in ("media", "image", "video"):
+        return True
+    if node.get("type") == "svg" and re.search(r"\bdata-id\s*=", node.get("markup") or ""):
+        return True
+    children = node.get("children")
+    return any(carries_match_key(c) for c in (children if isinstance(children, list) else []))
+
+
+def frame_attrs(node):
+    """A frame's attributes as rendered: without data-id over a child with a match key. As frameAttrs() in js."""
+    attrs = node.get("attrs") or {}
+    if "data-id" not in attrs or not any(carries_match_key(c) for c in (node.get("children") or [])):
+        return attrs
+    return {k: v for k, v in attrs.items() if k != "data-id"}
+
+
 def materialize(slide):
     """Convert a slide in place, as materialize() in js/tree.js. Returns the tree."""
     if is_tree_slide(slide):

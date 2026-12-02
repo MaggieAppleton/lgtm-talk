@@ -146,7 +146,10 @@ def styled_slide():
     t["nodes"][0]["style"] = {"gap": 32, "padding": 12}
     t["nodes"][0]["children"][0]["style"] = dict(EVERY_STYLE)
     t["nodes"][0]["children"][2]["style"] = {"bulletSize": 120, "bulletColor": "a3/50", "bulletIndent": 2, "itemGap": 20}
-    t["nodes"].append({"id": "g", "type": "frame", "style": {"display": "grid", "columns": 2, "shadow": "frame", "z": 2},
+    # "g" holds an image (matched by src), so its data-id must not render; "k" holds only text, so it keeps one.
+    t["nodes"].append({"id": "k", "type": "frame", "attrs": {"data-id": "keep"}, "children": [
+        {"id": "t2", "type": "text", "tag": "p", "text": "Kept"}]})
+    t["nodes"].append({"id": "g", "type": "frame", "attrs": {"data-id": "grp"}, "style": {"display": "grid", "columns": 2, "shadow": "frame", "z": 2},
                        "children": [
                            {"id": "t1", "type": "text", "tag": "p", "text": "Literal **bold** ==accent==", "style": {"fontSize": 28}},
                            {"id": "i1", "type": "image", "src": "assets/x.png", "attrs": {"alt": "x"}, "style": {"radius": 999, "fit": "contain"}, "space": True},
@@ -313,8 +316,7 @@ class ConversionTests(unittest.TestCase):
 
     def test_render_without_trees_is_unchanged(self):
         deck = real_deck()
-        self.assertFalse(any("tree" in s for s in deck["slides"]))
-        for slide in deck["slides"][:5]:
+        for slide in [s for s in deck["slides"] if "tree" not in s][:5]:
             self.assertNotIn("data-node", slide_markup(slide, 1))
 
 
@@ -353,6 +355,17 @@ class ParityTests(unittest.TestCase):
                 py = slide_markup(converted, self.nums.get(slide["id"]), self.resolved)
                 self.assertEqual(canon(section_content(markup), LEGACY_ATTR_DIFFERENCES, skip_diagrams=True),
                                  canon(section_content(py), LEGACY_ATTR_DIFFERENCES, skip_diagrams=True))
+
+    def test_frames_over_matched_children_drop_their_data_id(self):
+        rendered = js({"slides": [styled_slide()], "mode": "legacy", "theme": self.theme})[0]
+        py = slide_markup(styled_slide(), None, self.resolved)
+        for markup in (rendered, py):
+            self.assertNotIn('data-id="grp"', markup)
+            self.assertIn('data-id="keep"', markup)
+        self.assertFalse(tree.carries_match_key({"id": "a", "type": "text", "text": "x"}))
+        self.assertTrue(tree.carries_match_key({"id": "a", "type": "frame", "children": [
+            {"id": "b", "type": "svg", "markup": '<g data-id="x"></g>'}]}))
+        self.assertTrue(tree.carries_match_key({"id": "a", "type": "text", "slot": "title", "morph": True}))
 
     def test_canvas_addresses_every_node_alike(self):
         rendered = js({"slides": self.slides, "mode": "address", "theme": self.theme})

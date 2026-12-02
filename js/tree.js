@@ -337,6 +337,27 @@ export function walk(tree, fn) {
   visit(tree?.nodes || [], null, 0);
 }
 
+/**
+ * Whether a node, or anything inside it, carries its own Magic Move key: an authored data-id, a bound morph text,
+ * media, an image or video (Reveal matches those by src), or SVG markup with a data-id. A frame over such a child
+ * never emits its own data-id: Reveal would move both and double-translate the child. build.py mirrors this.
+ */
+export function carriesMatchKey(node) {
+  if (!node || typeof node !== 'object') return false;
+  if (typeof node.attrs?.['data-id'] === 'string' && node.attrs['data-id']) return true;
+  if (node.morph === true || ['media', 'image', 'video'].includes(node.type)) return true;
+  if (node.type === 'svg' && /\bdata-id\s*=/.test(node.markup || '')) return true;
+  return (Array.isArray(node.children) ? node.children : []).some(carriesMatchKey);
+}
+
+/** A frame's attributes as rendered: without data-id when a child carries a match key (carriesMatchKey). */
+export function frameAttrs(node) {
+  const attrs = node.attrs || {};
+  if (!('data-id' in attrs) || !(node.children || []).some(carriesMatchKey)) return attrs;
+  const { 'data-id': _drop, ...rest } = attrs;
+  return rest;
+}
+
 export function findNode(tree, id) {
   let found = null;
   walk(tree, (node, parent, index) => { if (!found && node.id === id) found = { node, parent, index }; });

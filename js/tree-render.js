@@ -3,7 +3,7 @@
 // authored scene nodes are rebuilt from their tag, attributes and CSS. build.py render_tree_html() mirrors this.
 
 import { renderHeading, renderSubtitle, renderBody, mediaSlot, dividerKickerClass, slotMarkup, bodyInlineMarkup, layoutOf } from './slides.js';
-import { nodeCss } from './tree.js';
+import { nodeCss, frameAttrs } from './tree.js';
 import { escapeAttr } from './html-tree.js';
 
 /** Authored CSS first, then the node's declarations: "a: 1; b: 2". The same text as build.py style_text(). */
@@ -90,7 +90,7 @@ function renderNode(parent, node, env) {
   switch (node.type) {
     case 'frame': {
       const base = node.slot === 'copy' ? ['slide-copy', env.hidden && 'is-hidden'] : node.slot === 'pair' ? ['media-pair'] : [];
-      const el = build(node.tag || 'div', node, css, env, base);
+      const el = build(node.tag || 'div', { ...node, attrs: frameAttrs(node) }, css, env, base);
       renderNodes(el, node.children, env);
       parent.append(el);
       return;
