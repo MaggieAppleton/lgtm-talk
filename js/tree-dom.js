@@ -101,6 +101,7 @@ export function nodeAt(section, clientX, clientY, { deep = false, groups = null,
   }
   hit ||= svgBox;
   if (!hit) return markAt(section, clientX, clientY) ? 'mark' : null;
+  hit = bulletAt(section, clientX, clientY, hit) || hit;
   let id = nodeIdOf(hit);
   if (deep || !groups || !groups.size) return id;
   // Climb to the outermost group, or the outermost one inside the entered group.
@@ -258,4 +259,48 @@ export function applyNodeCss(el, css, node = null) {
 // Preview a node's style: the renderer's own CSS for it.
 export function previewNodeStyle(el, node, style, { media = node?.type === 'media' } = {}) {
   applyNodeCss(el, nodeCss(style, { media }), node);
+}
+
+// --- list bullets (slice 6) ------------------------------------------------------------------------------------------
+// A star bullet is an li::before with no box of its own, so a click on it lands on its item. The bullet's area (the
+// item's hanging indent on its first line) picks the list instead: a bound body, or a ul/ol node.
+
+const BULLET_PAD = 3;
+let bulletPick = null;
+
+// The item's bullet area in screen px: its indent (or the star's column), first line only.
+function bulletZone(li, k) {
+  const r = li.getBoundingClientRect();
+  const cs = getComputedStyle(li);
+  const before = getComputedStyle(li, '::before');
+  if (!before || before.content === 'none' || before.display === 'none') return null;
+  const size = parseFloat(cs.fontSize) || 16;
+  const line = parseFloat(cs.lineHeight) || size * 1.3;
+  const star = (parseFloat(before.width) || 0) + Math.max(0, parseFloat(before.marginRight) || 0);
+  const indent = Math.max(parseFloat(cs.paddingLeft) || 0, star, size * 0.6);
+  return { left: r.left - BULLET_PAD, right: r.left + indent * k + BULLET_PAD, top: r.top - BULLET_PAD, bottom: r.top + line * k + BULLET_PAD };
+}
+
+/**
+ * The list element (addressed) whose star bullet is under a screen point, or null. `within`: only an item inside
+ * this element counts (the element hit testing found). Records the pick for the List panel (takeBulletPick).
+ */
+export function bulletAt(section, clientX, clientY, within = null) {
+  if (!section) return null;
+  const top = section.ownerDocument.elementsFromPoint(clientX, clientY).find((el) => section.contains(el) && el !== section);
+  const li = top?.closest?.('li');
+  if (!li || !section.contains(li) || (within && !within.contains(li))) return null;
+  const list = ownerNode(section, li.parentElement);
+  if (!list) return null;
+  const z = bulletZone(li, sectionScale(section).k);
+  if (!z || clientX < z.left || clientX > z.right || clientY < z.top || clientY > z.bottom) return null;
+  bulletPick = { id: nodeIdOf(list), at: Date.now() };
+  return list;
+}
+
+/** True once when node `id` was just picked by its bullet (within `ms`), so the List panel can open itself. */
+export function takeBulletPick(id, ms = 1500) {
+  const hit = bulletPick && bulletPick.id === id && Date.now() - bulletPick.at <= ms;
+  if (hit) bulletPick = null;
+  return Boolean(hit);
 }

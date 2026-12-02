@@ -110,6 +110,7 @@ export const STYLE_PROPS = {
   bulletSize: num('list', 40, 200, 0),
   bulletColor: { group: 'list', type: 'colour' },
   bulletIndent: num('list', 0.6, 3, 2),
+  itemGap: num('list', 0, 200, 1),
   background: { group: 'fill', type: 'colour' },
   borderWidth: { group: 'fill', type: 'border', range: [1, 16] },
   borderStyle: choice('fill', 'solid', 'dashed', 'dotted'),
@@ -207,6 +208,7 @@ function declsFor(key, st) {
     case 'bulletSize': return [['--slide-bullet-size', `${cssNumber(v / 100, 2)}em`]];
     case 'bulletColor': return [['--slide-small-mark', colourCss(v)]];
     case 'bulletIndent': return [['--bullet-indent', `${cssNumber(v, 2)}em`]];
+    case 'itemGap': return [['--list-gap', px(v)]];
     case 'background': return [['background', colourCss(v)]];
     case 'borderWidth': {
       const w = v === 'hairline' ? '0.5px' : px(v);

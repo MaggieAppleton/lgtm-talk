@@ -131,7 +131,7 @@ EVERY_STYLE = {
     "gap": 24, "rowGap": 8, "columnGap": 12, "align": "center", "justify": "space-between", "columns": 3,
     "padding": [8, 16, 8, 16], "font": "lyon", "fontSize": "heading", "fontWeight": 650, "lineHeight": 1.1,
     "tracking": -0.012, "textAlign": "center", "textWrap": "balance", "color": "a1/60", "bulletSize": 80,
-    "bulletColor": "a2", "bulletIndent": 1.5, "background": "paper/90", "borderWidth": "hairline",
+    "bulletColor": "a2", "bulletIndent": 1.5, "itemGap": 14, "background": "paper/90", "borderWidth": "hairline",
     "borderStyle": "dashed", "borderColor": "ink/20", "borderSides": "y", "radius": 10,
     "shadow": {"x": 0, "y": 14, "blur": 36, "spread": -14, "color": "fg/30"}, "fit": "cover", "focus": "top-left",
     "opacity": 85, "blur": 2, "blend": "multiply",
@@ -145,7 +145,7 @@ def styled_slide():
     t = tree.derive_tree(s)
     t["nodes"][0]["style"] = {"gap": 32, "padding": 12}
     t["nodes"][0]["children"][0]["style"] = dict(EVERY_STYLE)
-    t["nodes"][0]["children"][2]["style"] = {"bulletSize": 120, "bulletColor": "a3/50", "bulletIndent": 2}
+    t["nodes"][0]["children"][2]["style"] = {"bulletSize": 120, "bulletColor": "a3/50", "bulletIndent": 2, "itemGap": 20}
     t["nodes"].append({"id": "g", "type": "frame", "style": {"display": "grid", "columns": 2, "shadow": "frame", "z": 2},
                        "children": [
                            {"id": "t1", "type": "text", "tag": "p", "text": "Literal **bold** ==accent==", "style": {"fontSize": 28}},
@@ -209,6 +209,7 @@ class VocabularyTests(unittest.TestCase):
         self.assertEqual(decls["box-shadow"], "0px 14px 36px -14px color-mix(in srgb, var(--slide-fg) 30%, transparent)")
         self.assertEqual(decls["grid-template-columns"], "repeat(3, minmax(0, 1fr))")
         self.assertEqual(decls["--slide-bullet-size"], "0.8em")
+        self.assertEqual(decls["--list-gap"], "14px")
         self.assertEqual(decls["opacity"], "0.85")
         self.assertEqual(decls["object-position"], "left top")
         self.assertEqual([k for k, _ in css["decls"]][:3], ["height", "rotate", "position"])

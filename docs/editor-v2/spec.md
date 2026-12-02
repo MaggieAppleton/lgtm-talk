@@ -116,6 +116,7 @@ Absent means "inherit, or whatever the CSS already does". `null` in a patch dele
 | List | `bulletSize` | 40…200 (% of 1em) | `--slide-bullet-size` |
 | | `bulletColor` | colour token | `--slide-small-mark` (star bullets and `::marker`) |
 | | `bulletIndent` | 0.6…3 em, 0.05 | `--bullet-indent` (new; default 1.25em keeps today's look) |
+| | `itemGap` | 0…200 px | `--list-gap` (gap between a body's list items; default 8px keeps today's look). A `ul`/`ol` node uses `gap` |
 | Fill, border, shadow | `background` | colour token | `background` |
 | | `borderWidth` | `hairline` or 1…16 px | `border-width` (hairline = 0.5px: one device pixel when presented) |
 | | `borderStyle` | `solid` `dashed` `dotted` | `border-style` (defaults to solid when a width is set) |

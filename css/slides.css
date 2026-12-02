@@ -6,7 +6,7 @@ theme layers (role colours, ground, marks and grain; values in css/theme.css).
 .reveal .body { font-family: var(--font-body); font-size: var(--slide-body-size, var(--body-size)); font-weight: var(--body-weight); line-height: var(--body-leading); letter-spacing: var(--body-tracking); font-variation-settings: var(--body-axes); color: var(--slide-fg, var(--ink)); max-width: 52ch; display: flex; flex-direction: column; gap: 16px; }
 .reveal .body p { margin: 0; }
 .reveal .body ul,
-.reveal .body ol { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 8px; }
+.reveal .body ol { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: var(--list-gap, 8px); }
 /* Star bullet markers: match the slide's active jig mark shape, hang-indented cleanly on wrapped lines.
    The star sits inline on the first line, centred on its x-height (vertical-align: 0.5ex less half the star),
    so it stays level with the text in any body font or line height. slide.style.bulletSize sets its size. */
