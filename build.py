@@ -953,11 +953,13 @@ html,body,.reveal-viewport{{background:#000 !important;}}
 <script src="vendor/reveal/plugin/notes/notes.js"></script>
 <script src="js/theme-data.js"></script>
 <script src="js/theme-runtime.js"></script>
+<script src="js/magic-rotate.js"></script>
 <script>
 // Custom grounds get their text, label and mark colours from the same runtime as the editor.
 const sections=[...document.querySelectorAll('.slides > section')];
 {theme_script}
-const deck = new Reveal({{hash:true,width:1280,height:720,margin:0,center:true,embedded:false,controls:false,progress:false,slideNumber:false,transition:'fade',transitionSpeed:'fast',autoAnimateEasing:'cubic-bezier(0.22, 1, 0.36, 1)',autoAnimateDuration:0.75,autoAnimateUnmatched:true,autoAnimateMatcher(fromSlide,toSlide){{return this.getAutoAnimatePairs(fromSlide,toSlide).filter(({{from,to}})=>!from.closest('.is-hidden, .is-cleared')&&!to.closest('.is-hidden, .is-cleared'));}},plugins:[RevealNotes]}});
+const deck = new Reveal({{hash:true,width:1280,height:720,margin:0,center:true,embedded:false,controls:false,progress:false,slideNumber:false,transition:'fade',transitionSpeed:'fast',autoAnimateEasing:'cubic-bezier(0.22, 1, 0.36, 1)',autoAnimateDuration:0.75,autoAnimateUnmatched:true,autoAnimateMatcher(fromSlide,toSlide){{return MagicMoveRotation.adjust(this.getAutoAnimatePairs(fromSlide,toSlide).filter(({{from,to}})=>!from.closest('.is-hidden, .is-cleared')&&!to.closest('.is-hidden, .is-cleared')),this);}},plugins:[RevealNotes]}});
+MagicMoveRotation.install(deck);
 deck.initialize().then(()=>{{
   // Keep marks clear of text, as in the editor; again once fonts (and any per-slide overrides) have loaded.
   const clear=()=>sections.forEach(s=>DeckThemeRuntime.clearMarks(s));

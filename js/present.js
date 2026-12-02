@@ -18,6 +18,7 @@ import {
 } from './slides.js';
 import { runtime, setActiveTheme, settleMarks } from './theme.js';
 import { linkReveal, handleEscape } from './present-sync.js';
+import './magic-rotate.js'; // globalThis.MagicMoveRotation: rotation in Magic Move (also loaded by index.html)
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -77,11 +78,13 @@ async function start() {
     autoAnimateDuration: 0.75,
     autoAnimateUnmatched: true,
     autoAnimateMatcher(fromSlide, toSlide) {
-      return this.getAutoAnimatePairs(fromSlide, toSlide).filter(
+      const pairs = this.getAutoAnimatePairs(fromSlide, toSlide).filter(
         ({ from, to }) => !from.closest('.is-hidden, .is-cleared') && !to.closest('.is-hidden, .is-cleared')
       );
+      return globalThis.MagicMoveRotation.adjust(pairs, this);
     },
   });
+  globalThis.MagicMoveRotation.install(reveal);
   await reveal.initialize();
   const settleAll = () => { for (const section of holder.children) settleMarks(section); };
   settleAll();
