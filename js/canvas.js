@@ -11,8 +11,9 @@ import { Selection } from './selection.js';
 import { nodeEl, nodeAt, nodeRect, measureNode, ancestorIds, pickableNodes, siblingRects, previewNodeStyle, isGroupNode } from './tree-dom.js';
 import { patchNodes, nodeKey, styleOfNode } from './edit.js';
 import { runKey } from './commands.js';
-import { snapTargets, snapMove, resizeRect, sizePatch, anchorOf, pointIn, positionFix, movedOffset, unionRect, intersects, rectFromPoints, isCorner, SNAP_SCREEN_PX } from './transform.js';
-import { ElementOverlay } from './element-overlay.js';
+import './commands/arrange.js';
+import { snapTargets, snapMove, resizeRect, sizePatch, anchorOf, positionFix, movedOffset, unionRect, intersects, rectFromPoints, isCorner, SNAP_SCREEN_PX, rotateBy, toLocal, rotatedPoint, centreOf } from './transform.js';
+import { ElementOverlay, rotateCursor, CORNER_TURN } from './element-overlay.js';
 
 const GAP_X = 160;
 const GAP_Y = 260; // room for the label above each slide
@@ -578,7 +579,7 @@ export class Canvas extends EventTarget {
     const section = this.focusedSection;
     const tree = this.focusedTree;
     if (!section || !tree) return false;
-    let ids = g.kind === 'resize' ? [this.selection.primary] : [...this.selection.ids];
+    let ids = g.kind === 'move' ? [...this.selection.ids] : [this.selection.primary];
     // Moving a frame moves its children: don't move a child twice.
     ids = ids.filter((id) => id === 'mark' || !ancestorIds(section, id).some((a) => ids.includes(a)));
     const items = [];
@@ -600,7 +601,11 @@ export class Canvas extends EventTarget {
     };
     this.overlay.setHover(null);
     this.overlay.setActive(true);
-    this.viewport.classList.add(g.kind === 'move' ? 'is-moving' : 'is-resizing');
+    if (g.kind === 'rotate') {
+      Object.assign(this.elDrag, { from: this.toSlide(g.x, g.y), turn: CORNER_TURN[g.corner] || 0 });
+      this.viewport.style.setProperty('--rotate-cursor', rotateCursor(this.elDrag.turn + items[0].m.rotate));
+    }
+    this.viewport.classList.add(`is-${g.kind === 'move' ? 'moving' : g.kind === 'rotate' ? 'rotating' : 'resizing'}`);
     return true;
   }
 
@@ -625,6 +630,18 @@ export class Canvas extends EventTarget {
       this.overlay.setGuides(m.guides);
       return;
     }
+    // Rotate one element about its centre: Shift snaps to 15°, else right angles catch within 3°.
+    if (d.kind === 'rotate') {
+      const it = d.items[0];
+      const angle = rotateBy(it.m.rotate, centreOf(it.m.rect), d.from, this.toSlide(e.clientX, e.clientY), { shift: e.shiftKey });
+      it.style = { ...it.start, rotate: angle };
+      previewNodeStyle(it.el, it.node, it.style);
+      const shown = { ...it.m.rect, rotate: angle };
+      this.overlay.setSelection([shown], shown, this.nodeKind(it.id));
+      this.viewport.style.setProperty('--rotate-cursor', rotateCursor(d.turn + angle));
+      this.overlay.setReadout(`${angle}°`, shown);
+      return;
+    }
     // Resize one element. Text corners and the star scale; everything else sizes, corners keeping the aspect ratio
     // unless Shift. Option resizes from the centre; ⌘ turns snapping off.
     const it = d.items[0];
@@ -632,7 +649,10 @@ export class Canvas extends EventTarget {
     const scales = kind === 'mark' || (kind === 'text' && isCorner(d.handle));
     const aspect = isCorner(d.handle) && (scales || !e.shiftKey);
     const start = it.m.rect;
-    const r = resizeRect(start, d.handle, dx, dy, { aspect, fromCenter: e.altKey, targets: d.targets, distance, off: e.metaKey });
+    // A turned element resizes in its own axes (and doesn't snap to the slide's).
+    const turn = it.m.rotate || 0;
+    ({ dx, dy } = toLocal(dx, dy, turn));
+    const r = resizeRect(start, d.handle, dx, dy, { aspect, fromCenter: e.altKey, targets: d.targets, distance, off: e.metaKey || Boolean(turn) });
     let style = { ...it.start, ...sizePatch(scales ? 'scale' : 'size', d.handle, start, r.rect, { scale: it.m.scale, parentScale: it.m.parentScale }) };
     previewNodeStyle(it.el, it.node, style);
     // Flow can move a resized element (centred text, a flex row): measure, then put the anchor back.
@@ -640,12 +660,12 @@ export class Canvas extends EventTarget {
     let got = nodeRect(section, it.id);
     const anchor = anchorOf(start, d.handle, e.altKey);
     if (got) {
-      style = { ...style, ...positionFix(style, pointIn(r.rect, anchor), pointIn(got, anchor), it.m.parentScale) };
+      style = { ...style, ...positionFix(style, rotatedPoint(r.rect, anchor, turn), rotatedPoint(got, anchor, turn), it.m.parentScale) };
       previewNodeStyle(it.el, it.node, style);
       got = nodeRect(section, it.id) || got;
     }
     it.style = style;
-    const shown = got ? { ...got } : r.rect;
+    const shown = got ? { ...got } : { ...r.rect, rotate: turn };
     this.overlay.setSelection([shown], shown, kind);
     this.overlay.setGuides(r.guides);
     this.overlay.setReadout(`${Math.round(shown.w)} × ${Math.round(shown.h)}`, shown);
@@ -655,7 +675,7 @@ export class Canvas extends EventTarget {
     const d = this.elDrag;
     if (!d) return;
     this.elDrag = null;
-    this.viewport.classList.remove('is-moving', 'is-resizing');
+    this.viewport.classList.remove('is-moving', 'is-resizing', 'is-rotating');
     this.overlay.setActive(false);
     this.overlay.setGuides([]);
     this.overlay.setReadout(null);
@@ -665,7 +685,7 @@ export class Canvas extends EventTarget {
       this.syncOverlay();
       return;
     }
-    const keys = ['x', 'y', 'w', 'h', 'scale'];
+    const keys = ['x', 'y', 'w', 'h', 'scale', 'rotate'];
     const moved = d.items.filter((it) => keys.some((key) => it.style[key] !== it.start[key]));
     if (!moved.length) { this.syncOverlay(); return; }
     // One undo step per gesture (materializing the slide is part of it). The repaint settles marks round the text.
@@ -842,7 +862,7 @@ export class Canvas extends EventTarget {
       if (!gesture.moved && Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       // Capture only once it's a drag, so plain clicks keep their real target.
       if (!gesture.moved) vp.setPointerCapture(e.pointerId);
-      if (gesture.kind === 'move' || gesture.kind === 'resize') {
+      if (gesture.kind === 'move' || gesture.kind === 'resize' || gesture.kind === 'rotate') {
         if (!gesture.moved) {
           gesture.moved = true;
           if (!this.beginElDrag(gesture)) { gesture = null; return; }
@@ -963,6 +983,13 @@ export class Canvas extends EventTarget {
   // Press on the focused slide: a handle resizes, an element is selected (Shift adds or removes) and can be dragged,
   // and empty area starts a marquee.
   pressElement(e, g) {
+    // Just outside a corner: turn it.
+    const zone = e.target.closest('.el-rotate');
+    if (zone && this.selection.ids.length === 1) {
+      g.kind = 'rotate';
+      g.corner = zone.dataset.corner;
+      return;
+    }
     const handle = e.target.closest('.el-handle');
     if (handle && this.selection.ids.length === 1) {
       g.kind = 'resize';

@@ -14,8 +14,9 @@ export const NUDGE_FINE = 1;
 const round1 = (v) => Math.floor(v * 10 + 0.5) / 10 + 0;
 export const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 
+// The box round several rects; a turned rect counts by the box round its corners.
 export function unionRect(rects) {
-  const list = rects.filter(Boolean);
+  const list = rects.filter(Boolean).map((r) => (r.rotate ? rotatedBounds(r) : r));
   if (!list.length) return null;
   const x = Math.min(...list.map((r) => r.x));
   const y = Math.min(...list.map((r) => r.y));
@@ -200,4 +201,84 @@ export function movedOffset(style, dx, dy, parentScale = 1) {
 // Arrow key nudges: 4px, 16 with Shift, 1 with Option.
 export function nudgeStep(e) {
   return e.altKey ? NUDGE_FINE : e.shiftKey ? NUDGE_BIG : NUDGE;
+}
+
+// --- rotation (slice 3) ------------------------------------------------------------------------------------------
+
+export const ROTATE_STEP = 15;
+// Without Shift, the right angles still catch within this many degrees.
+export const ROTATE_CATCH = 3;
+
+// An angle in (-180, 180].
+export function normAngle(deg) {
+  let a = ((deg % 360) + 360) % 360;
+  if (a > 180) a -= 360;
+  return a + 0;
+}
+
+/**
+ * The angle a rotate drag lands on: whole degrees, 15° steps with Shift, else caught by 0, 90, 180 and 270 within 3°.
+ */
+export function snapAngle(deg, { shift = false } = {}) {
+  let a = normAngle(deg);
+  if (shift) a = Math.round(a / ROTATE_STEP) * ROTATE_STEP;
+  else {
+    const right = Math.round(a / 90) * 90;
+    a = Math.abs(a - right) <= ROTATE_CATCH ? right : Math.round(a);
+  }
+  return normAngle(a);
+}
+
+// The direction from `c` to `p` in degrees (clockwise on screen, 0 pointing right).
+export const angleOf = (c, p) => (Math.atan2(p.y - c.y, p.x - c.x) * 180) / Math.PI;
+
+// The angle after turning a node about its centre `c` from pointer `from` to pointer `to`, starting at `start`.
+export function rotateBy(start, c, from, to, opts = {}) {
+  return snapAngle((start || 0) + angleOf(c, to) - angleOf(c, from), opts);
+}
+
+const rad = (deg) => (deg * Math.PI) / 180;
+
+// A point turned by `deg` about `c`.
+export function rotatePoint(p, c, deg) {
+  if (!deg) return { x: p.x, y: p.y };
+  const cos = Math.cos(rad(deg));
+  const sin = Math.sin(rad(deg));
+  const dx = p.x - c.x;
+  const dy = p.y - c.y;
+  return { x: c.x + dx * cos - dy * sin, y: c.y + dx * sin + dy * cos };
+}
+
+// A screen-axis drag delta in a node's own axes, for a node turned by `deg`.
+export function toLocal(dx, dy, deg) {
+  if (!deg) return { dx, dy };
+  const p = rotatePoint({ x: dx, y: dy }, { x: 0, y: 0 }, -deg);
+  return { dx: p.x, dy: p.y };
+}
+
+export const centreOf = (r) => ({ x: r.x + r.w / 2, y: r.y + r.h / 2 });
+
+// Where a point of a rect ({ fx, fy } fractions, as anchorOf) is on the slide once the rect turns about its centre.
+export function rotatedPoint(rect, anchor, deg = rect.rotate || 0) {
+  return rotatePoint(pointIn(rect, anchor), centreOf(rect), deg);
+}
+
+// The axis-aligned box round a rect turned about its centre by `deg` (rect.rotate when not given).
+export function rotatedBounds(rect, deg = rect.rotate || 0) {
+  if (!deg) return { x: rect.x, y: rect.y, w: rect.w, h: rect.h };
+  const c = centreOf(rect);
+  const pts = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([fx, fy]) => rotatePoint(pointIn(rect, { fx, fy }), c, deg));
+  const xs = pts.map((p) => p.x);
+  const ys = pts.map((p) => p.y);
+  const x = Math.min(...xs);
+  const y = Math.min(...ys);
+  return { x, y, w: Math.max(...xs) - x, h: Math.max(...ys) - y };
+}
+
+// The resize cursor for a handle on a node turned by `deg`: the handle's own direction, turned with it.
+const RESIZE_CURSORS = ['ew-resize', 'nwse-resize', 'ns-resize', 'nesw-resize'];
+const HANDLE_ANGLE = { e: 0, se: 45, s: 90, sw: 135, w: 180, nw: 225, n: 270, ne: 315 };
+export function resizeCursor(handle, deg = 0) {
+  const a = (((HANDLE_ANGLE[handle] ?? 0) + deg) % 180 + 180) % 180;
+  return RESIZE_CURSORS[Math.round(a / 45) % 4];
 }
