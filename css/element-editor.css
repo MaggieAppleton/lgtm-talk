@@ -1,0 +1,56 @@
+/* Selecting and moving elements up close (js/element-overlay.js). Everything sits in the card in slide px and
+   divides by --z (the camera zoom), so lines and handles stay the same size on screen. */
+
+.el-overlay { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; pointer-events: none; z-index: 2; }
+.el-overlay [hidden] { display: none; }
+
+.el-hover, .el-outline, .el-frame { position: absolute; box-sizing: border-box; }
+.el-hover { outline: calc(1px / var(--z)) solid var(--accent); opacity: 0.6; }
+.el-outline { outline: calc(1px / var(--z)) solid var(--accent); }
+.el-frame { outline: calc(1px / var(--z)) solid var(--accent); }
+
+.el-handle {
+  position: absolute; width: calc(8px / var(--z)); height: calc(8px / var(--z));
+  margin: calc(-4px / var(--z)) 0 0 calc(-4px / var(--z));
+  box-sizing: border-box; background: #fff;
+  border: calc(1px / var(--z)) solid var(--accent); border-radius: calc(1.5px / var(--z));
+  pointer-events: auto;
+}
+/* A wider, invisible grab area round each handle. */
+.el-handle::before { content: ""; position: absolute; inset: calc(-4px / var(--z)); }
+.el-handle.h-nw { left: 0; top: 0; cursor: nwse-resize; }
+.el-handle.h-n { left: 50%; top: 0; cursor: ns-resize; }
+.el-handle.h-ne { left: 100%; top: 0; cursor: nesw-resize; }
+.el-handle.h-e { left: 100%; top: 50%; cursor: ew-resize; }
+.el-handle.h-se { left: 100%; top: 100%; cursor: nwse-resize; }
+.el-handle.h-s { left: 50%; top: 100%; cursor: ns-resize; }
+.el-handle.h-sw { left: 0; top: 100%; cursor: nesw-resize; }
+.el-handle.h-w { left: 0; top: 50%; cursor: ew-resize; }
+
+/* Text: sides set the width, corners scale. The star only scales. Several elements move together. */
+.el-frame[data-kind="text"] .el-handle:is(.h-n, .h-s),
+.el-frame[data-kind="mark"] .el-handle:is(.h-n, .h-s, .h-e, .h-w),
+.el-frame[data-kind="multi"] .el-handle,
+.el-overlay.is-active .el-handle { display: none; }
+.el-overlay.is-active .el-hover { display: none; }
+
+.el-marquee {
+  position: absolute; box-sizing: border-box;
+  outline: calc(1px / var(--z)) solid var(--accent); background: var(--accent-soft);
+}
+
+.el-guide { position: absolute; background: #e0457b; }
+.el-guide.x { width: calc(1px / var(--z)); margin-left: calc(-0.5px / var(--z)); }
+.el-guide.y { height: calc(1px / var(--z)); margin-top: calc(-0.5px / var(--z)); }
+
+.el-readout {
+  position: absolute; translate: -50% calc(8px / var(--z)); transform-origin: 50% 0;
+  scale: calc(1 / var(--z)); white-space: nowrap;
+  padding: 2px 5px; border-radius: 3px; background: var(--accent); color: #fff;
+  font: 500 11px/1.3 Inter, system-ui, sans-serif; font-variant-numeric: tabular-nums;
+}
+
+/* Up close the slide's elements show the default pointer; a drag shows move. Space pans as before. */
+.card.focused .card-surface { cursor: default; }
+.viewport.is-moving, .viewport.is-moving * { cursor: move !important; }
+.viewport.is-marquee, .viewport.is-marquee * { cursor: crosshair !important; }

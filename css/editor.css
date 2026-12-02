@@ -226,44 +226,6 @@ button { cursor: pointer; }
 .card [data-placeholder]:empty::before { content: attr(data-placeholder); opacity: 0.3; }
 .card .body[title] { cursor: help; }
 
-/* Up close, each text block and media frame can be picked up. A hairline shows what's under the pointer; the
-   selected one gets a frame with handles (edges for text width, corners for media scale). */
-.card.focused [data-box] { cursor: default; }
-.card.focused .theme-mark[data-box]:not(.is-cleared) { pointer-events: auto; }
-.card.focused [data-box]:not([contenteditable]):hover { outline: calc(1px / var(--z)) solid rgba(43, 111, 214, 0.45); outline-offset: calc(2px / var(--z)); }
-.viewport.is-boxing, .viewport.is-boxing * { cursor: move !important; }
-.viewport.is-boxing .card.focused [data-box]:hover { outline: none; }
-
-.box-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.box-frame {
-  position: absolute; box-sizing: border-box;
-  outline: calc(1px / var(--z)) solid var(--accent); outline-offset: calc(2px / var(--z));
-}
-.box-handle {
-  position: absolute; width: calc(9px / var(--z)); height: calc(9px / var(--z));
-  margin: calc(-4.5px / var(--z)) 0 0 calc(-4.5px / var(--z));
-  background: #fff; border-radius: calc(2px / var(--z));
-  box-shadow: 0 0 0 calc(1px / var(--z)) var(--accent), 0 calc(1px / var(--z)) calc(2px / var(--z)) rgba(22, 24, 29, 0.15);
-  pointer-events: auto;
-}
-.box-handle.h-w, .box-handle.h-e { top: 50%; height: calc(18px / var(--z)); margin-top: calc(-9px / var(--z)); cursor: ew-resize; }
-.box-handle.h-w { left: calc(-2px / var(--z)); }
-.box-handle.h-e { left: calc(100% + 2px / var(--z)); }
-.box-handle.h-nw, .box-handle.h-ne { top: calc(-2px / var(--z)); }
-.box-handle.h-sw, .box-handle.h-se { top: calc(100% + 2px / var(--z)); }
-.box-handle.h-nw, .box-handle.h-sw { left: calc(-2px / var(--z)); }
-.box-handle.h-ne, .box-handle.h-se { left: calc(100% + 2px / var(--z)); }
-.box-handle.h-nw, .box-handle.h-se { cursor: nwse-resize; }
-.box-handle.h-ne, .box-handle.h-sw { cursor: nesw-resize; }
-.box-overlay[data-kind="text"] .box-handle:is(.h-nw, .h-ne, .h-sw, .h-se),
-.box-overlay[data-kind="media"] .box-handle:is(.h-w, .h-e) { display: none; }
-.box-overlay.is-active .box-handle { opacity: 0; }
-
-/* Snap guides: hairlines across the whole slide while a block lines up. */
-.box-guide { position: absolute; background: #e0457b; }
-.box-guide.x { top: 0; bottom: 0; width: calc(1px / var(--z)); margin-left: calc(-0.5px / var(--z)); }
-.box-guide.y { left: 0; right: 0; height: calc(1px / var(--z)); margin-top: calc(-0.5px / var(--z)); }
-
 /* Floating zoom controls, pinned to the canvas corner. */
 .zoom-cluster {
   position: absolute; left: 12px; bottom: 12px; z-index: var(--z-chrome);
