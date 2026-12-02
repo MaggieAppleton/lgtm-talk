@@ -237,7 +237,7 @@ export function numberField(ctx, { key, prefix = '', unit = '', step = 1, places
   const spec = STYLE_PROPS[key];
   const dp = places ?? spec?.places ?? 0;
   const keyNow = () => (alt && alt.when(ctx()) ? alt.key : key);
-  const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', 'aria-label': label, 'data-key': key });
+  const input = h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', spellcheck: 'false', 'aria-label': label, 'data-key': key, 'data-alt-key': alt?.key });
   const pre = h('span', { class: `ei-prefix${scrub ? ' can-scrub' : ''}`, 'aria-hidden': 'true' }, prefix);
   const post = unit ? h('span', { class: 'ei-unit', 'aria-hidden': 'true' }, unit) : null;
   const reset = h('button', { type: 'button', class: 'ei-field-reset', 'aria-label': `Reset ${label}`, tabindex: '-1', onclick: () => ctx().edit({ [keyNow()]: null }, { key: null }) }, '×');
@@ -298,7 +298,7 @@ export function chips(ctx, { key, options, label = key, write = null, current = 
     type: 'button', role: 'radio', 'aria-checked': 'false',
     onclick: () => (write ? write(value) : ctx().edit({ [key]: value }, { key: null })),
   }, text));
-  const el = h('div', { class: 'ei-chips', role: 'radiogroup', 'aria-label': label }, buttons);
+  const el = h('div', { class: 'ei-chips', role: 'radiogroup', 'aria-label': label, 'data-key': key }, buttons);
   return {
     el,
     sync(c) {
@@ -374,7 +374,7 @@ export function colourField(ctx, { key, label = key, fallback = 'fg' }) {
     ctx().edit({ [key]: joinColour(cur.base, Number(alpha.value)) }, { key: null });
   });
   const strip = h('div', { class: 'ei-colour-strip', hidden: true }, h('div', { class: 'ei-swatches', role: 'radiogroup', 'aria-label': label }, swatches), alpha);
-  const el = h('div', { class: 'ei-colour-field' }, trigger);
+  const el = h('div', { class: 'ei-colour-field', 'data-key': key }, trigger);
   let open = false;
   const setOpen = (v) => { open = v; strip.hidden = !v; trigger.setAttribute('aria-expanded', String(v)); };
   return {
